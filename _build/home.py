@@ -4,7 +4,7 @@ import re
 from common import VER, L, layout, EMAIL, LINKEDIN, SITE
 from labs_data import LABS
 from projects_data import PROJECTS
-from chrome import ico, EXPERTISE
+from chrome import ico, cico, EXPERTISE
 
 
 def home(lang, page="index"):
@@ -607,25 +607,36 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
            ("auto", t('Automation', 'Automatisation'), "Ansible · Bash · Linux · Windows Server", ("labs/ansible-network.html", t('Ansible lab', 'Lab Ansible'))),
            ("arch", t('Architecture &amp; project management', 'Architecture &amp; gestion de projet'), t('Migration planning · documentation · team leadership · MBA', 'Planification de migration · documentation · management d’équipe · MBA'), ("about.html#experience", t('Experience', 'Expérience'))),
            ("vlab", t('Virtual labs', 'Labs virtuels'), t('EVE-NG · 10 published lab guides', 'EVE-NG · 10 guides de lab publiés'), ("resources.html", t('Lab guides', 'Guides de lab')))]
+    CM = {"routing": "org", "security": "shield_checkmark", "sdwan": "globe_shield", "cloud": "cloud", "ops": "data_trending", "auto": "arrow_clockwise_dashes_settings", "arch": "clipboard", "vlab": "laptop"}
     expert = f"""
 <section class="xb alt-bg" id="expertise">
   <div class="wrap">
     <div class="xhead reveal"><div><span class="xk">{t('Technical expertise', 'Expertise technique')}</span><h2 class="xh">{t('Eight domains, each backed by evidence', 'Huit domaines, chacun appuyé par une preuve')}</h2></div>
       <p>{t('No skill bars: every domain links to a project, a lab or my experience.', 'Pas de barres de compétences : chaque domaine renvoie à un projet, un lab ou mon expérience.')}</p></div>
-    <div class="dm-grid">{''.join(f'<div class="dm reveal"><span class="dm-i">{ico(k, 26)}</span><h3>{ti}</h3><p>{tech}</p><a href="{h}">{lbl} {ico("arrow", 14)}</a></div>' for k, ti, tech, (h, lbl) in DOM)}</div>
+    <div class="dm-grid">{''.join(f'<div class="dm reveal"><span class="dm-i">{cico(CM[k], 34)}</span><h3>{ti}</h3><p>{tech}</p><a href="{h}">{lbl} {ico("arrow", 14)}</a></div>' for k, ti, tech, (h, lbl) in DOM)}</div>
   </div>
 </section>"""
 
-    CR = [(t('Academic', 'Diplômes'), [(t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('2021 – 2023 · ENIC-NARIC France: comparable to level 7', '2021 – 2023 · ENIC-NARIC France : comparable au niveau 7')),
-                                        (t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), '2024 – 2026')]),
-          (t('Professional certifications', 'Certifications professionnelles'), [("Aviatrix Multicloud Network Associate", "Aviatrix"), ("HCIA Cloud Computing", "Huawei"), ("HCIA Routing &amp; Switching", "Huawei")]),
-          (t('Training completed', 'Formations suivies'), [("CCNP: Core Networking", "Cisco Networking Academy"), ("CCNA: SRWE", "Cisco Networking Academy"), ("Network Defense · Network Security", "Cisco Networking Academy")]),
-          (t('In preparation', 'En préparation'), [("Cisco CCNP ENCOR (350-401)", t('Professional exam', 'Examen professionnel')), ("Fortinet FCP", t('Professional exam', 'Examen professionnel'))])]
+    ISS = {"aviatrix": ("AVX", "#6d28d9"), "huawei": ("HW", "#c7000b"), "cisco": ("CSCO", "#0a7ea4"), "fortinet": ("FTNT", "#da291c"), "uni": ("MSc", "#1558e8"), "mba": ("MBA", "#0f766e")}
+    ST = {"deg": ("st-deg", t('Degree', 'Diplôme')), "cert": ("st-cert", t('Certified', 'Certifié')), "done": ("st-done", t('Completed', 'Terminé')), "prep": ("st-prep", t('In preparation', 'En préparation'))}
+    CR = [("book_open", t('Academic', 'Diplômes'), [
+              ("uni", t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('2021 – 2023 · ENIC-NARIC France: comparable to level 7', '2021 – 2023 · ENIC-NARIC France : comparable au niveau 7'), "deg"),
+              ("mba", t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), '2024 – 2026', "deg")]),
+          ("trophy", t('Professional certifications', 'Certifications professionnelles'), [
+              ("aviatrix", "Multicloud Network Associate", "Aviatrix", "cert"), ("huawei", "HCIA Cloud Computing", "Huawei", "cert"), ("huawei", "HCIA Routing &amp; Switching", "Huawei", "cert")]),
+          ("checkmark_circle", t('Training completed', 'Formations suivies'), [
+              ("cisco", "CCNP: Core Networking", "Cisco Networking Academy", "done"), ("cisco", "CCNA: SRWE", "Cisco Networking Academy", "done"), ("cisco", "Network Defense · Network Security", "Cisco Networking Academy", "done")]),
+          ("clock", t('In preparation', 'En préparation'), [
+              ("cisco", "CCNP ENCOR (350-401)", t('Cisco · professional exam', 'Cisco · examen professionnel'), "prep"), ("fortinet", "Fortinet FCP", t('Fortinet · professional exam', 'Fortinet · examen professionnel'), "prep")])]
+    def cred(iss, name, sub, st):
+        ab, col = ISS[iss]; cls, lbl = ST[st]
+        return f'<li class="cd"><span class="cd-b" style="--c:{col}">{ab}</span><span class="cd-t"><b>{name}</b><small>{sub}</small></span><span class="cd-s {cls}">{lbl}</span></li>'
     creds_h = f"""
 <section class="xb" id="certs">
   <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">{t('Certifications &amp; education', 'Certifications &amp; formation')}</span><h2 class="xh">{t('A technical foundation, a project mindset', 'Un socle technique, un esprit projet')}</h2></div></div>
-    <div class="cr-grid">{''.join(f'<div class="cr reveal"><h3>{g}</h3><ul>{"".join(f"<li><b>{a}</b><small>{b}</small></li>" for a, b in items)}</ul></div>' for g, items in CR)}</div>
+    <div class="xhead reveal"><div><span class="xk">{t('Certifications &amp; education', 'Certifications &amp; formation')}</span><h2 class="xh">{t('A technical foundation, a project mindset', 'Un socle technique, un esprit projet')}</h2></div>
+      <p>{t('Degrees, vendor certifications, academy training and the exams I am preparing, each clearly labelled.', 'Diplômes, certifications constructeur, formations et examens en préparation, chacun clairement étiqueté.')}</p></div>
+    <div class="cg">{''.join(f'<div class="cg-c reveal"><div class="cg-h"><span class="cg-i">{cico(ic, 30)}</span><h3>{g}</h3><span class="cg-n">{len(items)}</span></div><ul>{"".join(cred(*it) for it in items)}</ul></div>' for ic, g, items in CR)}</div>
   </div>
 </section>"""
 
@@ -643,13 +654,14 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
   </div>
 </section>"""
 
+    SVM = {"routing": "shield_checkmark", "security": "lock_shield", "sdwan": "globe_shield", "cloud": "cloud", "ops": "data_trending"}
     consult = f"""
 <section class="xb" id="services">
   <div class="wrap cs">
     <div class="reveal"><span class="xk">{t('Consulting', 'Conseil')}</span><h2 class="xh">{t('Engineering services', 'Mes domaines d’intervention')}</h2>
       <p class="cs-p">{t('Through my company <b>98K Solutions</b>, I take on network and security assignments across Île-de-France.', 'Via ma structure <b>98K Solutions</b>, j’interviens sur des missions réseau et sécurité en Île-de-France.')}</p>
       <a class="qs-a" href="services.html">{t('How I work with clients', 'Ma méthode d’intervention')} {ico('arrow', 16)}</a></div>
-    <ul class="cs-list">{''.join(f'<li class="reveal"><span class="sv-i">{ico(k, 24)}</span><span><b>{ti}</b><small>{de}</small></span></li>' for k, ti, de in [("routing", t('Network &amp; security audit', 'Audit réseau &amp; sécurité'), t('A prioritised list of what to fix first.', 'Une liste priorisée de ce qu’il faut corriger en premier.'))] + SV)}</ul>
+    <ul class="cs-list">{''.join(f'<li class="reveal"><span class="sv-i ci-t">{cico(SVM[k], 28)}</span><span><b>{ti}</b><small>{de}</small></span></li>' for k, ti, de in [("routing", t('Network &amp; security audit', 'Audit réseau &amp; sécurité'), t('A prioritised list of what to fix first.', 'Une liste priorisée de ce qu’il faut corriger en premier.'))] + SV)}</ul>
   </div>
 </section>"""
 
