@@ -483,15 +483,15 @@ def home(lang, page="index"):
             ("Ansible", t('Backups &amp; standard changes', 'Sauvegardes &amp; changements standard')), ("Bash", t('Scripting', 'Scripts')),
             ("EVE-NG", t('Validation before production', 'Validation avant production')), ("Wireshark", t('Packet analysis', 'Analyse de paquets'))]),
     ]
-    tabs_html = ''.join(f'<button type="button" role="tab" class="sx-tab{" on" if n == 0 else ""}" id="sxt-{k}" aria-controls="sxp-{k}" aria-selected="{"true" if n == 0 else "false"}"{"" if n == 0 else " tabindex=\"-1\""}>{lbl}<i>{len(items)}</i><span class="sx-bar"></span></button>' for n, (k, lbl, items) in enumerate(STACK))
-    panels_html = ''.join(f'<ul class="sx-p" role="tabpanel" id="sxp-{k}" aria-labelledby="sxt-{k}"{"" if n == 0 else " hidden"}>' + ''.join(f'<li style="--d:{m * 40}ms"><b>{a}</b><small>{b}</small></li>' for m, (a, b) in enumerate(items)) + '</ul>' for n, (k, lbl, items) in enumerate(STACK))
+    SD = {k: items for k, _, items in STACK}
+    ROWS = [("r", SD["platforms"] + SD["cloud"]), ("l", SD["protocols"]), ("r", SD["security"] + SD["tools"])]
+    def mq_row(d, items):
+        li = ''.join(f'<li><b>{a}</b><small>{b}</small></li>' for a, b in items)
+        return f'<div class="mq mq-{d}"><ul class="mq-t">{li}</ul><ul class="mq-t" aria-hidden="true">{li}</ul></div>'
     platforms = f"""
-<section class="vs sx" aria-label="{t('Technical stack', 'Stack technique')}">
-  <div class="wrap">
-    <div class="sx-head"><p class="vs-h">{t('What I design, configure and troubleshoot', 'Ce que je conçois, configure et dépanne')}</p>
-      <div class="sx-tabs" role="tablist" aria-label="{t('Technical stack', 'Stack technique')}">{tabs_html}</div></div>
-    <div class="sx-body">{panels_html}</div>
-  </div>
+<section class="vs mqs" aria-label="{t('Technical stack', 'Stack technique')}">
+  <div class="wrap"><p class="vs-h">{t('Platforms, protocols and tools I work with', 'Plateformes, protocoles et outils que j’utilise')}</p></div>
+  <div class="mq-rows">{''.join(mq_row(d, it) for d, it in ROWS)}</div>
 </section>"""
 
 
