@@ -28,6 +28,29 @@ def home(lang, page="index"):
     }
 
     # ───────── 1. hero (bold blue, grid lines) ─────────
+
+    def dash(failed=False):
+        ok_ico = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+        rows = [("SITE-A", "FG-100F", 28, 41), ("SITE-B", "FG-100F", 33, 47), ("SITE-C", "FG-60F", 46, 58)]
+        trs = ""
+        for name, model, l1, l2 in rows:
+            if failed:
+                p = f'<span class="dh-m down">ISP-1</span><span class="dh-m act">ISP-2</span>'; lat = f'{l2} ms'; sla = f'<span class="dh-sla warn">{t("Steered", "Basculé")}</span>'
+            else:
+                p = f'<span class="dh-m act">ISP-1</span><span class="dh-m">ISP-2</span>'; lat = f'{l1} ms'; sla = f'<span class="dh-sla ok">{ok_ico}{t("Met", "OK")}</span>'
+            trs += f'<div class="dh-r"><span class="dh-s"><b>{name}</b><small>{model}</small></span><span class="dh-ms">{p}</span><span class="dh-l">{lat}</span>{sla}</div>'
+        line = "M0 44 L20 40 L40 42 L60 38 L80 41 L100 36 L120 39 L140 35 L160 38 L180 34 L200 37 L220 33 L240 36 L260 32 L280 35 L300 31"
+        if failed:
+            line = "M0 40 L20 38 L40 41 L60 37 L80 39 L100 36 L120 38 L140 37 L150 6 L156 6 L162 30 L180 32 L200 29 L220 31 L240 28 L260 30 L280 27 L300 29"
+        status = f'<span class="dh-pill warn">{t("ISP-1 down · traffic on backup", "ISP-1 coupé · trafic sur secours")}</span>' if failed else f'<span class="dh-pill ok"><i></i>{t("All SLAs met", "Toutes les SLA respectées")}</span>'
+        return f"""<div class="dh{' failed' if failed else ''}" aria-hidden="true">
+  <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/></svg>{t("SD-WAN overview", "Vue d’ensemble SD-WAN")} · FG-HQ</span>{status}</div>
+  <div class="dh-h"><span>{t("Branch", "Agence")}</span><span>{t("Members", "Membres")}</span><span>{t("Latency", "Latence")}</span><span>SLA</span></div>
+  {trs}
+  <div class="dh-chart"><div class="dh-ch"><span>{t("SLA probe latency · SITE-A", "Latence des sondes SLA · SITE-A")}</span><span class="dh-thr">{t("threshold 100 ms", "seuil 100 ms")}</span></div>
+    <svg viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0 12H300" class="dh-tl"/><path d="{line} L300 50 L0 50Z" class="dh-area"/><path d="{line}" class="dh-ln"/></svg></div>
+  <div class="dh-foot"><span><i class="g"></i>Azure VPN GW · BGP Established</span><span><i class="g"></i>AWS TGW · BGP Established</span></div>
+</div>"""
     hero_art = """<svg class="bh-svg" viewBox="0 0 520 440" aria-hidden="true">
   <defs><path id="p1" d="M92 84 C170 84 180 200 248 214"/><path id="p2" d="M92 220 H248"/><path id="p3" d="M92 356 C170 356 180 240 248 226"/>
   <path id="p4" d="M292 214 C350 200 360 118 424 112"/><path id="p5" d="M292 226 C350 240 360 322 424 328"/></defs>
@@ -68,7 +91,9 @@ def home(lang, page="index"):
       </ul>
     </div>
     <figure class="bh-art">
-      {hero_art}
+      <div class="dh-wrap">{dash()}
+        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>{t('Failover test · EVE-NG lab', 'Test de bascule · lab EVE-NG')}</small><b>ISP-1 → ISP-2 {t('in ≈1.5 s', 'en ≈1,5 s')}</b></span></div>
+      </div>
       <figcaption><b>{t('Networks that stay up.', 'Des réseaux fiables et sécurisés.')}</b><a href="demo.html">{t('Simulate a network failure', 'Simuler une panne réseau')} {ico('arrow', 15)}</a></figcaption>
     </figure>
   </div>
@@ -457,7 +482,12 @@ def home(lang, page="index"):
     <div class="xhead reveal"><div><span class="xk">{t('Featured project', 'Projet phare')}</span><h2 class="xh">{t('Enterprise Fortinet SD-WAN migration', 'Migration SD-WAN Fortinet en entreprise')}</h2></div>
       <p>{t('Four sites moved from MPLS and static routes to a resilient SD-WAN overlay, designed and validated before the cutover.', 'Quatre sites passés du MPLS et des routes statiques à un overlay SD-WAN résilient, conçu et validé avant la bascule.')}</p></div>
     <article class="ft reveal">
-      <div class="ft-art">{hero_art}<span class="ft-cap">{t('Hub-and-spoke overlay · 2 ISPs per site · BGP over IPsec', 'Overlay en étoile · 2 FAI par site · BGP sur IPsec')}</span></div>
+      <div class="ft-art"><div class="ba">
+        <span class="ba-k">{t('Failover time after an ISP outage', 'Temps de bascule après une panne opérateur')}</span>
+        <div class="ba-row"><span class="ba-l">{t('Before', 'Avant')}<small>{t('static routes', 'routes statiques')}</small></span><span class="ba-bar"><i class="bad" style="width:100%"></i></span><b>3–5 min</b></div>
+        <div class="ba-row"><span class="ba-l">{t('After', 'Après')}<small>{t('SD-WAN, lab', 'SD-WAN, lab')}</small></span><span class="ba-bar"><i class="good" style="width:3%"></i></span><b>{t('≈1.5 s', '≈1,5 s')}</b></div>
+        <ul class="ba-facts"><li><b>4</b><span>{t('sites', 'sites')}</span></li><li><b>2×</b><span>{t('ISPs per site', 'FAI par site')}</span></li><li><b>IKEv2</b><span>AES-256</span></li><li><b>BGP</b><span>{t('over IPsec', 'sur IPsec')}</span></li></ul>
+      </div><span class="ft-cap">{t('Hub-and-spoke overlay · 2 ISPs per site · BGP over IPsec', 'Overlay en étoile · 2 FAI par site · BGP sur IPsec')}</span></div>
       <div class="ft-body">
         <div class="ft-tags">{badge("sdwan")}<span class="tg">{t('Project lead', 'Chef de projet')}</span><span class="tg">Fortinet</span><span class="tg">BGP</span><span class="tg">IPsec</span></div>
         <dl class="ft-scope">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in SCOPE)}</dl>
@@ -546,7 +576,7 @@ def home(lang, page="index"):
         <li><a href="resources.html">{ico('lab', 18)}<span><b>{t('10 lab guides', '10 guides de lab')}</b><small>{t('BGP, OSPF, MPLS, IPsec, SD-WAN…', 'BGP, OSPF, MPLS, IPsec, SD-WAN…')}</small></span></a></li>
         <li><a href="tools.html">{ico('tool', 18)}<span><b>{t('Network toolkit', 'Outils réseau')}</b><small>{t('Subnet, IPv6, VLSM, IPsec MSS', 'Sous-réseau, IPv6, VLSM, MSS IPsec')}</small></span></a></li>
       </ul></div>
-    <a class="dm2-art reveal" href="demo.html" aria-label="{t('Open the interactive demo', 'Ouvrir la démo interactive')}">{hero_art}<span class="dt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></a>
+    <a class="dm2-art reveal" href="demo.html" aria-label="{t('Open the interactive demo', 'Ouvrir la démo interactive')}">{dash(True)}<span class="dt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></a>
   </div>
 </section>"""
 
