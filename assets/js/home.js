@@ -145,39 +145,37 @@
   }
 })();
 
-/* ── stack explorer: auto-rotating tabs, pause on hover/focus, stop on click ── */
+/* ── stack explorer: rotates on its own; a click shows that tab, then rotation resumes ── */
 (() => {
   const root = document.querySelector('.sx'); if (!root) return;
   const tabs = [...root.querySelectorAll('.sx-tab')], panels = [...root.querySelectorAll('.sx-p')];
+  const bar = root.querySelector('.sx-tabs'), body = root.querySelector('.sx-body');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DUR = 5000; let i = 0, timer = null, start = 0, left = DUR, stopped = reduce, paused = false;
+  const DUR = 4500, IDLE = 9000; let i = 0, start = performance.now(), hold = 0;
   const show = (n, focus) => {
     i = (n + tabs.length) % tabs.length;
     tabs.forEach((b, k) => { const on = k === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.style.setProperty('--p', 0); });
     panels.forEach((p, k) => { p.hidden = k !== i; p.classList.remove('in'); if (k === i) { void p.offsetWidth; p.classList.add('in'); } });
-    if (focus) tabs[i].focus();
+    const tb = tabs[i]; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: tb.offsetLeft - (bar.clientWidth - tb.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (focus) tb.focus({ preventScroll: true });
+    start = performance.now();
   };
-  const tick = () => {
-    if (stopped) return;
-    if (!paused) {
-      const p = Math.min(1, (performance.now() - start) / left);
-      tabs[i].style.setProperty('--p', 1 - (1 - p) * left / DUR);
-      if (p >= 1) { show(i + 1); start = performance.now(); left = DUR; }
-    }
-    timer = requestAnimationFrame(tick);
-  };
-  const stop = () => { stopped = true; cancelAnimationFrame(timer); root.classList.add('manual'); };
-  tabs.forEach((b, k) => {
-    b.addEventListener('click', () => { stop(); show(k); });
-    b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); stop(); show(i + d, true); } });
-  });
-  const pause = () => { if (paused || stopped) return; paused = true; left -= performance.now() - start; };
-  const resume = () => { if (!paused || stopped) return; paused = false; start = performance.now(); };
-  root.addEventListener('mouseenter', pause); root.addEventListener('mouseleave', resume);
-  root.addEventListener('focusin', pause); root.addEventListener('focusout', resume);
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => es[0].isIntersecting ? resume() : pause()).observe(root);
-  const body = root.querySelector('.sx-body');
   const fit = () => { body.style.minHeight = ''; let h = 0; panels.forEach(p => { const was = p.hidden; p.hidden = false; h = Math.max(h, p.offsetHeight); p.hidden = was; }); body.style.minHeight = h + 'px'; };
+  const tick = now => {
+    if (now < hold) { tabs[i].style.setProperty('--p', 0); start = now; }
+    else {
+      const p = Math.min(1, (now - start) / DUR);
+      tabs[i].style.setProperty('--p', p);
+      if (p >= 1) show(i + 1);
+    }
+    requestAnimationFrame(tick);
+  };
+  const pick = (k, focus) => { show(k, focus); hold = performance.now() + IDLE; };
+  tabs.forEach((b, k) => {
+    b.addEventListener('click', () => pick(k));
+    b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(i + d, true); } });
+  });
   fit(); addEventListener('resize', fit);
-  show(0); if (!stopped) { start = performance.now(); timer = requestAnimationFrame(tick); }
+  show(0);
+  if (!reduce) requestAnimationFrame(tick); else root.classList.add('manual');
 })();
