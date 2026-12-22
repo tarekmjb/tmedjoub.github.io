@@ -153,7 +153,7 @@ def utility_bar(x, en_href, fr_href, lang):
     t = x.t
     return f"""<div class="util">
   <div class="wrap">
-    <span class="util-status"><span class="dot-ok"></span>{t('Available for opportunities · Île-de-France', 'Disponible · Île-de-France')}</span>
+    <span class="util-status"><span class="dot-ok"></span>{t('Available for opportunities · France', 'Disponible · France')}</span>
     <span class="util-links">
       <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
       <span class="lang" role="group" aria-label="{t('Language', 'Langue')}">

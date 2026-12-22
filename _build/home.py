@@ -90,7 +90,7 @@ def home(lang, page="index"):
   <div class="bh-lines" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="wrap bh-in">
     <div class="bh-copy">
-      <span class="bh-avail"><i></i>{t('Available for opportunities in Île-de-France', 'Disponible pour de nouvelles opportunités en Île-de-France')}</span>
+      <span class="bh-avail"><i></i>{t('Available for opportunities in France', 'Disponible pour de nouvelles opportunités en France')}</span>
       <h1 class="bh-name">Tarek Medjoub</h1>
       <p class="bh-role">{t('Network &amp; Security Engineer', 'Ingénieur Réseaux &amp; Sécurité')}<span>{t('Infrastructure Project Lead', 'Chef de projet Infrastructure')}</span></p>
       <p class="bh-lede">{t('I design, secure and operate multisite enterprise networks, from Fortinet SD-WAN migrations to MPLS VPNs and hybrid cloud connectivity. I have led a six-person infrastructure team and run network projects from design to handover.',
@@ -721,7 +721,7 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
 <section class="xb" id="services">
   <div class="wrap cs">
     <div class="reveal"><span class="xk">{t('Consulting', 'Conseil')}</span><h2 class="xh">{t('Engineering services', 'Mes domaines d’intervention')}</h2>
-      <p class="cs-p">{t('Through my company <b>98K Solutions</b>, I take on network and security assignments across Île-de-France.', 'Via ma structure <b>98K Solutions</b>, j’interviens sur des missions réseau et sécurité en Île-de-France.')}</p>
+      <p class="cs-p">{t('Through my company <b>98K Solutions</b>, I take on network and security assignments across France.', 'Via ma structure <b>98K Solutions</b>, j’interviens sur des missions réseau et sécurité en France.')}</p>
       <a class="qs-a" href="services.html">{t('How I work with clients', 'Ma méthode d’intervention')} {ico('arrow', 16)}</a></div>
     <ul class="cs-list">{''.join(f'<li class="reveal"><span class="sv-i ci-t">{cico(SVM[k], 28)}</span><span><b>{ti}</b><small>{de}</small></span></li>' for k, ti, de in [("routing", t('Network &amp; security audit', 'Audit réseau &amp; sécurité'), t('A prioritised list of what to fix first.', 'Une liste priorisée de ce qu’il faut corriger en premier.'))] + SV)}</ul>
   </div>
@@ -731,7 +731,7 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
 <section class="cta-band" id="contact-cta">
   <div class="wrap cta-inner reveal">
     <div><h2>{t('Have an opportunity or infrastructure project in mind?', 'Une opportunité ou un projet d’infrastructure ?')}</h2>
-      <p>{t('Open to network engineering roles, security projects and consulting assignments across Île-de-France. I usually reply within one business day.', 'Ouvert aux postes en ingénierie réseau, aux projets sécurité et aux missions de conseil en Île-de-France. Réponse en général sous un jour ouvré.')}</p>
+      <p>{t('Open to network engineering roles, security projects and consulting assignments across France. I usually reply within one business day.', 'Ouvert aux postes en ingénierie réseau, aux projets sécurité et aux missions de conseil en France. Réponse en général sous un jour ouvré.')}</p>
       <p class="cta-mail"><a href="mailto:{EMAIL}">{EMAIL}</a> · Paris, France</p></div>
     <div class="cta"><a class="btn white lg" href="contact.html">{t('Send a message', 'Envoyer un message')}</a><a class="btn ghost lg" href="{LINKEDIN}" target="_blank" rel="noopener">{t('Connect on LinkedIn', 'Me suivre sur LinkedIn')}</a></div>
   </div>
@@ -790,7 +790,7 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
                       t("Interactive SD-WAN and hybrid cloud failover simulation.", "Simulation interactive de bascule SD-WAN et cloud hybride."), body, extra_js=js_topo + js_home)
     if page == "contact":
         body = head("Contact", t('Have an opportunity or a project in mind?', 'Une opportunité ou un projet en tête ?'),
-                    t('Network engineering roles, security projects or consulting assignments across Île-de-France. I usually reply within one business day.', 'Postes en ingénierie réseau, projets sécurité ou missions de conseil en Île-de-France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
+                    t('Network engineering roles, security projects or consulting assignments across France. I usually reply within one business day.', 'Postes en ingénierie réseau, projets sécurité ou missions de conseil en France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
         return layout(lang, "contact.html", t("Contact · Tarek MEDJOUB", "Contact · Tarek MEDJOUB"),
                       t("Contact Tarek Medjoub: email, LinkedIn or the contact form.", "Contacter Tarek Medjoub : email, LinkedIn ou formulaire."), body, extra_js=js_home)
 
@@ -798,7 +798,7 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
         body = head(t('Consulting', 'Conseil'), t('Engineering services &amp; method', 'Services &amp; méthode'),
                     t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
         return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
-                      t("Network and security consulting in Île-de-France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en Île-de-France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
+                      t("Network and security consulting in France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
     body = hero + platforms + projects + experience + expert + creds_h + demo_h + consult + contact_h
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
