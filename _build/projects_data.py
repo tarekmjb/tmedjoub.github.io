@@ -555,6 +555,202 @@ def hybrid(x):
         zones=[(400, 20, 270, 90, "Azure · France Central"), (400, 180, 270, 90, "AWS · eu-west-3")],
         caption=t("Route-based IPsec from one FortiGate to both clouds. BGP learns cloud prefixes dynamically; prefix lists stop any route leak.",
                   "IPsec route-based d’un seul FortiGate vers les deux clouds. BGP apprend dynamiquement les préfixes cloud ; des prefix-lists empêchent toute fuite de routes."))
+    # ───────────── extra engineering detail ─────────────
+    X = {}
+    X["scope"] = (t("Lab scope", "Périmètre du lab"), f"""
+<h2>{t('Lab scope &amp; environment', 'Périmètre &amp; environnement du lab')}</h2>
+{table([t('Item', 'Élément'), t('Detail', 'Détail')],
+       [[t('On-premises', 'Sur site'), t('FortiGate VM (FortiOS 7.4) with a public IP, shown here as 203.0.113.10', 'FortiGate VM (FortiOS 7.4) avec une IP publique, notée ici 203.0.113.10')],
+        ['Azure', t('France Central · hub VNet · VPN Gateway VpnGw1 (route-based, BGP)', 'France Central · VNet hub · VPN Gateway VpnGw1 (route-based, BGP)')],
+        ['AWS', t('eu-west-3 (Paris) · Transit Gateway · one VPC attached', 'eu-west-3 (Paris) · Transit Gateway · un VPC rattaché')],
+        [t('Test workloads', 'Charges de test'), t('One small Linux VM in each cloud (ICMP, SSH, HTTPS)', 'Une petite VM Linux dans chaque cloud (ICMP, SSH, HTTPS)')],
+        [t('Monitoring', 'Supervision'), t('PRTG on-premises', 'PRTG sur site')],
+        [t('Cost control', 'Maîtrise des coûts'), t('Gateways and VPN connections deleted after each test session; everything rebuilt from the CLI commands below', 'Passerelles et connexions VPN supprimées après chaque session ; tout est reconstruit avec les commandes CLI ci-dessous')]])}""")
+
+    X["requirements"] = (t("Requirements", "Exigences"), f"""
+<h2>{t('Requirements', 'Exigences')}</h2>
+{table(['ID', t('Requirement', 'Exigence'), t('How it is met', 'Comment elle est satisfaite')],
+       [['REQ-01', t('Encrypted connectivity to both clouds', 'Connectivité chiffrée vers les deux clouds'), t('Route-based IKEv2 IPsec, AES-256 / SHA-256', 'IPsec IKEv2 route-based, AES-256 / SHA-256')],
+        ['REQ-02', t('No static routes towards cloud prefixes', 'Aucune route statique vers les préfixes cloud'), t('eBGP with Azure (65515) and AWS (64512)', 'eBGP avec Azure (65515) et AWS (64512)')],
+        ['REQ-03', t('New VNets / VPCs reachable without on-prem changes', 'Nouveaux VNet / VPC joignables sans modification sur site'), t('Prefix lists accept up to /24 inside each cloud block', 'Les prefix-lists acceptent jusqu’au /24 dans chaque bloc cloud')],
+        ['REQ-04', t('The FortiGate must never become a transit between clouds', 'Le FortiGate ne doit jamais devenir un transit entre clouds'), t('Outbound prefix list: only 10.1.0.0/16 to each cloud', 'Prefix-list en sortie : uniquement 10.1.0.0/16 vers chaque cloud')],
+        ['REQ-05', t('AWS link survives one tunnel failure', 'Le lien AWS survit à la perte d’un tunnel'), t('Two tunnels + ECMP', 'Deux tunnels + ECMP')],
+        ['REQ-06', t('Only expected flows allowed', 'Seuls les flux attendus sont autorisés'), t('FortiGate policies + NSG / security groups', 'Politiques FortiGate + NSG / security groups')],
+        ['REQ-07', t('One monitoring view', 'Une vue de supervision unique'), t('PRTG: tunnels, BGP, latency to each test VM', 'PRTG : tunnels, BGP, latence vers chaque VM de test')]])}""")
+
+    X["addressing"] = (t("Addressing plan", "Plan d’adressage"), f"""
+<h2>{t('Addressing &amp; ASN plan', 'Plan d’adressage &amp; ASN')}</h2>
+{table([t('Domain', 'Domaine'), 'ASN', t('Prefix', 'Préfixe'), t('Subnets', 'Sous-réseaux'), t('BGP peer address', 'Adresse du pair BGP')],
+       [[t('On-premises', 'Sur site'), '65001', '10.1.0.0/16', 'LAN 10.1.10.0/24 · loopback 10.1.255.1/32', '10.1.255.1 (lo-bgp)'],
+        ['Azure', '65515', '10.100.0.0/16', 'GatewaySubnet 10.100.255.0/27 · workload 10.100.1.0/24', '10.100.255.30'],
+        ['AWS', '64512', '10.200.0.0/16', 'workload 10.200.1.0/24', '169.254.10.1 · 169.254.11.1']])}
+<h3>{t('Tunnels', 'Tunnels')}</h3>
+{table([t('Tunnel', 'Tunnel'), t('Peer', 'Pair'), t('Inside addressing', 'Adressage interne'), 'FortiGate', t('Cloud side', 'Côté cloud')],
+       [['TUN-AZ', 'Azure VPN GW', t('none (BGP from loopback)', 'aucun (BGP depuis la loopback)'), '10.1.255.1', '10.100.255.30'],
+        ['TUN-AWS1', 'AWS tunnel 1', '169.254.10.0/30', '169.254.10.2', '169.254.10.1'],
+        ['TUN-AWS2', 'AWS tunnel 2', '169.254.11.0/30', '169.254.11.2', '169.254.11.1']])}
+{note(t('All three address blocks were chosen before anything was built. Overlapping on-prem and cloud ranges is the most common reason hybrid projects get stuck, and it cannot be fixed later without renumbering.', 'Les trois blocs d’adresses ont été choisis avant toute construction. Un chevauchement entre site et cloud est la cause la plus fréquente de blocage des projets hybrides, et il ne se corrige pas ensuite sans renumérotation.'))}""")
+
+    X["routing"] = (t("Routing design", "Conception du routage"), f"""
+<h2>{t('Routing design: who learns what', 'Conception du routage : qui apprend quoi')}</h2>
+{table([t('Router', 'Routeur'), t('Advertises', 'Annonce'), t('Accepts', 'Accepte'), t('Result', 'Résultat')],
+       [['FG-HQ → Azure', '10.1.0.0/16', '10.100.0.0/16 le 24', t('Azure VMs reach on-prem', 'Les VM Azure joignent le site')],
+        ['FG-HQ → AWS (×2)', '10.1.0.0/16', '10.200.0.0/16 le 24', t('AWS VMs reach on-prem, over both tunnels', 'Les VM AWS joignent le site, sur les deux tunnels')],
+        ['Azure → FG-HQ', t('VNet + peered VNets', 'VNet + VNet appairés'), '—', t('Learned automatically', 'Appris automatiquement')],
+        ['AWS TGW → FG-HQ', t('All propagated VPC routes', 'Toutes les routes VPC propagées'), '—', t('Learned automatically', 'Appris automatiquement')],
+        [t('Azure ↔ AWS', 'Azure ↔ AWS'), '—', '—', t('<strong>No route</strong>: neither cloud learns the other', '<strong>Aucune route</strong> : aucun cloud n’apprend l’autre')]])}
+<p>{t('Without the outbound prefix list, the FortiGate would re-advertise AWS prefixes to Azure (and the reverse), quietly turning the on-prem firewall into a cloud-to-cloud transit. That is a security and a cost problem.', 'Sans la prefix-list en sortie, le FortiGate réannoncerait les préfixes AWS vers Azure (et inversement), transformant discrètement le pare-feu du site en transit entre clouds. C’est un problème de sécurité et de coût.')}</p>""")
+
+    X["ipsec"] = (t("IPsec parameters", "Paramètres IPsec"), f"""
+<h2>{t('IPsec parameters per cloud', 'Paramètres IPsec par cloud')}</h2>
+{table([t('Parameter', 'Paramètre'), 'Azure', 'AWS', t('Why', 'Pourquoi')],
+       [['IKE', 'v2', 'v2', t('Same behaviour on both sides', 'Même comportement des deux côtés')],
+        [t('Phase 1', 'Phase 1'), 'AES-256 / SHA-256 / DH14', 'AES-256 / SHA-256 / DH14', t('Supported by both clouds and FortiOS', 'Supporté par les deux clouds et FortiOS')],
+        [t('Phase 2', 'Phase 2'), 'AES-256 / SHA-256 / PFS 2048', 'AES-256 / SHA-256 / PFS DH14', t('Forward secrecy for data keys', 'Confidentialité persistante des clés de données')],
+        [t('Lifetimes', 'Durées de vie'), 'P1 28 800 s · P2 3 600 s', 'P1 28 800 s · P2 3 600 s', t('Aligned to cloud defaults to avoid rekey mismatches', 'Alignées sur les valeurs cloud pour éviter les décalages de renouvellement')],
+        [t('Azure policy', 'Politique Azure'), t('Custom IPsec policy on the connection', 'Politique IPsec personnalisée sur la connexion'), '—', t('Azure’s default proposals list is broad; pinning one removes guesswork', 'La liste par défaut d’Azure est large ; en fixer une seule évite les surprises')],
+        ['DPD', t('on-idle', 'on-idle'), t('on-idle (AWS also probes)', 'on-idle (AWS sonde aussi)'), t('Detect a dead peer even without BGP', 'Détecter un pair mort même sans BGP')]])}""")
+
+    X["ipseccfg"] = (t("Tunnel config", "Config des tunnels"), f"""
+<h2>{t('Tunnel configuration', 'Configuration des tunnels')}</h2>
+<h3>{t('Azure: pin the IPsec policy', 'Azure : fixer la politique IPsec')}</h3>
+{code('az cli', '''
+az network vpn-connection ipsec-policy add -g rg-hybrid --connection-name cn-onprem \\
+  --ike-encryption AES256 --ike-integrity SHA256 --dh-group DHGroup14 \\
+  --ipsec-encryption AES256 --ipsec-integrity SHA256 --pfs-group PFS2048 \\
+  --sa-lifetime 3600 --sa-max-size 102400000''')}
+<h3>{t('FortiGate: Azure tunnel and the route to Azure’s BGP peer', 'FortiGate : tunnel Azure et route vers le pair BGP d’Azure')}</h3>
+{code('FortiOS 7.4 · FG-HQ', '''
+config vpn ipsec phase1-interface
+    edit "TUN-AZ"
+        set interface "wan1"
+        set ike-version 2
+        set proposal aes256-sha256
+        set dhgrp 14
+        set keylife 28800
+        set remote-gw 198.51.100.20
+        set psksecret ENC ********
+    next
+end
+config vpn ipsec phase2-interface
+    edit "TUN-AZ-P2"
+        set phase1name "TUN-AZ"
+        set proposal aes256-sha256
+        set pfs enable
+        set dhgrp 14
+        set keylifeseconds 3600
+    next
+end
+config router static
+    edit 10
+        set dst 10.100.255.30 255.255.255.255
+        set device "TUN-AZ"
+        set comment "Azure BGP peer, required for eBGP multihop"
+    next
+end''')}
+<h3>{t('FortiGate: AWS tunnel 1 (tunnel 2 is identical with .11)', 'FortiGate : tunnel AWS 1 (le tunnel 2 est identique avec .11)')}</h3>
+{code('FortiOS 7.4 · FG-HQ', '''
+config vpn ipsec phase1-interface
+    edit "TUN-AWS1"
+        set interface "wan1"
+        set ike-version 2
+        set proposal aes256-sha256
+        set dhgrp 14
+        set keylife 28800
+        set remote-gw 192.0.2.41
+        set dpd on-idle
+        set psksecret ENC ********
+    next
+end
+config system interface
+    edit "TUN-AWS1"
+        set ip 169.254.10.2 255.255.255.255
+        set remote-ip 169.254.10.1 255.255.255.252
+        set tcp-mss 1379
+    next
+    edit "TUN-AZ"
+        set tcp-mss 1350
+    next
+end''')}
+{note(t('Public IPs of the cloud gateways (198.51.100.20, 192.0.2.41) are documentation addresses. Real values come from <code>az network public-ip show</code> and the AWS VPN configuration file.', 'Les IP publiques des passerelles cloud (198.51.100.20, 192.0.2.41) sont des adresses de documentation. Les vraies valeurs viennent de <code>az network public-ip show</code> et du fichier de configuration VPN d’AWS.'))}""")
+
+    X["security"] = (t("Security policy", "Politique de sécurité"), f"""
+<h2>{t('Security policy, both sides', 'Politique de sécurité, des deux côtés')}</h2>
+{table([t('Flow', 'Flux'), t('Services', 'Services'), t('Where it is enforced', 'Où c’est appliqué'), t('Action', 'Action')],
+       [[t('On-prem admins → cloud VMs', 'Admins sur site → VM cloud'), 'SSH, RDP', t('FortiGate policy + NSG / SG source 10.1.10.0/24', 'Politique FortiGate + NSG / SG source 10.1.10.0/24'), '<span style="color:var(--green)">allow</span>'],
+        [t('On-prem users → cloud apps', 'Utilisateurs sur site → applis cloud'), 'HTTPS', t('FortiGate policy with IPS', 'Politique FortiGate avec IPS'), '<span style="color:var(--green)">allow</span>'],
+        [t('Cloud → on-prem monitoring', 'Cloud → supervision sur site'), 'SNMP, ICMP', t('FortiGate policy, PRTG only', 'Politique FortiGate, PRTG uniquement'), '<span style="color:var(--green)">allow</span>'],
+        [t('Azure ↔ AWS', 'Azure ↔ AWS'), 'any', t('No route + explicit deny between cloud zones', 'Aucune route + refus explicite entre zones cloud'), '<span style="color:var(--red)">deny</span>'],
+        [t('Anything else', 'Tout le reste'), 'any', t('Implicit deny, logged', 'Refus implicite, journalisé'), '<span style="color:var(--red)">deny</span>']])}
+<p>{t('The tunnel interfaces sit in two zones, <code>CLOUD-AZ</code> and <code>CLOUD-AWS</code>, so policies stay readable and a new tunnel inherits the right rules.', 'Les interfaces tunnel sont dans deux zones, <code>CLOUD-AZ</code> et <code>CLOUD-AWS</code> : les politiques restent lisibles et un nouveau tunnel hérite des bonnes règles.')}</p>""")
+
+    X["mtu"] = (t("MTU / MSS", "MTU / MSS"), f"""
+<h2>{t('MTU and MSS: avoiding silent drops', 'MTU et MSS : éviter les pertes silencieuses')}</h2>
+{table([t('Path', 'Chemin'), t('Overhead', 'Surcharge'), t('Effective MTU', 'MTU effective'), t('TCP MSS set', 'MSS TCP fixé')],
+       [['→ Azure', t('IPsec ESP (AES-256, SHA-256) + IP', 'IPsec ESP (AES-256, SHA-256) + IP'), '≈ 1 400', '1350 (' + t('Azure guidance', 'recommandation Azure') + ')'],
+        ['→ AWS', t('IPsec ESP + NAT-T when needed', 'IPsec ESP + NAT-T si besoin'), '≈ 1 419', '1379 (' + t('AWS guidance', 'recommandation AWS') + ')']])}
+<p>{t('Symptom without it: ping and SSH work, but HTTPS pages hang and file copies stall. Test with <code>ping -M do -s 1372</code> from a Linux VM: it must pass, while 1500 must fail cleanly.', 'Symptôme sans réglage : ping et SSH fonctionnent, mais les pages HTTPS restent bloquées et les copies de fichiers s’arrêtent. Test avec <code>ping -M do -s 1372</code> depuis une VM Linux : il doit passer, et 1500 doit échouer proprement.')}</p>""")
+
+    X["outputs"] = (t("Verification outputs", "Sorties de vérification"), f"""
+<h2>{t('What the verification looks like', 'À quoi ressemble la vérification')}</h2>
+{code('FG-HQ · BGP neighbors', '''
+FG-HQ # get router info bgp summary
+BGP router identifier 10.1.255.1, local AS number 65001
+Neighbor        V   AS  MsgRcvd MsgSent  Up/Down  State/PfxRcd
+10.100.255.30   4 65515     312     318  02:14:37            1
+169.254.10.1    4 64512     287     290  02:13:52            1
+169.254.11.1    4 64512     287     289  02:13:49            1
+Total number of neighbors 3''')}
+{code('FG-HQ · routes learned from the clouds', '''
+FG-HQ # get router info routing-table bgp
+B   10.100.0.0/16 [20/0] via 10.100.255.30 (recursive via TUN-AZ), 02:14:31
+B   10.200.0.0/16 [20/100] via 169.254.10.1, TUN-AWS1, 02:13:47
+                  [20/100] via 169.254.11.1, TUN-AWS2, 02:13:47''')}
+{code('Azure · BGP peer status', '''
+$ az network vnet-gateway list-bgp-peer-status -g rg-hybrid -n vgw-hub -o table
+Neighbor       ASN    State      ConnectedDuration  RoutesReceived
+-------------  -----  ---------  -----------------  --------------
+10.1.255.1     65001  Connected  02:14:52           1''')}
+{code('AWS · tunnel telemetry', '''
+$ aws ec2 describe-vpn-connections --query "VpnConnections[0].VgwTelemetry[].[OutsideIpAddress,Status,AcceptedRouteCount]" --output table
+|  192.0.2.41  |  UP  |  1  |
+|  192.0.2.42  |  UP  |  1  |''')}""")
+
+    X["failures"] = (t("Failure scenarios", "Scénarios de panne"), f"""
+<h2>{t('Failure scenarios tested', 'Scénarios de panne testés')}</h2>
+{table([t('Failure', 'Panne'), t('What happens', 'Ce qui se passe'), t('Impact', 'Impact')],
+       [[t('AWS tunnel 1 down', 'Tunnel AWS 1 coupé'), t('BGP on tunnel 1 drops; ECMP keeps tunnel 2', 'Le BGP du tunnel 1 tombe ; l’ECMP garde le tunnel 2'), t('A few seconds of loss for flows on tunnel 1 only', 'Quelques secondes de perte pour les flux du tunnel 1 seulement')],
+        [t('Azure connection down', 'Connexion Azure coupée'), t('Azure routes withdrawn; AWS unaffected', 'Routes Azure retirées ; AWS non affecté'), t('Azure unreachable until restored', 'Azure injoignable jusqu’au rétablissement')],
+        [t('Azure gateway maintenance', 'Maintenance de la passerelle Azure'), t('Active-standby gateway fails over inside Azure', 'La passerelle actif-passif bascule dans Azure'), t('Tens of seconds of loss; active-active recommended in production', 'Quelques dizaines de secondes de perte ; actif-actif recommandé en production')],
+        [t('On-prem internet link down', 'Lien internet du site coupé'), t('All tunnels down', 'Tous les tunnels tombent'), t('Both clouds unreachable: production needs a second ISP (see the SD-WAN project)', 'Les deux clouds injoignables : la production demande un second FAI (voir le projet SD-WAN)')],
+        [t('A wrong route injected in AWS (0.0.0.0/0)', 'Mauvaise route injectée dans AWS (0.0.0.0/0)'), t('Rejected by PL-AWS-IN', 'Rejetée par PL-AWS-IN'), t('None', 'Aucun')]])}""")
+
+    X["monitoring"] = (t("Monitoring", "Supervision"), f"""
+<h2>{t('Monitoring from one place', 'Supervision depuis un seul endroit')}</h2>
+{table([t('What', 'Quoi'), t('Where', 'Où'), t('Alert', 'Alerte')],
+       [[t('BGP session state (×3)', 'État des sessions BGP (×3)'), t('PRTG SNMP on FG-HQ', 'PRTG SNMP sur FG-HQ'), t('Down &gt; 60 s', 'Tombée &gt; 60 s')],
+        [t('Latency to each test VM', 'Latence vers chaque VM de test'), t('PRTG ping sensors', 'Capteurs ping PRTG'), '&gt; 60 ms ' + t('or loss', 'ou pertes')],
+        [t('Tunnel traffic', 'Trafic des tunnels'), t('PRTG interface sensors on TUN-*', 'Capteurs d’interface PRTG sur TUN-*'), t('Unusual drop to zero', 'Chute anormale à zéro')],
+        [t('Azure side', 'Côté Azure'), t('Azure Monitor: BGP peer status, tunnel bandwidth', 'Azure Monitor : état du pair BGP, bande passante du tunnel'), t('Peer not connected', 'Pair non connecté')],
+        [t('AWS side', 'Côté AWS'), t('CloudWatch: TunnelState per tunnel', 'CloudWatch : TunnelState par tunnel'), t('TunnelState = 0', 'TunnelState = 0')]])}""")
+
+    X["scale"] = (t("Growing it", "Faire évoluer"), f"""
+<h2>{t('Adding workloads later', 'Ajouter des charges plus tard')}</h2>
+{table([t('Change', 'Changement'), t('Cloud side', 'Côté cloud'), t('On-prem side', 'Côté site')],
+       [[t('New Azure spoke VNet', 'Nouveau VNet spoke Azure'), t('Peer to the hub with gateway transit', 'Appairage au hub avec transit par passerelle'), t('Nothing: learned by BGP (inside 10.100.0.0/16)', 'Rien : appris par BGP (dans 10.100.0.0/16)')],
+        [t('New AWS VPC', 'Nouveau VPC AWS'), t('Attach to the TGW, propagation on', 'Rattachement au TGW, propagation active'), t('Nothing: learned by BGP (inside 10.200.0.0/16)', 'Rien : appris par BGP (dans 10.200.0.0/16)')],
+        [t('Prefix outside the planned block', 'Préfixe hors du bloc prévu'), '—', t('Must be added to the prefix list on purpose', 'Doit être ajouté volontairement à la prefix-list')]])}""")
+
+    X["lessons"] = (t("Lessons learned", "Retours d’expérience"), f"""
+<h2>{t('Lessons learned', 'Retours d’expérience')}</h2>
+{table([t('Lesson', 'Leçon'), t('Detail', 'Détail')],
+       [[t('BGP to Azure needs a route first', 'BGP vers Azure a d’abord besoin d’une route'), t('The /32 static route to Azure’s BGP IP through the tunnel is easy to forget; without it the session stays Idle.', 'La route statique /32 vers l’IP BGP d’Azure via le tunnel s’oublie facilement ; sans elle la session reste Idle.')],
+        [t('Pin the IPsec policy', 'Fixer la politique IPsec'), t('Letting Azure negotiate from its default list worked, but rekeys were unpredictable. A custom policy made both sides identical.', 'Laisser Azure négocier depuis sa liste par défaut fonctionnait, mais les renouvellements étaient imprévisibles. Une politique fixe a rendu les deux côtés identiques.')],
+        [t('Filter in both directions from day one', 'Filtrer dans les deux sens dès le premier jour'), t('The transit between clouds appeared in the lab before the outbound filter was added.', 'Le transit entre clouds est apparu en lab avant l’ajout du filtre en sortie.')],
+        [t('Script the build', 'Scripter la construction'), t('Rebuilding from CLI commands made it cheap to tear everything down between sessions.', 'Reconstruire à partir de commandes CLI a permis de tout supprimer entre les sessions à moindre coût.')]])}""")
+
+    ORDER = ["overview", "scope", "requirements", "architecture", "addressing", "design", "routing", "ipsec", "implementation", "config", "ipseccfg",
+             "security", "mtu", "validation", "outputs", "failures", "monitoring", "scale", "considerations", "lessons"]
     sections = [
         ("overview", t("Context", "Contexte"), f"""
 <h2>{t('Context &amp; objectives', 'Contexte &amp; objectifs')}</h2>
@@ -578,7 +774,7 @@ def hybrid(x):
 {dcards([(t('route-based, not policy-based', 'route-based plutôt que policy-based'), t('Tunnels as interfaces', 'Tunnels vus comme des interfaces'), t('Routing decides what goes into a tunnel, so BGP, SD-WAN and firewall policies all work on top of it.', 'C’est le routage qui décide de ce qui entre dans un tunnel : BGP, SD-WAN et politiques de pare-feu fonctionnent par-dessus.')),
           (t('Transit Gateway, not a VGW', 'Transit Gateway plutôt qu’un VGW'), t('Scales to many VPCs', 'Passe à l’échelle sur plusieurs VPC'), t('One VPN attachment serves every VPC attached to the TGW. Propagation fills the TGW route table automatically.', 'Une seule attache VPN sert tous les VPC rattachés au TGW. La propagation remplit automatiquement sa table de routage.')),
           (t('prefix lists in &amp; out', 'prefix-lists en entrée et en sortie'), t('No route leaks', 'Aucune fuite de routes'), t('Without filters, the FortiGate could re-advertise AWS routes to Azure and become an unplanned transit between clouds.', 'Sans filtre, le FortiGate pourrait réannoncer les routes AWS vers Azure et devenir un transit imprévu entre clouds.')),
-          (t('MSS clamping', 'Ajustement du MSS'), t('No silent drops', 'Pas de pertes silencieuses'), t('IPsec overhead lowers the usable MTU. TCP MSS is clamped to 1350 on cloud-bound policies to avoid fragmentation issues.', 'L’en-tête IPsec réduit la MTU utile. Le MSS TCP est fixé à 1350 sur les politiques vers le cloud pour éviter les problèmes de fragmentation.'))])}"""),
+          (t('MSS clamping', 'Ajustement du MSS'), t('No silent drops', 'Pas de pertes silencieuses'), t('IPsec overhead lowers the usable MTU. TCP MSS is clamped on each tunnel (1350 towards Azure, 1379 towards AWS) to avoid fragmentation issues.', 'L’en-tête IPsec réduit la MTU utile. Le MSS TCP est fixé sur chaque tunnel (1350 vers Azure, 1379 vers AWS) pour éviter les problèmes de fragmentation.'))])}"""),
         ("implementation", t("Implementation", "Mise en œuvre"), f"""
 <h2>{t('Implementation', 'Mise en œuvre')}</h2>
 {steps([(t('Plan addressing &amp; ASNs', 'Plan d’adressage &amp; ASN'), t('Non-overlapping prefixes for on-prem, Azure and AWS; private ASNs per domain (65001, 65515, 64512).', 'Préfixes sans chevauchement entre site, Azure et AWS ; ASN privés par domaine (65001, 65515, 64512).')),
@@ -689,7 +885,10 @@ end''')}
           t('Overlapping prefixes between sites and clouds break everything. Plan the addressing before the first tunnel.', 'Des préfixes qui se chevauchent entre sites et clouds cassent tout. Planifier l’adressage avant le premier tunnel.'),
           t('Without inbound prefix lists, a mistake in a cloud route table can reach your LAN.', 'Sans prefix-list en entrée, une erreur dans une table de routage cloud peut atteindre votre LAN.')])}"""),
     ]
-    return sections
+    have = {sid: (sid, lbl, html) for sid, lbl, html in sections}
+    for k, (lbl, html) in X.items():
+        have[k] = (k, lbl, html)
+    return [have[k] for k in ORDER if k in have]
 
 
 # ═════════════════════════ LAN ═════════════════════════
