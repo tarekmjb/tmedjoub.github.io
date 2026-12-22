@@ -20,12 +20,12 @@ def write(rel, content):
     written.append(rel)
 
 
-LAB_FOR = {"sdwan": ["sdwan-failover", "ipsec", "fortigate-ha"], "hybrid-cloud": ["ipsec", "bgp", "sdwan-failover"],
+LAB_FOR = {"mpls-l3vpn": ["mpls-vrf", "bgp", "ospf"], "sdwan": ["sdwan-failover", "ipsec", "fortigate-ha"], "hybrid-cloud": ["ipsec", "bgp", "sdwan-failover"],
            "lan-optimization": ["vlan", "switching-resilience", "ospf"], "monitoring-stack": ["snmp-zabbix", "ansible-network", "fortigate-ha"]}
-TOOL_FOR = {"sdwan": "mss", "hybrid-cloud": "mss", "lan-optimization": "vlsm", "monitoring-stack": "subnet"}
+TOOL_FOR = {"mpls-l3vpn": "subnet", "sdwan": "mss", "hybrid-cloud": "mss", "lan-optimization": "vlsm", "monitoring-stack": "subnet"}
 TOOL_NAME = {"mss": ("IPsec MTU / MSS calculator", "Calcul MTU / MSS IPsec"), "vlsm": ("VLSM planner", "Planificateur VLSM"),
              "subnet": ("IPv4 subnet calculator", "Calcul de sous-réseau IPv4")}
-PROJ_FOR_LAB = {"bgp": "hybrid-cloud", "ospf": "lan-optimization", "vlan": "lan-optimization", "ipsec": "sdwan", "mpls-vrf": "sdwan",
+PROJ_FOR_LAB = {"bgp": "hybrid-cloud", "ospf": "lan-optimization", "vlan": "lan-optimization", "ipsec": "sdwan", "mpls-vrf": "mpls-l3vpn",
                 "switching-resilience": "lan-optimization", "sdwan-failover": "sdwan", "fortigate-ha": "sdwan",
                 "ansible-network": "monitoring-stack", "snmp-zabbix": "monitoring-stack"}
 
@@ -104,10 +104,10 @@ def cv_page(lang):
 
     body = f"""
 <div class="wrap" id="top">
-  <div class="crumbs"><a class="back-btn" href="index.html#resume">← {t('Back to home', 'Retour à l’accueil')}</a><a href="index.html">{t('Home', 'Accueil')}</a><span class="sep">/</span>CV</div>
+  <div class="crumbs"><a class="back-btn" href="about.html#experience">← {t('Back to home', 'Retour à l’accueil')}</a><a href="index.html">{t('Home', 'Accueil')}</a><span class="sep">/</span>CV</div>
   <article class="cvpage">
     <header class="cv-top">
-      <div><h1>Tarek MEDJOUB</h1><div class="role">{t('Network, Security &amp; Cloud Engineer', 'Ingénieur Réseaux, Sécurité &amp; Cloud')}</div></div>
+      <div><h1>Tarek MEDJOUB</h1><div class="role">{t('Network &amp; Security Engineer · Infrastructure Project Lead', 'Ingénieur Réseaux &amp; Sécurité · Chef de projet Infrastructure')}</div></div>
       <div class="ct">Paris, France<br><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="{LINKEDIN}">linkedin.com/in/tarek-medjoub</a><br><a href="{SITE}">tarekmjb.github.io/tmedjoub.github.io</a></div>
     </header>
     <section class="cvs"><h2>{t('Profile', 'Profil')}</h2><p>{t('Network and security engineer with three years of hands-on work on multisite networks. At Condor Electronics I led a team of six and moved our intersite links to Fortinet SD-WAN, which made the sites far more resilient. My day-to-day is Cisco routing and switching (OSPF, BGP, VLANs) and FortiGate security, and I now also connect on-prem networks to Azure and AWS over IPsec and BGP. I hold a Master’s in Networks &amp; Telecommunications and an MBA in Project Management, so I can run the project as well as the configs.',
@@ -144,13 +144,13 @@ def cv_page(lang):
   <div class="cv-actions">
     <button class="btn primary" type="button" onclick="window.print()">⎙ {t('Print / save as PDF', 'Imprimer / enregistrer en PDF')}</button>
     <a class="btn" href="{pdf}" download>↓ {t('Designed PDF', 'PDF mis en page')}</a>
-    <a class="btn" href="index.html#resume">← {t('Back to home', 'Retour à l’accueil')}</a>
+    <a class="btn" href="about.html#experience">← {t('Back to home', 'Retour à l’accueil')}</a>
     <a class="btn" href="contact.html">{t('Contact me', 'Me contacter')} →</a>
   </div>
 </div>"""
     write(("fr/" if lang == "fr" else "") + "cv.html",
-          layout(lang, "cv.html", t("CV · Tarek MEDJOUB · Network, Security & Cloud Engineer", "CV · Tarek MEDJOUB · Ingénieur Réseaux, Sécurité & Cloud"),
-                 t("Web CV of Tarek Medjoub, Network, Security & Cloud Engineer in Paris.", "CV web de Tarek Medjoub, ingénieur réseaux, sécurité & cloud à Paris."), body))
+          layout(lang, "cv.html", t("CV · Tarek Medjoub | Network & Security Engineer", "CV · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
+                 t("Web CV of Tarek Medjoub, Network & Security Engineer in Paris.", "CV web de Tarek Medjoub, ingénieur réseaux & sécurité à Paris."), body))
 
 
 def page_404():
@@ -183,7 +183,7 @@ def seo_files():
     urls = []
     for lang in ("en", "fr"):
         pre = "fr/" if lang == "fr" else ""
-        urls += [pre + p for p in ("index.html", "about.html", "resources.html", "demo.html", "contact.html", "cv.html", "tools.html")]
+        urls += [pre + p for p in ("index.html", "about.html", "resources.html", "demo.html", "contact.html", "services.html", "cv.html", "tools.html")]
         urls += [pre + f"projects/{p['id']}.html" for p in PROJECTS]
         urls += [pre + f"labs/{l['id']}.html" for l in LABS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -193,7 +193,7 @@ def seo_files():
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
-    write("assets/img/favicon.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d4ed8"/><text x="16" y="21" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">TM</text></svg>
+    write("assets/img/favicon.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1558e8"/><path d="M7 10h11M12.5 10v13M17 23V13l4.5 5 4.5-5v10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="10" r="2.1" fill="#fff"/><circle cx="12.5" cy="23" r="2.1" fill="#fff"/><circle cx="21.5" cy="18" r="2.1" fill="#7dd3fc"/><circle cx="26" cy="23" r="2.1" fill="#fff"/></svg>
 """)
 
 
@@ -214,8 +214,8 @@ def search_index():
                                ("experience", t("Experience", "Expérience"), "3K Solutions, Condor Electronics, SGHP, " + t("independent", "indépendant")),
                                ("resources", t("Resource center", "Centre de ressources"), t("All guides, case studies and tools", "Tous les guides, études de cas et outils")),
                                ("certs", t("Certifications & education", "Certifications & formation"), "Aviatrix, Huawei HCIA, Cisco NetAcad, MBA, Master"),
-                               ("contact", "Contact", t("Email, LinkedIn, contact form", "Email, LinkedIn, formulaire de contact"))]:
-            add(S, ti, de, {"expertise": "about.html#expertise", "demo": "demo.html", "about": "about.html", "experience": "about.html#experience", "resources": "resources.html", "certs": "about.html#certs", "contact": "contact.html"}.get(anchor, f"index.html#{anchor}"))
+                               ("contact", "Contact", t("Email, LinkedIn, contact form", "Email, LinkedIn, formulaire de contact")), ("services", t("Consulting services & method", "Services de conseil & méthode"), t("Audits, firewall reviews, SD-WAN, MPLS, cloud, 98K Solutions", "Audits, revues pare-feu, SD-WAN, MPLS, cloud, 98K Solutions"))]:
+            add(S, ti, de, {"expertise": "about.html#expertise", "demo": "demo.html", "about": "about.html", "experience": "about.html#experience", "resources": "resources.html", "certs": "about.html#certs", "contact": "contact.html", "services": "services.html"}.get(anchor, f"index.html#{anchor}"))
         from chrome import EXPERTISE
         for k, n, d in EXPERTISE:
             add(t("Expertise", "Expertise"), t(*n), t(*d), f"about.html#expertise-{k}")
@@ -236,7 +236,7 @@ def search_index():
 if __name__ == "__main__":
     for lang in ("en", "fr"):
         write(("fr/" if lang == "fr" else "") + "index.html", home(lang))
-        for pg in ("about", "resources", "demo", "contact"):
+        for pg in ("about", "resources", "demo", "contact", "services"):
             write(("fr/" if lang == "fr" else "") + pg + ".html", home(lang, pg))
         cv_page(lang)
         write(("fr/" if lang == "fr" else "") + "tools.html", tools_page(lang))

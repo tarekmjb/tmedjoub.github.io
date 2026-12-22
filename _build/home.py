@@ -45,35 +45,40 @@ def home(lang, page="index"):
   <text x="270" y="217" class="bh-ht">HQ HUB</text><text x="270" y="234" class="bh-hs">FortiGate</text>
   <g class="bh-c"><path d="M424 128h52a18 18 0 0 0 2-36 26 26 0 0 0-50-6 18 18 0 0 0-4 42z"/><path d="M424 344h52a18 18 0 0 0 2-36 26 26 0 0 0-50-6 18 18 0 0 0-4 42z"/></g>
   <g class="bh-t"><text x="452" y="150">AZURE</text><text x="452" y="366">AWS</text></g>
-  <text x="168" y="160" class="bh-tag">IPsec · BGP</text><text x="350" y="268" class="bh-tag">SLA 1.5 s</text>
+  <text x="168" y="160" class="bh-tag">IPsec · BGP</text><text x="350" y="268" class="bh-tag">LAB FAILOVER ≈1.5 s</text>
 </svg>"""
     hero = f"""
 <section class="bh" id="top">
   <div class="bh-lines" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="wrap bh-in">
     <div class="bh-copy">
-      <div class="id-badge">
-        <span class="id-av" aria-hidden="true">TM<i class="id-dot"></i></span>
-        <span class="id-txt"><b>Tarek Medjoub</b><small>{t('Network, Security &amp; Cloud Engineer', 'Ingénieur Réseaux, Sécurité &amp; Cloud')}</small></span>
-      </div>
-      <h1>{t('Networks that<br>stay up.', 'Des réseaux<br>qui tiennent.')}</h1>
-      <p class="bh-lede">{t('I help companies find what puts their network at risk, then design, secure and document the fix: Fortinet SD-WAN, IPsec/BGP, Azure and AWS.',
-                             'J’aide les entreprises à trouver ce qui met leur réseau en danger, puis je conçois, sécurise et documente la solution : SD-WAN Fortinet, IPsec/BGP, Azure et AWS.')}</p>
+      <span class="bh-avail"><i></i>{t('Available for opportunities in Île-de-France', 'Disponible pour de nouvelles opportunités en Île-de-France')}</span>
+      <h1 class="bh-name">Tarek Medjoub</h1>
+      <p class="bh-role">{t('Network &amp; Security Engineer', 'Ingénieur Réseaux &amp; Sécurité')}<span>{t('Infrastructure Project Lead', 'Chef de projet Infrastructure')}</span></p>
+      <p class="bh-lede">{t('I design, secure and operate multisite enterprise networks, from Fortinet SD-WAN migrations to MPLS VPNs and hybrid cloud connectivity. I have led a six-person infrastructure team and run network projects from design to handover.',
+                             'J’accompagne les entreprises dans la conception, la sécurisation et l’exploitation de leurs réseaux multisites : SD-WAN Fortinet, VPN MPLS, routage IP et interconnexion cloud. J’ai encadré une équipe infrastructure de six personnes et piloté des projets réseau de la conception à la passation.')}</p>
       <div class="bh-cta">
-        <a class="pill" href="contact.html">{t('Discuss a mission', 'Parler d’une mission')}</a>
-        <a class="bh-link" href="#work">{t('See my work', 'Voir mes réalisations')}</a>
-        <a class="bh-link" href="contact.html#cf">{t('Book a 30-min call', 'Réserver un appel de 30 min')}</a>
+        <a class="pill" href="#featured">{t('Explore my projects', 'Découvrir mes projets')}</a>
+        <a class="pill ghost" href="{cv_main}" download>{t('Download CV', 'Télécharger mon CV')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a>
       </div>
+      <ul class="bh-meta">
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Paris, France</li>
+        <li>{t('English / French', 'Français / Anglais')}</li>
+        <li><a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+      </ul>
     </div>
-    <div class="bh-art">{hero_art}</div>
+    <figure class="bh-art">
+      {hero_art}
+      <figcaption><b>{t('Networks that stay up.', 'Des réseaux fiables et sécurisés.')}</b><a href="demo.html">{t('Simulate a network failure', 'Simuler une panne réseau')} {ico('arrow', 15)}</a></figcaption>
+    </figure>
   </div>
   <div class="wrap">
-    <div class="bh-stats">
-      <div><b data-count="4">4</b><span>{t('sites migrated to SD-WAN', 'sites migrés en SD-WAN')}</span></div>
-      <div><b data-count="1.5" data-pre="≈" data-suf=" s" data-dec="1">{t('≈1.5 s', '≈1,5 s')}</b><span>{t('failover in lab (was 3–5 min)', 'bascule en lab (contre 3–5 min)')}</span></div>
-      <div><b data-count="6">6</b><span>{t('engineers &amp; technicians led', 'ingénieurs &amp; techniciens encadrés')}</span></div>
-      <div><b data-count="2">2</b><span>{t('clouds connected: Azure + AWS', 'clouds connectés : Azure + AWS')}</span></div>
-    </div>
+    <dl class="bh-stats">
+      <div><dt>4</dt><dd>{t('enterprise sites migrated to SD-WAN', 'sites d’entreprise migrés en SD-WAN')}</dd></div>
+      <div><dt>6</dt><dd>{t('engineers &amp; technicians led', 'ingénieurs &amp; techniciens encadrés')}</dd></div>
+      <div><dt>{t('≈1.5 s', '≈1,5 s')}</dt><dd>{t('SD-WAN failover measured in EVE-NG', 'temps de bascule SD-WAN mesuré en laboratoire')}</dd></div>
+      <div><dt>2</dt><dd>{t('cloud platforms interconnected in lab', 'environnements cloud interconnectés en laboratoire')}</dd></div>
+    </dl>
   </div>
 </section>"""
 
@@ -245,7 +250,8 @@ def home(lang, page="index"):
       <svg id="topo" viewBox="0 0 530 400" role="img" aria-label="{t('Three branch sites with two ISP links each to an HQ hub, which connects to Azure and AWS over IPsec with BGP', 'Trois agences avec deux liens FAI chacune vers un hub HQ, relié à Azure et AWS en IPsec avec BGP')}"><g id="links"></g><g id="pkts"></g><g id="nodes"></g></svg>
       <div class="legend"><span><i style="--c:var(--green)"></i>{t('ISP-1 primary', 'ISP-1 principal')}</span><span><i class="d" style="--c:var(--green)"></i>{t('ISP-2 backup', 'ISP-2 secours')}</span><span><i class="d" style="--c:var(--violet)"></i>IPsec + BGP</span><span><i style="--c:var(--red)"></i>{t('down', 'coupé')}</span></div>
       <div class="sla"><div class="sla-head"><span>{t('SLA probe latency', 'Latence des sondes SLA')} · <select id="slaSite" aria-label="{t('Site', 'Agence')}"><option value="A">SITE-A</option><option value="B">SITE-B</option><option value="C">SITE-C</option></select></span><span class="vals"><span style="color:var(--green)">ISP-1 <b id="slaV1">—</b></span><span style="color:var(--violet)">ISP-2 <b id="slaV2">—</b></span><span style="color:var(--red)">{t('threshold 100 ms', 'seuil 100 ms')}</span></span></div><svg id="slaSvg" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      <div class="topo-ctl"><button class="warn" id="failIsp1">{t('Fail ISP-1 on all sites', 'Couper ISP-1 partout')}</button><button id="restore">{t('Restore', 'Rétablir')}</button></div>
+      <div class="topo-state" id="topoState" aria-live="polite"></div>
+      <div class="topo-ctl"><button class="warn" id="failIsp1">{t('Cut ISP-1 on all sites', 'Couper ISP-1 partout')}</button><button class="warn soft" id="degIsp1">{t('Degrade ISP-1 (latency + loss)', 'Dégrader ISP-1 (latence + pertes)')}</button><button id="restore">{t('Restore', 'Rétablir')}</button><span class="hint">{t('Timestamps are simulation time. The ≈1.5 s figure is a separate EVE-NG measurement.', 'Les horodatages sont en temps simulé. Le chiffre ≈1,5 s est une mesure EVE-NG distincte.')}</span></div>
       <div class="log" id="log" aria-live="polite"></div>
     </figure>
   </div>
@@ -387,7 +393,7 @@ def home(lang, page="index"):
 <section class="xb" id="problem">
   <div class="wrap xb-2">
     <div class="reveal"><span class="xk">{t('When the network becomes the problem', 'Quand le réseau devient le problème')}</span>
-      <h2 class="xh">{t('Is your network one outage away from a bad day?', 'Votre réseau est-il à une panne d’une très mauvaise journée ?')}</h2></div>
+      <h2 class="xh">{t('Is your network one outage away from a bad day?', 'Votre réseau peut-il résister à une panne critique ?')}</h2></div>
     <div class="reveal">
       <ol class="qs">{''.join(f'<li><b>{i + 1:02d}</b><span>{q}</span></li>' for i, q in enumerate(QS))}</ol>
       <p class="qs-p">{t('I review what you have, find what puts uptime and security at risk, and tell you what to fix first.', 'J’analyse votre existant, je repère ce qui menace la disponibilité et la sécurité, et je vous dis quoi corriger en premier.')}</p>
@@ -403,7 +409,7 @@ def home(lang, page="index"):
     svc2 = f"""
 <section class="xb xb-line" id="services">
   <div class="wrap">
-    <div class="xhead reveal"><h2 class="xh xl">{t('How I can help', 'Comment je peux aider')}</h2><span class="xk">{t('Services', 'Services')}</span></div>
+    <div class="xhead reveal"><h2 class="xh xl">{t('Engineering services', 'Mes domaines d’intervention')}</h2><span class="xk">{t('Services', 'Services')}</span></div>
     <div class="sv">
       <div class="sv-feat reveal">
         <span class="sv-fi">{ico('routing', 30)}</span>
@@ -430,6 +436,137 @@ def home(lang, page="index"):
     <div class="xhead reveal"><div><span class="xk">{t('Method', 'Méthode')}</span><h2 class="xh xl">{t('From audit to handover', 'De l’audit à la passation')}</h2></div>
       <p>{t('A repeatable method: find what needs to change, prove it in the lab, then roll it out and document it.', 'Une méthode reproductible : identifier ce qui doit changer, le prouver en lab, puis le déployer et le documenter.')}</p></div>
     <div class="mb-grid">{''.join(f'<div class="mb-c reveal"><div class="mb-top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{MI[k]}"/></svg><span>{i + 1:02d}</span></div><h3>{ti}</h3><p>{q}</p></div>' for i, (k, ti, q) in enumerate(STEPS))}</div>
+  </div>
+</section>"""
+
+    # ───────── homepage (recruiter-first order) ─────────
+    BADGE = {"sdwan": ("prod", t('Enterprise project', 'Projet en entreprise')), "hybrid-cloud": ("lab", t('Lab project', 'Projet de lab')),
+             "mpls-l3vpn": ("design", t('Lab + architecture design', 'Lab + conception')), "lan-optimization": ("design", t('Architecture design', 'Conception d’architecture')),
+             "monitoring-stack": ("ops", t('Operational case study', 'Cas d’exploitation'))}
+    badge = lambda pid: f'<span class="cls cls-{BADGE[pid][0]}">{BADGE[pid][1]}</span>'
+    sd = P["sdwan"]
+    SCOPE = [(t('Challenge', 'Enjeu'), t('Static-route failover took 3–5 minutes across a multisite WAN', 'Une bascule par routes statiques de 3 à 5 minutes sur un WAN multisite')),
+             (t('My role', 'Mon rôle'), t('Network security project lead, team of six', 'Chef de projet sécurité réseau, équipe de six')),
+             (t('Architecture', 'Architecture'), t('Hub-and-spoke Fortinet SD-WAN', 'SD-WAN Fortinet en étoile')),
+             (t('Connectivity', 'Connectivité'), t('Dual ISP, IPsec, BGP and OSPF', 'Double FAI, IPsec, BGP et OSPF')),
+             (t('Validation', 'Validation'), 'EVE-NG'),
+             (t('Lab result', 'Résultat en lab'), t('≈1.5 s failover (measured in EVE-NG)', 'bascule ≈1,5 s (mesurée sous EVE-NG)'))]
+    featured = f"""
+<section class="xb" id="featured">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Featured project', 'Projet phare')}</span><h2 class="xh">{t('Enterprise Fortinet SD-WAN migration', 'Migration SD-WAN Fortinet en entreprise')}</h2></div>
+      <p>{t('Four sites moved from MPLS and static routes to a resilient SD-WAN overlay, designed and validated before the cutover.', 'Quatre sites passés du MPLS et des routes statiques à un overlay SD-WAN résilient, conçu et validé avant la bascule.')}</p></div>
+    <article class="ft reveal">
+      <div class="ft-art">{hero_art}<span class="ft-cap">{t('Hub-and-spoke overlay · 2 ISPs per site · BGP over IPsec', 'Overlay en étoile · 2 FAI par site · BGP sur IPsec')}</span></div>
+      <div class="ft-body">
+        <div class="ft-tags">{badge("sdwan")}<span class="tg">{t('Project lead', 'Chef de projet')}</span><span class="tg">Fortinet</span><span class="tg">BGP</span><span class="tg">IPsec</span></div>
+        <dl class="ft-scope">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in SCOPE)}</dl>
+        <div class="ft-cta"><a class="btn primary" href="projects/sdwan.html">{t('Read the case study', 'Lire l’étude de cas')} {ico('arrow', 15)}</a><a class="btn" href="demo.html">{t('Launch the interactive demo', 'Lancer la démo interactive')}</a></div>
+      </div>
+    </article>
+  </div>
+</section>"""
+
+    XP = [(t('Aug 2026 – present', 'août 2026 – aujourd’hui'), t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · 98K Solutions · France', 'Indépendant · 98K Solutions · France'),
+           [t('Network and security configuration audits', 'Audits de configurations réseau et sécurité'), t('Firewall policy and VPN architecture reviews', 'Revues de politiques pare-feu et d’architectures VPN'), t('SD-WAN and cloud connectivity assessments, documented', 'Évaluations SD-WAN et connectivité cloud, documentées')], True),
+          (t('Mar – Sep 2026', 'mars – sept. 2026'), t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France', 'SGHP · France'),
+           [t('Supported the migration of on-premises infrastructure to the cloud', 'Accompagnement de la migration d’une infrastructure locale vers le cloud')], False),
+          (t('Oct 2023 – Sep 2025', 'oct. 2023 – sept. 2025'), t('Team Leader &amp; Network Security Project Lead', 'Chef d’équipe &amp; chef de projet sécurité réseau'), t('Condor Electronics · Algeria', 'Condor Electronics · Algérie'),
+           [t('Led four technicians and two engineers on a multisite industrial network', 'Encadrement de quatre techniciens et deux ingénieurs sur un réseau industriel multisite'),
+            t('Led the migration of intersite links to Fortinet SD-WAN with Ubiquiti backup', 'Pilotage de la migration des liaisons intersites vers le SD-WAN Fortinet avec secours Ubiquiti'),
+            t('Audited VLAN, ACL and OSPF; handled Zabbix/PRTG alerts and GLPI tickets', 'Audit VLAN, ACL et OSPF ; alertes Zabbix/PRTG et tickets GLPI')], False),
+          (t('Feb – Jun 2023', 'févr. – juin 2023'), t('Network Engineering Intern', 'Stagiaire ingénieur réseau'), t('3K Solutions · Algeria', '3K Solutions · Algérie'),
+           [t('Cisco configuration: IP addressing, VLANs, static routing, testing', 'Configuration Cisco : adressage IP, VLAN, routage statique, tests')], False)]
+    experience = f"""
+<section class="xb alt-bg" id="experience">
+  <div class="wrap xp2">
+    <div class="xp2-h reveal"><span class="xk">{t('Experience', 'Expérience')}</span><h2 class="xh">{t('From network operations to project leadership', 'De l’exploitation réseau au pilotage de projets')}</h2>
+      <p>{t('Three years of hands-on work on multisite networks, a Master’s in Networks &amp; Telecommunications and an MBA in Project Management.', 'Trois ans d’expérience terrain sur des réseaux multisites, un Master Réseaux &amp; Télécommunications et un MBA en management de projet.')}</p>
+      <div class="xp2-cta"><a class="btn primary" href="{cv_main}" download>{t('Download CV (PDF)', 'Télécharger le CV (PDF)')}</a><a class="btn" href="cv.html">{t('Web CV', 'CV web')}</a></div></div>
+    <ol class="tl">{''.join(f'<li class="reveal{" now" if now else ""}"><span class="tl-d">{d}</span><h3>{ti}</h3><span class="tl-o">{org}</span><ul>{"".join(f"<li>{b}</li>" for b in bl)}</ul></li>' for d, ti, org, bl, now in XP)}</ol>
+  </div>
+</section>"""
+
+    others = ["hybrid-cloud", "mpls-l3vpn", "lan-optimization", "monitoring-stack"]
+    arts.setdefault("mpls-l3vpn", '<svg viewBox="0 0 320 160" aria-hidden="true"><rect x="96" y="40" width="128" height="80" rx="14" class="il-card"/><g class="il-line"><path d="M40 50L110 66M40 110L110 94M280 50L210 66M280 110L210 94M128 80h64"/></g><circle cx="128" cy="80" r="9" class="il-ring"/><circle cx="192" cy="80" r="9" class="il-ring"/><g class="il-card"><rect x="14" y="38" width="36" height="22" rx="5"/><rect x="14" y="100" width="36" height="22" rx="5"/><rect x="270" y="38" width="36" height="22" rx="5"/><rect x="270" y="100" width="36" height="22" rx="5"/></g><path d="M160 52v-18" class="il-dash"/><circle cx="160" cy="28" r="7" class="il-dot"/></svg>')
+    projects = f"""
+<section class="xb" id="work">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Selected projects', 'Projets sélectionnés')}</span><h2 class="xh">{t('More engineering work', 'Autres réalisations')}</h2></div>
+      <p>{t('Each project is labelled: deployed in a company, built in a lab, or an architecture design.', 'Chaque projet est étiqueté : déployé en entreprise, réalisé en lab, ou conception d’architecture.')}</p></div>
+    <div class="cx-grid cx-4">{''.join(f"""
+      <a class="card-x reveal" href="projects/{pid}.html">
+        <div class="cx-art">{arts[pid]}</div>
+        {badge(pid)}
+        <h3>{t(*P[pid]['title'])}</h3><p>{t(*P[pid]['card'])}</p>
+        <span class="cx-tags">{P[pid]['tagline']}</span>
+        <span class="link-arrow">{t('Read the case study', 'Lire l’étude de cas')} {ico('arrow', 15)}</span>
+      </a>""" for pid in others)}
+    </div>
+  </div>
+</section>"""
+
+    DOM = [("routing", t('Enterprise networking', 'Réseaux d’entreprise'), "Cisco · VLAN · STP · HSRP/VRRP · OSPF · BGP · MPLS L3VPN", ("projects/lan-optimization.html", t('LAN redesign', 'Refonte LAN'))),
+           ("security", t('Network security', 'Sécurité réseau'), t('FortiGate · HA · IPS · ACL · segmentation · hardening', 'FortiGate · HA · IPS · ACL · segmentation · durcissement'), ("labs/fortigate-ha.html", t('FortiGate HA lab', 'Lab FortiGate HA'))),
+           ("sdwan", t('WAN &amp; connectivity', 'WAN &amp; connectivité'), t('Fortinet SD-WAN · IPsec · GRE · SLA probes · dual ISP · MPLS VPN', 'SD-WAN Fortinet · IPsec · GRE · sondes SLA · double FAI · VPN MPLS'), ("projects/sdwan.html", t('SD-WAN migration', 'Migration SD-WAN'))),
+           ("cloud", t('Hybrid cloud', 'Cloud hybride'), "Azure VPN Gateway · AWS Transit Gateway · Aviatrix", ("projects/hybrid-cloud.html", t('Hybrid cloud lab', 'Lab cloud hybride'))),
+           ("ops", t('Monitoring &amp; operations', 'Supervision &amp; exploitation'), "Zabbix · PRTG · GLPI · OpManager · SNMPv3", ("projects/monitoring-stack.html", t('Monitoring stack', 'Chaîne de supervision'))),
+           ("tool", t('Automation', 'Automatisation'), "Ansible · Bash · Linux · Windows Server", ("labs/ansible-network.html", t('Ansible lab', 'Lab Ansible'))),
+           ("case", t('Architecture &amp; project management', 'Architecture &amp; gestion de projet'), t('Migration planning · documentation · team leadership · MBA', 'Planification de migration · documentation · management d’équipe · MBA'), ("about.html#experience", t('Experience', 'Expérience'))),
+           ("lab", t('Virtual labs', 'Labs virtuels'), t('EVE-NG · 10 published lab guides', 'EVE-NG · 10 guides de lab publiés'), ("resources.html", t('Lab guides', 'Guides de lab')))]
+    expert = f"""
+<section class="xb alt-bg" id="expertise">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Technical expertise', 'Expertise technique')}</span><h2 class="xh">{t('Eight domains, each backed by evidence', 'Huit domaines, chacun appuyé par une preuve')}</h2></div>
+      <p>{t('No skill bars: every domain links to a project, a lab or my experience.', 'Pas de barres de compétences : chaque domaine renvoie à un projet, un lab ou mon expérience.')}</p></div>
+    <div class="dm-grid">{''.join(f'<div class="dm reveal"><span class="dm-i">{ico(k, 22)}</span><h3>{ti}</h3><p>{tech}</p><a href="{h}">{lbl} {ico("arrow", 14)}</a></div>' for k, ti, tech, (h, lbl) in DOM)}</div>
+  </div>
+</section>"""
+
+    CR = [(t('Academic', 'Diplômes'), [(t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('2021 – 2023 · ENIC-NARIC France: comparable to level 7', '2021 – 2023 · ENIC-NARIC France : comparable au niveau 7')),
+                                        (t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), '2024 – 2026')]),
+          (t('Professional certifications', 'Certifications professionnelles'), [("Aviatrix Multicloud Network Associate", "Aviatrix"), ("HCIA Cloud Computing", "Huawei"), ("HCIA Routing &amp; Switching", "Huawei")]),
+          (t('Training completed', 'Formations suivies'), [("CCNP: Core Networking", "Cisco Networking Academy"), ("CCNA: SRWE", "Cisco Networking Academy"), ("Network Defense · Network Security", "Cisco Networking Academy")]),
+          (t('In preparation', 'En préparation'), [("Cisco CCNP ENCOR (350-401)", t('Professional exam', 'Examen professionnel')), ("Fortinet FCP", t('Professional exam', 'Examen professionnel'))])]
+    creds_h = f"""
+<section class="xb" id="certs">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Certifications &amp; education', 'Certifications &amp; formation')}</span><h2 class="xh">{t('A technical foundation, a project mindset', 'Un socle technique, un esprit projet')}</h2></div></div>
+    <div class="cr-grid">{''.join(f'<div class="cr reveal"><h3>{g}</h3><ul>{"".join(f"<li><b>{a}</b><small>{b}</small></li>" for a, b in items)}</ul></div>' for g, items in CR)}</div>
+  </div>
+</section>"""
+
+    demo_h = f"""
+<section class="mb" id="demo">
+  <div class="wrap dm2">
+    <div class="reveal"><span class="xk">{t('Interactive demo', 'Démo interactive')}</span><h2 class="xh">{t('What happens when an ISP goes down?', 'Que se passe-t-il quand un opérateur tombe ?')}</h2>
+      <p class="dm2-p">{t('Explore a simulated enterprise SD-WAN. Cut a primary link or degrade it with latency and loss, and watch traffic move to the backup path.', 'Explorez un SD-WAN d’entreprise simulé. Coupez un lien principal ou dégradez-le (latence, pertes) et regardez le trafic basculer sur le chemin de secours.')}</p>
+      <div class="bh-cta"><a class="pill" href="demo.html">{t('Launch the interactive demo', 'Lancer la démo interactive')} {ico('arrow', 16)}</a></div>
+      <ul class="dm2-res">
+        <li><a href="resources.html">{ico('lab', 18)}<span><b>{t('10 lab guides', '10 guides de lab')}</b><small>{t('BGP, OSPF, MPLS, IPsec, SD-WAN…', 'BGP, OSPF, MPLS, IPsec, SD-WAN…')}</small></span></a></li>
+        <li><a href="tools.html">{ico('tool', 18)}<span><b>{t('Network toolkit', 'Outils réseau')}</b><small>{t('Subnet, IPv6, VLSM, IPsec MSS', 'Sous-réseau, IPv6, VLSM, MSS IPsec')}</small></span></a></li>
+      </ul></div>
+    <a class="dm2-art reveal" href="demo.html" aria-label="{t('Open the interactive demo', 'Ouvrir la démo interactive')}">{hero_art}<span class="dt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></a>
+  </div>
+</section>"""
+
+    consult = f"""
+<section class="xb" id="services">
+  <div class="wrap cs">
+    <div class="reveal"><span class="xk">{t('Consulting', 'Conseil')}</span><h2 class="xh">{t('Engineering services', 'Mes domaines d’intervention')}</h2>
+      <p class="cs-p">{t('Through my company <b>98K Solutions</b>, I take on network and security assignments across Île-de-France.', 'Via ma structure <b>98K Solutions</b>, j’interviens sur des missions réseau et sécurité en Île-de-France.')}</p>
+      <a class="qs-a" href="services.html">{t('How I work with clients', 'Ma méthode d’intervention')} {ico('arrow', 16)}</a></div>
+    <ul class="cs-list">{''.join(f'<li class="reveal"><span class="sv-i">{ico(k, 24)}</span><span><b>{ti}</b><small>{de}</small></span></li>' for k, ti, de in [("routing", t('Network &amp; security audit', 'Audit réseau &amp; sécurité'), t('A prioritised list of what to fix first.', 'Une liste priorisée de ce qu’il faut corriger en premier.'))] + SV)}</ul>
+  </div>
+</section>"""
+
+    contact_h = f"""
+<section class="cta-band" id="contact-cta">
+  <div class="wrap cta-inner reveal">
+    <div><h2>{t('Have an opportunity or infrastructure project in mind?', 'Une opportunité ou un projet d’infrastructure ?')}</h2>
+      <p>{t('Open to network engineering roles, security projects and consulting assignments across Île-de-France. I usually reply within one business day.', 'Ouvert aux postes en ingénierie réseau, aux projets sécurité et aux missions de conseil en Île-de-France. Réponse en général sous un jour ouvré.')}</p>
+      <p class="cta-mail"><a href="mailto:{EMAIL}">{EMAIL}</a> · Paris, France</p></div>
+    <div class="cta"><a class="btn white lg" href="contact.html">{t('Send a message', 'Envoyer un message')}</a><a class="btn ghost lg" href="{LINKEDIN}" target="_blank" rel="noopener">{t('Connect on LinkedIn', 'Me suivre sur LinkedIn')}</a></div>
   </div>
 </section>"""
 
@@ -466,8 +603,8 @@ def home(lang, page="index"):
         exp_p = expertise.replace('class="band alt" id="expertise"', 'class="band" id="expertise"').replace('    </div>\n  </div>\n</section>', '    </div>\n    ' + PROCESS + '\n  </div>\n</section>', 1)
         body = head(t('About', 'À propos'), t('About &amp; experience', 'Parcours &amp; expérience'),
                     t('Career path, expertise by domain, certifications and education.', 'Parcours, expertise par domaine, certifications et diplômes.')) + about_p + marquee + exp_p + creds_p + cta
-        return layout(lang, "about.html", t("About · Tarek MEDJOUB", "À propos · Tarek MEDJOUB"),
-                      t("Experience, expertise, certifications and education of Tarek Medjoub, Network, Security & Cloud Engineer.", "Expérience, expertise, certifications et formation de Tarek Medjoub, ingénieur Réseaux, Sécurité & Cloud."),
+        return layout(lang, "about.html", t("About · Tarek Medjoub | Network & Security Engineer", "À propos · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
+                      t("Experience, expertise, certifications and education of Tarek Medjoub, Network & Security Engineer.", "Expérience, expertise, certifications et formation de Tarek Medjoub, ingénieur Réseaux & Sécurité."),
                       body, extra_js=js_home)
     if page == "resources":
         res_p = strip_head(resources).replace('class="band alt" id="resources"', 'class="band" id="resources" style="padding-top:48px"').replace('<div class="res-grid" id="resGrid">', '<div class="res-grid" id="resGrid" data-all>')
@@ -485,23 +622,27 @@ def home(lang, page="index"):
         return layout(lang, "demo.html", t("Live SD-WAN demo · Tarek MEDJOUB", "Démo SD-WAN · Tarek MEDJOUB"),
                       t("Interactive SD-WAN and hybrid cloud failover simulation.", "Simulation interactive de bascule SD-WAN et cloud hybride."), body, extra_js=js_topo + js_home)
     if page == "contact":
-        body = head("Contact", t('Let’s talk infrastructure', 'Parlons infrastructure'),
-                    t('A role, an audit or a network that needs fixing? I usually reply within one business day.', 'Un poste, un audit ou un réseau à remettre d’aplomb ? Je réponds généralement sous un jour ouvré.')) + contact.replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
+        body = head("Contact", t('Have an opportunity or a project in mind?', 'Une opportunité ou un projet en tête ?'),
+                    t('Network engineering roles, security projects or consulting assignments across Île-de-France. I usually reply within one business day.', 'Postes en ingénierie réseau, projets sécurité ou missions de conseil en Île-de-France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
         return layout(lang, "contact.html", t("Contact · Tarek MEDJOUB", "Contact · Tarek MEDJOUB"),
                       t("Contact Tarek Medjoub: email, LinkedIn or the contact form.", "Contacter Tarek Medjoub : email, LinkedIn ou formulaire."), body, extra_js=js_home)
 
-    work_h = work.replace('<div class="band-head reveal">', '<div class="band-head reveal xhead">', 1).replace('<h2>', '<h2 class="xh">', 1)
-    body = hero + problem + svc2 + method + work_h + explore + cta
+    if page == "services":
+        body = head(t('Consulting', 'Conseil'), t('Engineering services &amp; method', 'Services &amp; méthode'),
+                    t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
+        return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
+                      t("Network and security consulting in Île-de-France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en Île-de-France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
+    body = hero + featured + experience + projects + expert + creds_h + demo_h + consult + contact_h
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
 "email":"mailto:%s","url":"%s","address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},
 "sameAs":["%s"],"knowsLanguage":["fr","en"],
-"knowsAbout":["Fortinet SD-WAN","FortiGate","BGP","OSPF","IPsec VPN","Azure VPN Gateway","AWS Transit Gateway","Zabbix","PRTG","Network security"]}
-</script>""" % (t("Network, Security & Cloud Engineer", "Ingénieur Réseaux, Sécurité & Cloud"), EMAIL, SITE, LINKEDIN)
+"knowsAbout":["Fortinet SD-WAN","MPLS L3VPN","FortiGate","BGP","OSPF","IPsec VPN","Azure VPN Gateway","AWS Transit Gateway","Zabbix","PRTG","Network security"]}
+</script>""" % (t("Network & Security Engineer", "Ingénieur Réseaux & Sécurité"), EMAIL, SITE, LINKEDIN)
     return layout(
         lang, "index.html",
-        t("Tarek MEDJOUB · Network, Security & Cloud Engineer", "Tarek MEDJOUB · Ingénieur Réseaux, Sécurité & Cloud"),
-        t("Network, Security & Cloud Engineer in Paris. Fortinet SD-WAN, multisite networks, IPsec/BGP and hybrid connectivity to Azure and AWS.",
-          "Ingénieur Réseaux, Sécurité & Cloud à Paris. SD-WAN Fortinet, réseaux multisites, IPsec/BGP et connectivité hybride vers Azure et AWS."),
+        t("Tarek Medjoub | Network & Security Engineer in Paris", "Tarek Medjoub | Ingénieur Réseaux & Sécurité à Paris"),
+        t("Network & Security Engineer and infrastructure project lead in Paris: Fortinet SD-WAN, MPLS VPN, BGP/OSPF, IPsec and hybrid cloud connectivity.",
+          "Ingénieur Réseaux & Sécurité et chef de projet infrastructure à Paris : SD-WAN Fortinet, VPN MPLS, BGP/OSPF, IPsec et connectivité cloud hybride."),
         body, home=True, jsonld=jsonld,
         extra_js=js_home)

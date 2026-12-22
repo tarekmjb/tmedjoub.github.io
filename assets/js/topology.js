@@ -64,13 +64,15 @@
       el: mk('circle', { r: 3.2, class: 'pkt', fill: clouds.includes(s) ? 'var(--violet)' : 'var(--amber)' }, gP)
     });
   });
-  const activeLink = site => { const ls = L.filter(l => l.site === site && l.up); return ls.find(l => l.kind === 'isp1') || ls[0] || null; };
+  const activeLink = site => { const ls = L.filter(l => l.site === site && l.up); return ls.find(l => l.kind === 'isp1' && !l.deg) || ls.find(l => l.kind === 'isp2') || ls[0] || null; };
 
   /* log */
   const logEl = $('#log');
-  const log = (msg, cls = 'in') => {
+  let simT = 0;
+  const log = (msg, cls = 'in', dt = 0) => {
+    simT += dt;
     const row = document.createElement('div');
-    row.innerHTML = `<span class="ts">${new Date().toTimeString().slice(0, 8)}</span> <span class="${cls}">${msg}</span>`;
+    row.innerHTML = `<span class="ts">T+${simT.toFixed(1).padStart(5, '\u2007')} s</span> <span class="${cls}">${msg}</span>`;
     logEl.appendChild(row); logEl.scrollTop = logEl.scrollHeight;
     while (logEl.children.length > 40) logEl.firstChild.remove();
   };
@@ -94,9 +96,17 @@
       N[c].el.classList.toggle('isolated', !up);
       if (!up) issues++;
     });
+    const st = $('#topoState');
+    if (st) {
+      const down = L.filter(l => l.kind === 'isp1' && !l.up).length, deg = L.filter(l => l.kind === 'isp1' && l.up && l.deg).length;
+      st.textContent = issues === 0 && !deg ? t('Normal state: every branch uses ISP-1, ISP-2 is on standby. Click a link or use the buttons below.', 'État normal : chaque agence utilise ISP-1, ISP-2 est en secours. Cliquez sur un lien ou utilisez les boutons.')
+        : deg && !down ? t('ISP-1 is up but fails the SLA (latency over 100 ms, loss): SD-WAN steers traffic to ISP-2 even though no link is down.', 'ISP-1 est actif mais hors SLA (latence > 100 ms, pertes) : le SD-WAN bascule vers ISP-2 alors qu’aucun lien n’est coupé.')
+        : t('Degraded state: affected branches run on their backup path. Restore to return to the preferred paths.', 'État dégradé : les agences touchées passent par leur chemin de secours. Rétablissez pour revenir aux chemins préférés.');
+    }
     const lt = $('#liveTxt');
-    lt.textContent = issues ? `${issues} ${t('degraded', 'dégradé(s)')}` : t('all paths up', 'tous les chemins actifs');
-    lt.parentElement.style.color = issues ? 'var(--amber)' : 'var(--green)';
+    const dg = L.filter(l => l.up && l.deg).length;
+    lt.textContent = issues ? `${issues} ${t('degraded', 'dégradé(s)')}` : dg ? `${dg} ${t('out of SLA', 'hors SLA')}` : t('all paths up', 'tous les chemins actifs');
+    lt.parentElement.style.color = issues || dg ? 'var(--amber)' : 'var(--green)';
   };
 
   const toggle = (l, quiet) => {
@@ -117,12 +127,23 @@
   };
 
   $('#failIsp1').onclick = () => {
+    simT = 0;
     L.filter(l => l.kind === 'isp1' && l.up).forEach(l => toggle(l, true));
-    log(t('ISP-1 outage injected on all spokes', 'panne ISP-1 injectée sur toutes les agences'), 'er');
-    spokes.forEach(s => { if (L.find(l => l.site === s && l.kind === 'isp2').up) log(`${N[s].label}: ${t('SLA probe failed on ISP-1 → steered to ISP-2', 'sonde SLA en échec sur ISP-1 → bascule vers ISP-2')}`, 'wn'); });
-    log(t('Lab result: traffic on ISP-2 ≈1.5 s after the failure (static routes: 3–5 min)', 'Résultat lab : trafic sur ISP-2 ≈1,5 s après la panne (routes statiques : 3–5 min)'), 'ok');
+    log(t('[sim] ISP-1 outage injected on all branches', '[sim] panne ISP-1 injectée sur toutes les agences'), 'er');
+    log(t('[sim] first SLA probe lost (interval 500 ms)', '[sim] première sonde SLA perdue (intervalle 500 ms)'), 'wn', 0.5);
+    log(t('[sim] 3rd consecutive probe lost → ISP-1 marked dead', '[sim] 3e sonde perdue d’affilée → ISP-1 déclaré mort'), 'wn', 1.0);
+    spokes.forEach(s => { if (L.find(l => l.site === s && l.kind === 'isp2').up) log(`${N[s].label}: ${t('traffic steered to ISP-2', 'trafic basculé vers ISP-2')}`, 'wn'); });
+    log(t('Reference: ≈1.5 s measured in the EVE-NG lab (static routes: 3–5 min)', 'Référence : ≈1,5 s mesuré dans le lab EVE-NG (routes statiques : 3–5 min)'), 'ok');
   };
-  $('#restore').onclick = () => { L.forEach(l => (l.up = true)); refresh(); log(t('All links restored, back on preferred paths', 'Tous les liens rétablis, retour sur les chemins préférés'), 'ok'); };
+  const dg = $('#degIsp1');
+  if (dg) dg.onclick = () => {
+    simT = 0;
+    L.filter(l => l.kind === 'isp1').forEach(l => { l.up = true; l.deg = true; });
+    refresh();
+    log(t('[sim] ISP-1 degraded: +120 ms latency, 8 % loss', '[sim] ISP-1 dégradé : +120 ms de latence, 8 % de pertes'), 'wn');
+    log(t('[sim] SLA threshold (100 ms) exceeded on 3 probes → ISP-2 preferred', '[sim] seuil SLA (100 ms) dépassé sur 3 sondes → ISP-2 préféré'), 'wn', 1.5);
+  };
+  $('#restore').onclick = () => { L.forEach(l => { l.up = true; l.deg = false; }); refresh(); log(t('All links restored, back on preferred paths', 'Tous les liens rétablis, retour sur les chemins préférés'), 'ok'); };
 
   log(t('SD-WAN overlay up: 3 spokes × 2 ISPs → HQ hub', 'Overlay SD-WAN actif : 3 agences × 2 FAI → hub HQ'), 'ok');
   log(t('BGP over IPsec established with Azure VPN GW and AWS TGW', 'BGP sur IPsec établi avec Azure VPN GW et AWS TGW'), 'in');
@@ -138,6 +159,7 @@
   const sample = (s, k) => {
     const l = L.find(x => x.site === s && x.kind === (k ? 'isp2' : 'isp1'));
     if (!l.up) return MAXMS; // probe timeout drawn at the top
+    if (l.deg) return 118 + Math.random() * 28;
     return base[s][k] + Math.random() * 9 - 3 + (Math.random() < .04 ? 25 : 0);
   };
   const pts = arr => arr.map((v, i) => v == null ? null : `${(i / (PTS - 1) * W).toFixed(1)},${(H - Math.min(v, MAXMS) / MAXMS * H + 1).toFixed(1)}`).filter(Boolean).join(' ');
