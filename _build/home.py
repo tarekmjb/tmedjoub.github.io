@@ -640,17 +640,43 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
   </div>
 </section>"""
 
+    def sl(id_, lbl, mn, mx, st, val, unit):
+        return f'<label class="fo-s"><span class="fo-sl"><span>{lbl}</span><output id="{id_}Out">{val}{unit}</output></span><input type="range" id="{id_}" min="{mn}" max="{mx}" step="{st}" value="{val}"></label>'
     demo_h = f"""
-<section class="mb" id="demo">
-  <div class="wrap dm2">
-    <div class="reveal"><span class="xk">{t('Interactive demo', 'Démo interactive')}</span><h2 class="xh">{t('What happens when an ISP goes down?', 'Que se passe-t-il quand un opérateur tombe ?')}</h2>
-      <p class="dm2-p">{t('Explore a simulated enterprise SD-WAN. Cut a primary link or degrade it with latency and loss, and watch traffic move to the backup path.', 'Explorez un SD-WAN d’entreprise simulé. Coupez un lien principal ou dégradez-le (latence, pertes) et regardez le trafic basculer sur le chemin de secours.')}</p>
-      <div class="bh-cta"><a class="pill" href="demo.html">{t('Launch the interactive demo', 'Lancer la démo interactive')} {ico('arrow', 16)}</a></div>
-      <ul class="dm2-res">
-        <li><a href="resources.html">{ico('lab', 18)}<span><b>{t('10 lab guides', '10 guides de lab')}</b><small>{t('BGP, OSPF, MPLS, IPsec, SD-WAN…', 'BGP, OSPF, MPLS, IPsec, SD-WAN…')}</small></span></a></li>
-        <li><a href="tools.html">{ico('tool', 18)}<span><b>{t('Network toolkit', 'Outils réseau')}</b><small>{t('Subnet, IPv6, VLSM, IPsec MSS', 'Sous-réseau, IPv6, VLSM, MSS IPsec')}</small></span></a></li>
-      </ul></div>
-    <a class="dm2-art reveal" href="demo.html" aria-label="{t('Open the interactive demo', 'Ouvrir la démo interactive')}">{dash(True)}<span class="dt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></a>
+<section class="mb fo-band" id="demo">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Interactive tool · SD-WAN failover calculator', 'Outil interactif · calculateur de bascule SD-WAN')}</span><h2 class="xh">{t('What happens when an ISP goes down?', 'Que se passe-t-il quand un opérateur tombe ?')}</h2></div>
+      <p>{t('Tune the health check, choose a failure, and see how long users are affected, step by step, with the FortiOS configuration to reproduce it.', 'Réglez la sonde SLA, choisissez une panne et voyez combien de temps les utilisateurs sont impactés, étape par étape, avec la configuration FortiOS pour le reproduire.')}</p></div>
+    <div class="fo reveal">
+      <div class="fo-in">
+        <h3><span>1</span>{t('Health-check settings', 'Réglages de la sonde SLA')}</h3>
+        {sl('foInt', t('Probe interval', 'Intervalle des sondes'), 100, 2000, 100, 500, ' ms')}
+        {sl('foFail', t('Lost probes before the link is declared dead', 'Sondes perdues avant de déclarer le lien mort'), 1, 10, 1, 3, '')}
+        {sl('foRec', t('Good probes before failing back', 'Sondes OK avant le retour'), 1, 10, 1, 5, '')}
+        {sl('foLat', t('Latency SLA threshold', 'Seuil de latence SLA'), 50, 300, 10, 100, ' ms')}
+        {sl('foLoss', t('Packet-loss SLA threshold', 'Seuil de pertes SLA'), 1, 20, 1, 5, ' %')}
+        <h3><span>2</span>{t('Failure scenario', 'Scénario de panne')}</h3>
+        <div class="fo-sc" role="radiogroup" aria-label="{t('Failure scenario', 'Scénario de panne')}">
+          <button type="button" class="on" data-sc="cut" role="radio" aria-checked="true"><b>{t('Link cut', 'Lien coupé')}</b><small>{t('ISP-1 stops answering', 'ISP-1 ne répond plus')}</small></button>
+          <button type="button" data-sc="deg" role="radio" aria-checked="false"><b>{t('Degraded', 'Dégradé')}</b><small>{t('180 ms latency, 8 % loss', '180 ms de latence, 8 % de pertes')}</small></button>
+          <button type="button" data-sc="brown" role="radio" aria-checked="false"><b>{t('Brownout', 'Micro-coupures')}</b><small>{t('3 % loss, 60 ms', '3 % de pertes, 60 ms')}</small></button>
+        </div>
+      </div>
+      <div class="fo-out">
+        <div class="fo-kpi">
+          <div><small>{t('Detection', 'Détection')}</small><b id="foDet">1.5 s</b></div>
+          <div><small>{t('Users affected', 'Impact utilisateurs')}</small><b id="foImp">≈1.5 s</b></div>
+          <div><small>{t('Fail-back after recovery', 'Retour après rétablissement')}</small><b id="foBack">2.5 s</b></div>
+        </div>
+        <div class="fo-verdict" id="foVerdict"></div>
+        <div class="fo-tl"><div class="fo-tl-h"><span>{t('Timeline', 'Chronologie')}</span><button type="button" id="foPlay">{t('▶ Replay', '▶ Rejouer')}</button></div>
+          <div class="fo-track"><div class="fo-fill" id="foFill"></div></div>
+          <ol class="fo-ev" id="foEv"></ol></div>
+        <div class="fo-cmp"><span>{t('Same outage with static routes + tracking', 'Même panne avec routes statiques + tracking')}</span><b>3–5 min</b><small>{t('measured before the SD-WAN migration', 'mesuré avant la migration SD-WAN')}</small></div>
+        <div class="code fo-code"><div class="ch"><span>FortiOS 7.x · {t('generated config', 'config générée')}</span><button type="button">copy</button></div><pre id="foCfg"></pre></div>
+        <a class="fo-more" href="demo.html">{t('Open the full topology simulator', 'Ouvrir le simulateur de topologie complet')} {ico('arrow', 15)}</a>
+      </div>
+    </div>
   </div>
 </section>"""
 
