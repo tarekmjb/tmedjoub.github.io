@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/main.css?v=202612221044">
+<link rel="stylesheet" href="../assets/css/main.css?v=202612221051">
 <script>(function(){try{localStorage.removeItem('tm-theme');var t=sessionStorage.getItem('tm-theme');if(t!=='dark')t='light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"Ingénieur Réseaux & Sécurité",
@@ -145,10 +145,11 @@
     </figure>
   </div>
 </section>
-<section class="vs" aria-label="Plateformes">
-  <div class="wrap vs-in">
-    <p class="vs-h">Les plateformes que je conçois, configure et dépanne</p>
-    <ul class="vs-list"><li><b>Fortinet</b><small>FortiGate · SD-WAN · HA</small></li><li><b>Cisco</b><small>IOS / IOS-XE · routage &amp; commutation</small></li><li><b>Huawei</b><small>Routage &amp; commutation</small></li><li><b>Ubiquiti</b><small>Liens WAN de secours</small></li><li><b>Azure</b><small>VPN Gateway · BGP</small></li><li><b>AWS</b><small>Transit Gateway · BGP</small></li><li><b>Zabbix · PRTG</b><small>Supervision &amp; alertes</small></li><li><b>EVE-NG</b><small>Validation avant production</small></li></ul>
+<section class="vs sx" aria-label="Stack technique">
+  <div class="wrap">
+    <div class="sx-head"><p class="vs-h">Ce que je conçois, configure et dépanne</p>
+      <div class="sx-tabs" role="tablist" aria-label="Stack technique"><button type="button" role="tab" class="sx-tab on" id="sxt-platforms" aria-controls="sxp-platforms" aria-selected="true">Plateformes<i>8</i><span class="sx-bar"></span></button><button type="button" role="tab" class="sx-tab" id="sxt-protocols" aria-controls="sxp-protocols" aria-selected="false" tabindex="-1">Protocoles<i>15</i><span class="sx-bar"></span></button><button type="button" role="tab" class="sx-tab" id="sxt-security" aria-controls="sxp-security" aria-selected="false" tabindex="-1">Sécurité<i>9</i><span class="sx-bar"></span></button><button type="button" role="tab" class="sx-tab" id="sxt-cloud" aria-controls="sxp-cloud" aria-selected="false" tabindex="-1">Cloud<i>5</i><span class="sx-bar"></span></button><button type="button" role="tab" class="sx-tab" id="sxt-tools" aria-controls="sxp-tools" aria-selected="false" tabindex="-1">Outils &amp; automatisation<i>8</i><span class="sx-bar"></span></button></div></div>
+    <div class="sx-body"><ul class="sx-p" role="tabpanel" id="sxp-platforms" aria-labelledby="sxt-platforms"><li style="--d:0ms"><b>FortiGate</b><small>Pare-feu · SD-WAN · HA</small></li><li style="--d:40ms"><b>FortiManager</b><small>Politiques &amp; config centralisées</small></li><li style="--d:80ms"><b>FortiAnalyzer</b><small>Logs &amp; rapports</small></li><li style="--d:120ms"><b>Cisco IOS / IOS-XE</b><small>Routage &amp; commutation</small></li><li style="--d:160ms"><b>Huawei</b><small>Routage &amp; commutation</small></li><li style="--d:200ms"><b>Ubiquiti</b><small>Liens WAN de secours</small></li><li style="--d:240ms"><b>Windows Server</b><small>AD · DNS · DHCP · GPO</small></li><li style="--d:280ms"><b>Linux</b><small>Serveurs &amp; outillage</small></li></ul><ul class="sx-p" role="tabpanel" id="sxp-protocols" aria-labelledby="sxt-protocols" hidden><li style="--d:0ms"><b>OSPF</b><small>L3 · IGP</small></li><li style="--d:40ms"><b>BGP</b><small>L3 · EGP</small></li><li style="--d:80ms"><b>EIGRP</b><small>L3 · IGP</small></li><li style="--d:120ms"><b>MPLS · LDP</b><small>L2.5</small></li><li style="--d:160ms"><b>MP-BGP VPNv4</b><small>L3VPN</small></li><li style="--d:200ms"><b>IPsec IKEv1/v2</b><small>VPN</small></li><li style="--d:240ms"><b>GRE</b><small>Tunnel</small></li><li style="--d:280ms"><b>BFD</b><small>Détection rapide</small></li><li style="--d:320ms"><b>HSRP / VRRP</b><small>Passerelle HA</small></li><li style="--d:360ms"><b>802.1Q</b><small>L2 · VLAN</small></li><li style="--d:400ms"><b>STP / RSTP / MSTP</b><small>L2</small></li><li style="--d:440ms"><b>LACP</b><small>L2 · EtherChannel</small></li><li style="--d:480ms"><b>PBR</b><small>Routage par politique</small></li><li style="--d:520ms"><b>IPv6</b><small>L3</small></li><li style="--d:560ms"><b>SNMPv3</b><small>Supervision</small></li></ul><ul class="sx-p" role="tabpanel" id="sxp-security" aria-labelledby="sxt-security" hidden><li style="--d:0ms"><b>Politiques par zone &amp; DMZ</b><small>FortiGate</small></li><li style="--d:40ms"><b>IDS / IPS</b><small>Prévention des menaces</small></li><li style="--d:80ms"><b>Contrôle applicatif</b><small>FortiGate</small></li><li style="--d:120ms"><b>ACL</b><small>Filtrage</small></li><li style="--d:160ms"><b>SSL VPN</b><small>Accès distant</small></li><li style="--d:200ms"><b>DHCP snooping</b><small>L2</small></li><li style="--d:240ms"><b>DAI</b><small>Inspection ARP</small></li><li style="--d:280ms"><b>Segmentation</b><small>Moindre privilège</small></li><li style="--d:320ms"><b>Durcissement</b><small>Équipements &amp; plan de gestion</small></li></ul><ul class="sx-p" role="tabpanel" id="sxp-cloud" aria-labelledby="sxt-cloud" hidden><li style="--d:0ms"><b>Azure VPN Gateway</b><small>Route-based · BGP</small></li><li style="--d:40ms"><b>AWS Transit Gateway</b><small>Attaches VPN · BGP</small></li><li style="--d:80ms"><b>Aviatrix</b><small>Réseau multicloud</small></li><li style="--d:120ms"><b>Filtrage BGP</b><small>Prefix-lists entrée &amp; sortie</small></li><li style="--d:160ms"><b>Ajustement du MSS</b><small>Problèmes de MTU IPsec</small></li></ul><ul class="sx-p" role="tabpanel" id="sxp-tools" aria-labelledby="sxt-tools" hidden><li style="--d:0ms"><b>Zabbix</b><small>Supervision SNMPv3</small></li><li style="--d:40ms"><b>PRTG</b><small>Capteurs WAN &amp; latence</small></li><li style="--d:80ms"><b>ManageEngine OpManager</b><small>Supervision réseau</small></li><li style="--d:120ms"><b>GLPI</b><small>ITSM · tickets</small></li><li style="--d:160ms"><b>Ansible</b><small>Sauvegardes &amp; changements standard</small></li><li style="--d:200ms"><b>Bash</b><small>Scripts</small></li><li style="--d:240ms"><b>EVE-NG</b><small>Validation avant production</small></li><li style="--d:280ms"><b>Wireshark</b><small>Analyse de paquets</small></li></ul></div>
   </div>
 </section>
 <section class="xb" id="featured">
@@ -295,8 +296,8 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="../assets/js/search-index.js?v=202612221044" defer></script>
-<script src="../assets/js/main.js?v=202612221044" defer></script>
-<script src="../assets/js/home.js?v=202612221044" defer></script>
+<script src="../assets/js/search-index.js?v=202612221051" defer></script>
+<script src="../assets/js/main.js?v=202612221051" defer></script>
+<script src="../assets/js/home.js?v=202612221051" defer></script>
 </body>
 </html>

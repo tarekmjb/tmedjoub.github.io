@@ -1837,3 +1837,28 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 @media (max-width:1200px){.vs-list{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:20px}.vs-list li:nth-child(5){border-left:0;padding-left:0}}
 @media (max-width:640px){.bh{padding-bottom:64px}.vs-list{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-list li{border-left:0;padding:0}.vs-list b{white-space:normal}}
 .vs-list li{padding:4px 14px}.vs-list b{font-size:16px}
+
+/* ── stack explorer ── */
+.sx .wrap{padding-top:34px;padding-bottom:36px}
+.sx-head{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.sx .vs-h{margin:0}
+.sx-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sx-tab{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--ui);color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;transition:color .2s,background .2s,border-color .2s}
+.sx-tab i{font-style:normal;font-size:11.5px;font-weight:700;background:var(--panel);border-radius:999px;padding:3px 7px;color:var(--muted)}
+.sx-tab:hover{color:var(--text)}
+.sx-tab.on{color:#fff;background:var(--royal);border-color:var(--royal)}
+.sx-tab.on i{background:rgba(255,255,255,.2);color:#fff}
+.sx-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.75);transform-origin:left;transform:scaleX(var(--p,0))}
+.sx.manual .sx-bar{display:none}
+.sx-p{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.sx-p li{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s,transform .2s}
+.sx-p li:hover{border-color:var(--royal);transform:translateY(-2px)}
+.sx-p b{font-size:15px;font-weight:700;letter-spacing:-.005em}
+.sx-p small{font:600 11.5px var(--ui);color:var(--muted);letter-spacing:.02em}
+#sxp-protocols small{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--royal)}
+[data-theme="dark"] #sxp-protocols small{color:#7aa7ff}
+.sx-p.in li{animation:sxIn .45s both;animation-delay:var(--d)}
+@keyframes sxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.sx-tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px;padding:0 24px 4px;scrollbar-width:none}.sx-tab{flex:none}.sx-p{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.sx-p.in li{animation:none}}
+.sx-p[hidden]{display:none}
