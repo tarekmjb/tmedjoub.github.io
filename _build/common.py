@@ -106,7 +106,7 @@ def layout(lang, path, title, desc, body, *, home=False, doc=False, extra_js="",
 {HEAD_THEME}
 {jsonld}
 </head>
-<body>
+<body{' class="is-home"' if home else ''}>
 <a class="skip" href="#main">{t('Skip to content', 'Aller au contenu')}</a>
 {'<div class="progress" aria-hidden="true"></div>' if doc else ''}
 {utility_bar(x, en_href, fr_href, lang)}

@@ -27,37 +27,55 @@ def home(lang, page="index"):
         "cloud": '<svg viewBox="0 0 320 160" aria-hidden="true"><path d="M206 76a30 30 0 0 0-58-8 24 24 0 0 0-4 47h60a20 20 0 0 0 2-39z" class="il-card"/><rect x="40" y="96" width="70" height="40" rx="8" class="il-card"/><path d="M110 112C140 112 140 100 150 100" class="il-dash"/><path d="M58 112h34M58 122h22" class="il-line"/><path d="M230 50l40-22M230 110l40 22" class="il-line"/><circle cx="274" cy="26" r="9" class="il-ring"/><circle cx="274" cy="134" r="9" class="il-ring"/></svg>',
     }
 
-    # ───────── 1. hero ─────────
+    # ───────── 1. hero (bold blue, grid lines) ─────────
+    hero_art = """<svg class="bh-svg" viewBox="0 0 520 440" aria-hidden="true">
+  <defs><path id="p1" d="M92 84 C170 84 180 200 248 214"/><path id="p2" d="M92 220 H248"/><path id="p3" d="M92 356 C170 356 180 240 248 226"/>
+  <path id="p4" d="M292 214 C350 200 360 118 424 112"/><path id="p5" d="M292 226 C350 240 360 322 424 328"/></defs>
+  <g class="bh-l"><use href="#p1"/><use href="#p2"/><use href="#p3"/></g>
+  <g class="bh-l v"><use href="#p4"/><use href="#p5"/></g>
+  <g class="bh-flow"><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/></g>
+  <g class="bh-pk"><circle r="4"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+  <circle r="4"><animateMotion dur="2.2s" begin=".6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+  <circle r="4"><animateMotion dur="2.9s" begin="1.1s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+  <circle r="4" class="c"><animateMotion dur="2.4s" begin=".3s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+  <circle r="4" class="c"><animateMotion dur="2.7s" begin="1.4s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle></g>
+  <g class="bh-n"><rect x="20" y="64" width="72" height="40" rx="10"/><rect x="20" y="200" width="72" height="40" rx="10"/><rect x="20" y="336" width="72" height="40" rx="10"/></g>
+  <g class="bh-t"><text x="56" y="89">SITE-A</text><text x="56" y="225">SITE-B</text><text x="56" y="361">SITE-C</text></g>
+  <circle cx="270" cy="220" r="52" class="bh-halo"/><rect x="226" y="192" width="88" height="56" rx="14" class="bh-hub"/>
+  <text x="270" y="217" class="bh-ht">HQ HUB</text><text x="270" y="234" class="bh-hs">FortiGate</text>
+  <g class="bh-c"><path d="M424 128h52a18 18 0 0 0 2-36 26 26 0 0 0-50-6 18 18 0 0 0-4 42z"/><path d="M424 344h52a18 18 0 0 0 2-36 26 26 0 0 0-50-6 18 18 0 0 0-4 42z"/></g>
+  <g class="bh-t"><text x="452" y="150">AZURE</text><text x="452" y="366">AWS</text></g>
+  <text x="168" y="160" class="bh-tag">IPsec · BGP</text><text x="350" y="268" class="bh-tag">SLA 1.5 s</text>
+</svg>"""
     hero = f"""
-<section class="hero-band" id="top">
-  <canvas class="mesh" id="mesh" aria-hidden="true"></canvas>
-  <div class="wrap hero-grid hero-solo">
-    <div class="hero-copy">
+<section class="bh" id="top">
+  <div class="bh-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="wrap bh-in">
+    <div class="bh-copy">
       <div class="id-badge">
         <span class="id-av" aria-hidden="true">TM<i class="id-dot"></i></span>
         <span class="id-txt"><b>Tarek Medjoub</b><small>{t('Network, Security &amp; Cloud Engineer', 'Ingénieur Réseaux, Sécurité &amp; Cloud')}</small></span>
-        <span class="id-stack" aria-label="{t('Main technologies', 'Technologies principales')}"><span>Fortinet</span><span>Cisco</span><span>Azure · AWS</span></span>
       </div>
-      <h1>{t('Resilient networks, <br><em>from the branch to the cloud</em>.', 'Des réseaux résilients, <br><em>de l’agence jusqu’au cloud</em>.')}</h1>
-      <p class="hero-lede">{t('I design, secure and run multisite enterprise networks, from Fortinet SD-WAN and IPsec/BGP to hybrid connectivity with Azure and AWS.',
-                              'Je conçois, sécurise et exploite des réseaux d’entreprise multisites : SD-WAN Fortinet, IPsec/BGP et connectivité hybride vers Azure et AWS.')}</p>
-      <div class="cta">
-        <a class="btn primary lg" href="#work">{t('Explore my work', 'Découvrir mes réalisations')} {ico('arrow', 16)}</a>
-        <a class="btn ghost lg" href="contact.html">{t('Contact me', 'Me contacter')}</a>
+      <h1>{t('Networks that<br>stay up.', 'Des réseaux<br>qui tiennent.')}</h1>
+      <p class="bh-lede">{t('I help companies find what puts their network at risk, then design, secure and document the fix: Fortinet SD-WAN, IPsec/BGP, Azure and AWS.',
+                             'J’aide les entreprises à trouver ce qui met leur réseau en danger, puis je conçois, sécurise et documente la solution : SD-WAN Fortinet, IPsec/BGP, Azure et AWS.')}</p>
+      <div class="bh-cta">
+        <a class="pill" href="contact.html">{t('Discuss a mission', 'Parler d’une mission')}</a>
+        <a class="bh-link" href="#work">{t('See my work', 'Voir mes réalisations')}</a>
+        <a class="bh-link" href="contact.html#cf">{t('Book a 30-min call', 'Réserver un appel de 30 min')}</a>
       </div>
     </div>
+    <div class="bh-art">{hero_art}</div>
   </div>
   <div class="wrap">
-    <div class="hero-stats">
+    <div class="bh-stats">
       <div><b data-count="4">4</b><span>{t('sites migrated to SD-WAN', 'sites migrés en SD-WAN')}</span></div>
       <div><b data-count="1.5" data-pre="≈" data-suf=" s" data-dec="1">{t('≈1.5 s', '≈1,5 s')}</b><span>{t('failover in lab (was 3–5 min)', 'bascule en lab (contre 3–5 min)')}</span></div>
       <div><b data-count="6">6</b><span>{t('engineers &amp; technicians led', 'ingénieurs &amp; techniciens encadrés')}</span></div>
       <div><b data-count="2">2</b><span>{t('clouds connected: Azure + AWS', 'clouds connectés : Azure + AWS')}</span></div>
-      <div><b data-count="10">10</b><span>{t('EVE-NG lab guides', 'guides de lab EVE-NG')}</span></div>
     </div>
   </div>
 </section>"""
-
 
     # ───────── sticky section nav + technology strip ─────────
     subnav = f"""
@@ -361,6 +379,60 @@ def home(lang, page="index"):
   </div>
 </section>"""
 
+    # ───────── problem / services / method (homepage) ─────────
+    QS = [t('Does one ISP failure still take a site offline for minutes?', 'Une panne d’opérateur coupe-t-elle encore un site pendant plusieurs minutes ?'),
+          t('Are your firewall rules full of <code>any/any</code> that nobody dares to remove?', 'Vos règles de pare-feu sont-elles pleines de <code>any/any</code> que personne n’ose supprimer ?'),
+          t('Do users report outages before your monitoring does?', 'Vos utilisateurs signalent-ils les pannes avant votre supervision ?')]
+    problem = f"""
+<section class="xb" id="problem">
+  <div class="wrap xb-2">
+    <div class="reveal"><span class="xk">{t('When the network becomes the problem', 'Quand le réseau devient le problème')}</span>
+      <h2 class="xh">{t('Is your network one outage away from a bad day?', 'Votre réseau est-il à une panne d’une très mauvaise journée ?')}</h2></div>
+    <div class="reveal">
+      <ol class="qs">{''.join(f'<li><b>{i + 1:02d}</b><span>{q}</span></li>' for i, q in enumerate(QS))}</ol>
+      <p class="qs-p">{t('I review what you have, find what puts uptime and security at risk, and tell you what to fix first.', 'J’analyse votre existant, je repère ce qui menace la disponibilité et la sécurité, et je vous dis quoi corriger en premier.')}</p>
+      <a class="qs-a" href="contact.html">{t('Request a network audit', 'Demander un audit réseau')} {ico('arrow', 16)}</a>
+    </div>
+  </div>
+</section>"""
+
+    SV = [("security", t('Firewall policy review', 'Revue des politiques de pare-feu'), t('FortiGate rule bases, zones, DMZ and IPS profiles: tighter policy, less exposure.', 'Règles FortiGate, zones, DMZ et profils IPS : moins de règles larges, moins d’exposition.')),
+          ("sdwan", t('VPN &amp; SD-WAN design', 'Conception VPN &amp; SD-WAN'), t('Dual-ISP designs, SLA rules and IPsec overlays that fail over in seconds.', 'Double opérateur, règles SLA et overlays IPsec qui basculent en quelques secondes.')),
+          ("cloud", t('Hybrid cloud connectivity', 'Connectivité cloud hybride'), t('Route-based IPsec and BGP to Azure and AWS, with strict prefix filtering.', 'IPsec route-based et BGP vers Azure et AWS, avec filtrage strict des préfixes.')),
+          ("ops", t('Monitoring &amp; alerting', 'Supervision &amp; alertes'), t('Zabbix and PRTG with alerts that open GLPI tickets automatically.', 'Zabbix et PRTG avec des alertes qui ouvrent automatiquement des tickets GLPI.'))]
+    svc2 = f"""
+<section class="xb xb-line" id="services">
+  <div class="wrap">
+    <div class="xhead reveal"><h2 class="xh xl">{t('How I can help', 'Comment je peux aider')}</h2><span class="xk">{t('Services', 'Services')}</span></div>
+    <div class="sv">
+      <div class="sv-feat reveal">
+        <span class="sv-fi">{ico('routing', 30)}</span>
+        <h3>{t('Network &amp; security audit', 'Audit réseau &amp; sécurité')}</h3>
+        <p>{t('I review switching, routing, firewall and VPN configurations against best practice, and hand you a prioritised list of what to fix first.', 'Je passe en revue commutation, routage, pare-feu et VPN face aux bonnes pratiques, et je vous remets une liste priorisée de ce qu’il faut corriger en premier.')}</p>
+        <a class="pill" href="contact.html">{t('Request an audit', 'Demander un audit')}</a>
+      </div>
+      <div class="sv-list">{''.join(f'<a class="sv-row reveal" href="about.html#expertise-{k}"><span class="sv-i">{ico(k, 30)}</span><span><b>{ti}</b><small>{de}</small><em>{t("Explore the service", "Découvrir le service")}</em></span></a>' for k, ti, de in SV)}</div>
+    </div>
+  </div>
+</section>"""
+
+    MI = {"talk": "M4 5h16v10H9l-5 4zM8 9h8M8 12h5", "search": "M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM20 20l-5.6-5.6", "design": "M4 20l4-1 11-11-3-3L5 16zM14 6l3 3",
+          "lab": "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3", "rocket": "M12 15l-3-3c1-5 4-8 10-9-1 6-4 9-9 10zM9 12l-4 1 2-4h4M12 15l-1 4 4-2v-4", "doc": "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"}
+    STEPS = [("talk", t('Understand', 'Comprendre'), t('What must stay up, and what are the constraints?', 'Qu’est-ce qui doit rester en ligne, et avec quelles contraintes ?')),
+             ("search", t('Audit', 'Auditer'), t('How is the network really configured today?', 'Comment le réseau est-il réellement configuré aujourd’hui ?')),
+             ("design", t('Design', 'Concevoir'), t('Which architecture fixes the root cause?', 'Quelle architecture règle la cause, pas le symptôme ?')),
+             ("lab", t('Validate', 'Valider'), t('Does it hold in EVE-NG before touching production?', 'Est-ce que ça tient sous EVE-NG avant de toucher la production ?')),
+             ("rocket", t('Deploy', 'Déployer'), t('How do we migrate with no surprise downtime?', 'Comment migrer sans coupure surprise ?')),
+             ("doc", t('Hand over', 'Transmettre'), t('Can your team run it without me?', 'Votre équipe peut-elle l’exploiter sans moi ?'))]
+    method = f"""
+<section class="mb" id="method">
+  <div class="wrap">
+    <div class="xhead reveal"><div><span class="xk">{t('Method', 'Méthode')}</span><h2 class="xh xl">{t('From audit to handover', 'De l’audit à la passation')}</h2></div>
+      <p>{t('A repeatable method: find what needs to change, prove it in the lab, then roll it out and document it.', 'Une méthode reproductible : identifier ce qui doit changer, le prouver en lab, puis le déployer et le documenter.')}</p></div>
+    <div class="mb-grid">{''.join(f'<div class="mb-c reveal"><div class="mb-top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{MI[k]}"/></svg><span>{i + 1:02d}</span></div><h3>{ti}</h3><p>{q}</p></div>' for i, (k, ti, q) in enumerate(STEPS))}</div>
+  </div>
+</section>"""
+
     # ───────── "explore more" band (homepage) ─────────
     EXPL = [("about.html", "user", t('About &amp; experience', 'Parcours &amp; expérience'), t('Career, expertise, certifications and education.', 'Parcours, expertise, certifications et diplômes.')),
             ("resources.html", "lab", t('Guides &amp; case studies', 'Guides &amp; études de cas'), t(f'{len(PROJECTS)} case studies and {len(LABS)} EVE-NG lab guides.', f'{len(PROJECTS)} études de cas et {len(LABS)} guides de lab EVE-NG.')),
@@ -418,7 +490,8 @@ def home(lang, page="index"):
         return layout(lang, "contact.html", t("Contact · Tarek MEDJOUB", "Contact · Tarek MEDJOUB"),
                       t("Contact Tarek Medjoub: email, LinkedIn or the contact form.", "Contacter Tarek Medjoub : email, LinkedIn ou formulaire."), body, extra_js=js_home)
 
-    body = hero + services + work + explore + cta
+    work_h = work.replace('<div class="band-head reveal">', '<div class="band-head reveal xhead">', 1).replace('<h2>', '<h2 class="xh">', 1)
+    body = hero + problem + svc2 + method + work_h + explore + cta
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
 "email":"mailto:%s","url":"%s","address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},
