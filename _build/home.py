@@ -547,6 +547,39 @@ def home(lang, page="index"):
   </div>
 </section>"""
 
+
+    def shot(title, body, kind="term"):
+        return f'<div class="shot {kind}"><div class="shot-bar"><i></i><i></i><i></i><span>{title}</span></div><div class="shot-b">{body}</div></div>'
+    SH = {
+        "hybrid-cloud": shot("FG-HQ · CLI", """<span class="p">FG-HQ #</span> get router info bgp summary
+<span class="m">BGP router identifier 10.1.255.1, local AS 65001</span>
+<span class="h">Neighbor        AS     Up/Down   State/Pfx</span>
+10.100.255.30   65515  02:14:37  <span class="g">1</span>   <span class="c"># Azure</span>
+169.254.10.1    64512  02:13:52  <span class="g">1</span>   <span class="c"># AWS t1</span>
+169.254.11.1    64512  02:13:49  <span class="g">1</span>   <span class="c"># AWS t2</span>
+<span class="m">Total number of neighbors 3</span>"""),
+        "mpls-l3vpn": shot("PE1 · CLI", """<span class="p">PE1#</span> show ip route vrf CUST-A bgp
+<span class="g">B</span>  192.168.20.0/24 [200/0] via 10.0.0.2
+<span class="g">B</span>  10.90.0.0/24 [200/0] via 10.0.0.2  <span class="c"># shared</span>
+<span class="p">PE1#</span> show mpls ldp neighbor | i Ident|State
+  Peer LDP Ident: 10.0.0.11:0; Local: 10.0.0.1:0
+    State: <span class="g">Oper</span>; Msgs sent/rcvd: 412/409
+  Peer LDP Ident: 10.0.0.12:0; Local: 10.0.0.1:0
+    State: <span class="g">Oper</span>; Msgs sent/rcvd: 405/407"""),
+        "lan-optimization": shot("DIST-A · CLI", """<span class="p">DIST-A#</span> show standby brief
+<span class="h">Interface  Grp  Pri P State    Standby</span>
+Vl10       10   110 P <span class="g">Active</span>   10.10.10.3
+Vl20       20   110 P <span class="g">Active</span>   10.20.10.3
+Vl30       30    90 P <span class="y">Standby</span>  local
+Vl40       40   110 P <span class="g">Active</span>   10.40.10.3
+Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
+<span class="p">DIST-A#</span> <span class="cur"></span>"""),
+        "monitoring-stack": shot("Zabbix · Problems", """<div class="zx"><div class="zx-h"><span>Severity</span><span>Host</span><span>Problem</span><span>Ticket</span></div>
+<div class="zx-r"><span class="sev dis">Disaster</span><span>SITE-B-FG</span><span>ISP-1 SLA down</span><span>GLPI #4821</span></div>
+<div class="zx-r"><span class="sev hi">High</span><span>CORE-SW-01</span><span>Gi1/0/48 CRC errors</span><span>GLPI #4819</span></div>
+<div class="zx-r"><span class="sev wa">Warning</span><span>FG-HQ</span><span>CPU &gt; 80 % (5 min)</span><span>GLPI #4817</span></div>
+<div class="zx-r ok"><span class="sev ok">Resolved</span><span>DIST-B</span><span>BGP peer 10.0.0.9 up</span><span>auto-closed</span></div></div>""", "ui"),
+    }
     others = ["hybrid-cloud", "mpls-l3vpn", "lan-optimization", "monitoring-stack"]
     arts.setdefault("mpls-l3vpn", '<svg viewBox="0 0 320 160" aria-hidden="true"><rect x="96" y="40" width="128" height="80" rx="14" class="il-card"/><g class="il-line"><path d="M40 50L110 66M40 110L110 94M280 50L210 66M280 110L210 94M128 80h64"/></g><circle cx="128" cy="80" r="9" class="il-ring"/><circle cx="192" cy="80" r="9" class="il-ring"/><g class="il-card"><rect x="14" y="38" width="36" height="22" rx="5"/><rect x="14" y="100" width="36" height="22" rx="5"/><rect x="270" y="38" width="36" height="22" rx="5"/><rect x="270" y="100" width="36" height="22" rx="5"/></g><path d="M160 52v-18" class="il-dash"/><circle cx="160" cy="28" r="7" class="il-dot"/></svg>')
     projects = f"""
@@ -556,7 +589,7 @@ def home(lang, page="index"):
       <p>{t('Each project is labelled: deployed in a company, built in a lab, or an architecture design.', 'Chaque projet est étiqueté : déployé en entreprise, réalisé en lab, ou conception d’architecture.')}</p></div>
     <div class="cx-grid cx-4">{''.join(f"""
       <a class="card-x reveal" href="projects/{pid}.html">
-        <div class="cx-art">{arts[pid]}</div>
+        <div class="cx-art cx-shot">{SH[pid]}</div>
         {badge(pid)}
         <h3>{t(*P[pid]['title'])}</h3><p>{t(*P[pid]['card'])}</p>
         <span class="cx-tags">{P[pid]['tagline']}</span>
