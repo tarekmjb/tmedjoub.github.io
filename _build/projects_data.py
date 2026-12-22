@@ -1225,12 +1225,202 @@ def monitoring(x):
          ("ZB", "Zabbix server", t("triggers · actions", "déclencheurs · actions"), 330, 150, "rt"),
          ("PR", "PRTG", t("WAN / cloud sensors", "capteurs WAN / cloud"), 330, 260, "rt"),
          ("GL", "GLPI", t("tickets · SLA", "tickets · SLA"), 560, 90, "cl"),
-         ("DB", t("NOC dashboards", "Tableaux NOC"), "Grafana / Zabbix", 560, 210, "cl")],
+         ("DB", t("NOC dashboards", "Tableaux NOC"), "Zabbix · PRTG maps", 560, 210, "cl")],
         [("SW", "ZB", "", ""), ("FW", "ZB", "", ""), ("SV", "ZB", "", ""), ("FW", "PR", "", ""),
          ("ZB", "GL", "webhook → API", "h"), ("ZB", "DB", "", "t"), ("PR", "DB", "", "t")],
         w=680, h=300,
         caption=t("Collection → detection → ticket: every high-severity problem opens (and later closes) a GLPI incident.",
                   "Collecte → détection → ticket : chaque problème de sévérité haute ouvre (puis referme) un incident GLPI."))
+    # ───────────── extra engineering detail ─────────────
+    X = {}
+    X["scope"] = (t("Scope", "Périmètre"), f"""
+<h2>{t('Scope &amp; my role', 'Périmètre &amp; mon rôle')}</h2>
+{table([t('Item', 'Élément'), t('Detail', 'Détail')],
+       [[t('Environment', 'Environnement'), t('Multisite industrial network: HQ + branches, FortiGate firewalls, Cisco and Huawei switching, Windows and Linux servers', 'Réseau industriel multisite : siège + agences, pare-feu FortiGate, commutation Cisco et Huawei, serveurs Windows et Linux')],
+        [t('Tools', 'Outils'), t('Zabbix (collection, triggers), PRTG (WAN and cloud sensors), GLPI (tickets), FortiAnalyzer (logs)', 'Zabbix (collecte, déclencheurs), PRTG (capteurs WAN et cloud), GLPI (tickets), FortiAnalyzer (logs)')],
+        [t('My role', 'Mon rôle'), t('NOC engineer, then team leader at Condor Electronics: handled alerts and tickets daily, then redesigned how alerts become incidents', 'Ingénieur NOC, puis chef d’équipe chez Condor Electronics : traitement quotidien des alertes et tickets, puis refonte du passage de l’alerte à l’incident')],
+        [t('Team', 'Équipe'), t('4 technicians + 2 engineers sharing the queue', '4 techniciens + 2 ingénieurs se partageant la file')]])}""")
+
+    X["asis"] = (t("Before", "Avant"), f"""
+<h2>{t('What was wrong before', 'Ce qui n’allait pas avant')}</h2>
+{table(['#', t('Problem', 'Problème'), t('Consequence', 'Conséquence')],
+       [['P-01', t('Alerts sent by email to a shared mailbox', 'Alertes envoyées par e-mail dans une boîte partagée'), t('Nobody knew who was handling what', 'Personne ne savait qui traitait quoi')],
+        ['P-02', t('A site outage generated one alert per device behind it', 'Une panne de site générait une alerte par équipement derrière'), t('Dozens of emails, the real cause buried', 'Des dizaines d’e-mails, la vraie cause noyée')],
+        ['P-03', t('Default template thresholds, no hysteresis', 'Seuils des modèles par défaut, sans hystérésis'), t('Flapping alerts, people learned to ignore them', 'Alertes oscillantes, les équipes ont appris à les ignorer')],
+        ['P-04', t('No link between an alert and a ticket', 'Aucun lien entre une alerte et un ticket'), t('No history, no way to measure response time', 'Pas d’historique, impossible de mesurer le temps de réponse')],
+        ['P-05', t('SNMPv2c with community strings', 'SNMPv2c avec des communautés'), t('Clear-text polling, readable by anyone on the path', 'Collecte en clair, lisible par quiconque sur le chemin')],
+        ['P-06', t('Planned work raised alerts', 'Les interventions planifiées déclenchaient des alertes'), t('False incidents during every maintenance', 'Faux incidents à chaque maintenance')]])}""")
+
+    X["requirements"] = (t("Requirements", "Exigences"), f"""
+<h2>{t('Requirements', 'Exigences')}</h2>
+{table(['ID', t('Requirement', 'Exigence'), t('How it is met', 'Comment elle est satisfaite')],
+       [['REQ-01', t('Every actionable alert has an owner', 'Chaque alerte actionnable a un responsable'), t('Automatic GLPI ticket, assigned to the network group', 'Ticket GLPI automatique, affecté au groupe réseau')],
+        ['REQ-02', t('One root cause, one ticket', 'Une cause, un ticket'), t('Trigger dependencies along the topology', 'Dépendances de déclencheurs le long de la topologie')],
+        ['REQ-03', t('No flapping', 'Pas d’oscillation'), t('Recovery expressions below problem thresholds', 'Expressions de retour sous les seuils de déclenchement')],
+        ['REQ-04', t('Tickets close themselves when the problem clears', 'Les tickets se ferment seuls quand le problème disparaît'), t('Recovery operation adds a follow-up and solves the ticket', 'L’opération de retour ajoute un suivi et résout le ticket')],
+        ['REQ-05', t('Encrypted, restricted polling', 'Collecte chiffrée et restreinte'), t('SNMPv3 authPriv, ACL to the monitoring servers only', 'SNMPv3 authPriv, ACL vers les seuls serveurs de supervision')],
+        ['REQ-06', t('Planned work stays silent', 'Les interventions planifiées restent silencieuses'), t('Zabbix maintenance periods linked to the change', 'Périodes de maintenance Zabbix liées au changement')],
+        ['REQ-07', t('The monitoring watches itself', 'La supervision se surveille elle-même'), t('Cross-checks between Zabbix and PRTG + daily heartbeat', 'Contrôles croisés Zabbix / PRTG + heartbeat quotidien')]])}""")
+
+    X["design"] = (t("Design choices", "Choix de conception"), f"""
+<h2>{t('Design choices', 'Choix de conception')}</h2>
+{dcards([(t('two tools, two jobs', 'deux outils, deux rôles'), t('Zabbix for depth, PRTG for the WAN', 'Zabbix pour la profondeur, PRTG pour le WAN'), t('Zabbix templates cover every device family; PRTG was already licensed and quick for ISP, tunnel and cloud endpoint checks. Each alert has exactly one source.', 'Les modèles Zabbix couvrent chaque famille d’équipements ; PRTG était déjà sous licence et rapide pour les liens FAI, tunnels et points cloud. Chaque alerte a une seule source.')),
+          (t('webhook, not email', 'webhook plutôt qu’e-mail'), t('Structured tickets', 'Des tickets structurés'), t('The GLPI REST API receives host, severity, values and a graph link in fields, not free text, so tickets can be filtered and measured.', 'L’API REST de GLPI reçoit hôte, sévérité, valeurs et lien de graphe dans des champs, pas en texte libre : les tickets se filtrent et se mesurent.')),
+          (t('tags everywhere', 'des tags partout'), t('Site, role, criticality', 'Site, rôle, criticité'), t('Every host carries tags. Actions, dashboards and maintenance windows select by tag instead of hand-made host lists.', 'Chaque hôte porte des tags. Actions, tableaux de bord et maintenances sélectionnent par tag au lieu de listes manuelles.')),
+          (t('dependencies', 'dépendances'), t('Alert on the cause only', 'Alerter seulement sur la cause'), t('A site FortiGate down suppresses everything behind it: one ticket instead of thirty.', 'Un FortiGate de site tombé supprime tout ce qui est derrière : un ticket au lieu de trente.'))])}""")
+
+    X["datamodel"] = (t("Data model", "Modèle de données"), f"""
+<h2>{t('Hosts, templates and tags', 'Hôtes, modèles et tags')}</h2>
+{table([t('Object', 'Objet'), t('Convention', 'Convention'), t('Example', 'Exemple')],
+       [[t('Host name', 'Nom d’hôte'), '&lt;SITE&gt;-&lt;ROLE&gt;-&lt;NN&gt;', 'SITEA-FW-01, HQ-CORE-02'],
+        [t('Host group', 'Groupe d’hôtes'), t('by site and by role', 'par site et par rôle'), 'Sites/SITE-A · Roles/Firewall'],
+        [t('Templates', 'Modèles'), t('vendor template + local overrides template', 'modèle constructeur + modèle de surcharges locales'), 'FortiGate by SNMP + TPL-Local-FW'],
+        [t('Tags', 'Tags'), 'site · role · criticality', 'site=A · role=firewall · crit=high'],
+        [t('User macros', 'Macros utilisateur'), t('thresholds per host or group', 'seuils par hôte ou par groupe'), '{$IF.UTIL.MAX}=90 · {$CPU.UTIL.CRIT}=85']])}
+<p>{t('Thresholds live in macros, not in triggers: a small WAN link can get a different limit without copying the whole template.', 'Les seuils vivent dans des macros, pas dans les déclencheurs : un petit lien WAN peut avoir une autre limite sans copier tout le modèle.')}</p>""")
+
+    X["severity"] = (t("Severity matrix", "Matrice de sévérité"), f"""
+<h2>{t('From severity to ticket priority', 'De la sévérité à la priorité du ticket')}</h2>
+{table([t('Zabbix severity', 'Sévérité Zabbix'), t('Example', 'Exemple'), t('GLPI urgency / impact', 'Urgence / impact GLPI'), t('Priority', 'Priorité'), t('Target to acknowledge', 'Objectif d’acquittement'), t('Notification', 'Notification')],
+       [['Disaster', t('Site unreachable', 'Site injoignable'), t('Very high / High', 'Très haute / Haut'), 'P1', '15 min', t('Ticket + SMS to on-call', 'Ticket + SMS à l’astreinte')],
+        ['High', t('BGP / IPsec peer down', 'Pair BGP / IPsec tombé'), t('High / Medium', 'Haute / Moyen'), 'P1', '15 min', t('Ticket', 'Ticket')],
+        ['Average', t('Link saturated, SLA failed', 'Lien saturé, SLA en échec'), t('Medium / Medium', 'Moyenne / Moyen'), 'P2–P3', t('1 h', '1 h'), t('Ticket', 'Ticket')],
+        ['Warning', t('CPU high, STP change', 'CPU élevé, changement STP'), '—', '—', '—', t('Dashboard only', 'Tableau de bord seulement')],
+        ['Information', t('Config backup done', 'Sauvegarde de config faite'), '—', '—', '—', t('Log only', 'Journal seulement')]])}
+{note(t('Acknowledgement targets are the internal objectives used for the weekly review, not contractual SLAs.', 'Les objectifs d’acquittement sont des cibles internes utilisées pour la revue hebdomadaire, pas des SLA contractuels.'))}""")
+
+    X["dependencies"] = (t("Dependencies", "Dépendances"), f"""
+<h2>{t('Dependencies and maintenance', 'Dépendances et maintenances')}</h2>
+{steps([(t('Site edge', 'Bordure du site'), t('<code>SITEA-FW-01 unreachable</code>: the parent trigger.', '<code>SITEA-FW-01 injoignable</code> : le déclencheur parent.')),
+        (t('Site core', 'Cœur du site'), t('<code>SITEA-CORE-01 unreachable</code> depends on the firewall trigger.', '<code>SITEA-CORE-01 injoignable</code> dépend du déclencheur du pare-feu.')),
+        (t('Access and servers', 'Accès et serveurs'), t('Every access switch and server depends on the core trigger.', 'Chaque switch d’accès et serveur dépend du déclencheur du cœur.')),
+        (t('Result', 'Résultat'), t('When the firewall is down, only its trigger fires and opens a ticket; children stay silent until it recovers.', 'Quand le pare-feu est tombé, seul son déclencheur s’active et ouvre un ticket ; les enfants restent silencieux jusqu’au retour.'))])}
+<p>{t('<strong>Maintenance windows</strong> are created per change, selected by tag (for example <code>site=A</code>), "with data collection": graphs keep recording but no ticket is opened.', '<strong>Les maintenances</strong> sont créées par changement, sélectionnées par tag (par exemple <code>site=A</code>), « avec collecte de données » : les graphes continuent mais aucun ticket n’est ouvert.')}</p>""")
+
+    X["glpi"] = (t("GLPI integration", "Intégration GLPI"), f"""
+<h2>{t('GLPI integration (webhook)', 'Intégration GLPI (webhook)')}</h2>
+<p>{t('A Zabbix webhook media type runs a short script. On a problem it opens a ticket and returns its ID as an event tag; on recovery it reads that tag, adds a follow-up and solves the ticket.', 'Un type de média webhook Zabbix exécute un court script. Sur un problème, il ouvre un ticket et renvoie son ID en tag d’événement ; au retour, il lit ce tag, ajoute un suivi et résout le ticket.')}</p>
+{code('Zabbix webhook · JavaScript (simplified)', '''
+var p = JSON.parse(value);
+var api = p.glpi_url + '/apirest.php';
+var req = new HttpRequest();
+req.addHeader('Content-Type: application/json');
+req.addHeader('App-Token: ' + p.app_token);
+
+// 1. open a session
+req.addHeader('Authorization: user_token ' + p.user_token);
+var session = JSON.parse(req.get(api + '/initSession')).session_token;
+req.clearHeader();
+req.addHeader('Content-Type: application/json');
+req.addHeader('App-Token: ' + p.app_token);
+req.addHeader('Session-Token: ' + session);
+
+if (p.event_value === '1') {
+    // 2a. problem: create the ticket
+    var body = { input: {
+        name: '[' + p.severity + '] ' + p.host + ': ' + p.subject,
+        content: p.message + '\\nGraph: ' + p.graph_url,
+        urgency: p.urgency, impact: p.impact,
+        itilcategories_id: p.category_id
+    }};
+    var id = JSON.parse(req.post(api + '/Ticket', JSON.stringify(body))).id;
+    return JSON.stringify({ tags: { glpi_ticket: String(id) } });
+} else {
+    // 2b. recovery: follow-up, then solve (status 5)
+    var t = p.glpi_ticket;
+    req.post(api + '/Ticket/' + t + '/ITILFollowup',
+        JSON.stringify({ input: { itemtype: 'Ticket', items_id: t, content: 'Recovered: ' + p.message } }));
+    req.put(api + '/Ticket/' + t, JSON.stringify({ input: { status: 5 } }));
+    return 'OK';
+}''')}
+{table([t('Webhook parameter', 'Paramètre du webhook'), t('Zabbix macro', 'Macro Zabbix')],
+       [['host', '<code>{HOST.NAME}</code>'], ['severity', '<code>{EVENT.SEVERITY}</code>'], ['event_value', '<code>{EVENT.VALUE}</code> (1 = problem, 0 = recovery)'],
+        ['subject / message', '<code>{ALERT.SUBJECT}</code> / <code>{ALERT.MESSAGE}</code>'], ['glpi_ticket', '<code>{EVENT.TAGS.glpi_ticket}</code>']])}
+{note(t('Tokens are stored as secret macros, never in the script. If GLPI does not answer, Zabbix retries three times, then falls back to email.', 'Les jetons sont stockés en macros secrètes, jamais dans le script. Si GLPI ne répond pas, Zabbix réessaie trois fois puis bascule sur l’e-mail.'))}""")
+
+    X["prtg"] = (t("PRTG sensors", "Capteurs PRTG"), f"""
+<h2>{t('PRTG: WAN and cloud sensors', 'PRTG : capteurs WAN et cloud')}</h2>
+{table([t('Sensor', 'Capteur'), t('Target', 'Cible'), t('Interval', 'Intervalle'), t('Down / warning when', 'Erreur / avertissement si')],
+       [[t('Ping', 'Ping'), t('Each ISP gateway, each tunnel far end', 'Chaque passerelle FAI, chaque extrémité de tunnel'), '30 s', t('loss &gt; 20 % / latency &gt; 80 ms', 'pertes &gt; 20 % / latence &gt; 80 ms')],
+        [t('SNMP traffic', 'Trafic SNMP'), t('wan1, wan2 and tunnel interfaces', 'wan1, wan2 et interfaces tunnel'), '60 s', t('&gt; 85 % for 15 min', '&gt; 85 % pendant 15 min')],
+        [t('SNMP custom (FortiGate)', 'SNMP personnalisé (FortiGate)'), t('IPsec tunnel status, SD-WAN member state', 'État des tunnels IPsec, état des membres SD-WAN'), '60 s', t('tunnel down / member dead', 'tunnel tombé / membre mort')],
+        ['HTTP', t('Cloud application endpoints', 'Points d’accès des applications cloud'), '60 s', t('non-200 or &gt; 2 s', 'non-200 ou &gt; 2 s')]])}
+<p>{t('PRTG notifications reach GLPI through its mail collector, with the same subject format, so WAN incidents land in the same queue.', 'Les notifications PRTG arrivent dans GLPI via son collecteur de mails, avec le même format d’objet : les incidents WAN arrivent dans la même file.')}</p>""")
+
+    X["dashboards"] = (t("NOC dashboards", "Tableaux NOC"), f"""
+<h2>{t('NOC dashboards', 'Tableaux de bord NOC')}</h2>
+{table([t('View', 'Vue'), t('Shows', 'Affiche'), t('Used for', 'Sert à')],
+       [[t('Site map', 'Carte des sites'), t('Each site coloured by its worst active problem', 'Chaque site coloré selon son pire problème actif'), t('First glance at shift start', 'Premier coup d’œil en début de poste')],
+        [t('Active problems', 'Problèmes actifs'), t('Unacknowledged first, with ticket number', 'Non acquittés en premier, avec numéro de ticket'), t('Working the queue', 'Traiter la file')],
+        [t('WAN links', 'Liens WAN'), t('Utilisation, latency and loss per ISP link', 'Utilisation, latence et pertes par lien FAI'), t('Spotting degraded links before users do', 'Repérer les liens dégradés avant les utilisateurs')],
+        [t('Weekly report', 'Rapport hebdomadaire'), t('Top 10 recurring triggers, MTTA, MTTR', 'Top 10 des déclencheurs récurrents, MTTA, MTTR'), t('The Monday review', 'La revue du lundi')]])}""")
+
+    X["runbooks"] = (t("Alert runbooks", "Procédures d’alerte"), f"""
+<h2>{t('Runbook linked from every ticket', 'Procédure liée à chaque ticket')}</h2>
+{table([t('Alert', 'Alerte'), t('First actions', 'Premières actions'), t('Escalate when', 'Escalader si')],
+       [[t('Site unreachable', 'Site injoignable'), t('Check both ISP sensors in PRTG; call the site contact; check the ISP status page', 'Vérifier les deux capteurs FAI dans PRTG ; appeler le contact du site ; consulter l’état du FAI'), t('Both links down &gt; 15 min', 'Les deux liens tombés &gt; 15 min')],
+        [t('BGP / IPsec peer down', 'Pair BGP / IPsec tombé'), '<code>diagnose vpn tunnel list</code> · <code>get router info bgp summary</code>', t('Tunnel does not rebuild after a flush', 'Le tunnel ne remonte pas après un flush')],
+        [t('Interface saturated', 'Interface saturée'), t('Top talkers in FortiAnalyzer; check if a backup or update is running', 'Top talkers dans FortiAnalyzer ; vérifier si une sauvegarde ou mise à jour tourne'), t('Business traffic affected', 'Trafic métier impacté')],
+        [t('CRC / input errors', 'Erreurs CRC / en entrée'), t('Check cable and SFP; compare both ends', 'Vérifier câble et SFP ; comparer les deux extrémités'), t('Errors keep rising after a patch change', 'Les erreurs augmentent encore après changement de jarretière')]])}""")
+
+    X["tuning"] = (t("Noise reduction", "Réduction du bruit"), f"""
+<h2>{t('How the noise was reduced', 'Comment le bruit a été réduit')}</h2>
+{steps([(t('Measure', 'Mesurer'), t('Export one month of events; rank triggers by count.', 'Exporter un mois d’événements ; classer les déclencheurs par nombre.')),
+        (t('Remove or downgrade', 'Supprimer ou rétrograder'), t('Anything nobody acts on becomes Warning (dashboard only) or is disabled.', 'Tout ce sur quoi personne n’agit devient Warning (tableau de bord seulement) ou est désactivé.')),
+        (t('Add hysteresis', 'Ajouter de l’hystérésis'), t('Recovery thresholds below problem thresholds; averages over minutes, not single samples.', 'Seuils de retour sous les seuils de déclenchement ; moyennes sur plusieurs minutes, pas des valeurs isolées.')),
+        (t('Add dependencies', 'Ajouter des dépendances'), t('Topology-based parent triggers for every site.', 'Déclencheurs parents basés sur la topologie pour chaque site.')),
+        (t('Review weekly', 'Revoir chaque semaine'), t('Top recurring tickets discussed every Monday; each one gets a root-cause fix or a threshold change.', 'Les tickets récurrents discutés chaque lundi ; chacun reçoit une correction de cause ou un ajustement de seuil.'))])}""")
+
+    X["tests"] = (t("Test plan", "Plan de tests"), f"""
+<h2>{t('Testing the alert chain', 'Tester la chaîne d’alerte')}</h2>
+{table(['ID', t('Test', 'Test'), t('Expected', 'Attendu')],
+       [['TC-01', t('Shut a monitored interface', 'Couper une interface supervisée'), t('Trigger fires, GLPI ticket created with the right priority and graph link', 'Déclencheur actif, ticket GLPI créé avec la bonne priorité et le lien de graphe')],
+        ['TC-02', t('Bring it back', 'La rétablir'), t('Follow-up added, ticket solved automatically', 'Suivi ajouté, ticket résolu automatiquement')],
+        ['TC-03', t('Power off a site firewall (lab)', 'Éteindre le pare-feu d’un site (lab)'), t('One ticket for the firewall, none for devices behind it', 'Un ticket pour le pare-feu, aucun pour les équipements derrière')],
+        ['TC-04', t('Same test inside a maintenance window', 'Même test pendant une maintenance'), t('No ticket, data still collected', 'Aucun ticket, données toujours collectées')],
+        ['TC-05', t('Saturate a link for 15 minutes', 'Saturer un lien pendant 15 minutes'), t('One P3 ticket, no flapping while near the threshold', 'Un ticket P3, sans oscillation autour du seuil')],
+        ['TC-06', t('Stop GLPI', 'Arrêter GLPI'), t('Three retries, then email fallback', 'Trois nouvelles tentatives, puis repli sur e-mail')],
+        ['TC-07', t('SNMPv3 with a wrong password', 'SNMPv3 avec un mauvais mot de passe'), t('No data; "SNMP unavailable" alert on that host', 'Pas de données ; alerte « SNMP indisponible » sur l’hôte')]])}""")
+
+    X["selfmon"] = (t("Monitoring the monitoring", "Superviser la supervision"), f"""
+<h2>{t('Who monitors the monitoring?', 'Qui supervise la supervision ?')}</h2>
+{bullets([t('<strong>Zabbix server health</strong> (queue, pollers busy, database size) with its own internal template.', '<strong>Santé du serveur Zabbix</strong> (file d’attente, pollers occupés, taille de la base) avec son modèle interne.'),
+          t('<strong>PRTG watches Zabbix</strong> (HTTP on the web interface, TCP 10051) and Zabbix watches PRTG: if one dies, the other notices.', '<strong>PRTG surveille Zabbix</strong> (HTTP sur l’interface web, TCP 10051) et Zabbix surveille PRTG : si l’un tombe, l’autre le voit.'),
+          t('<strong>Daily heartbeat ticket</strong>: a test trigger opens and closes a low-priority GLPI ticket every morning. If it is missing, the chain is broken.', '<strong>Ticket heartbeat quotidien</strong> : un déclencheur de test ouvre et ferme un ticket GLPI de basse priorité chaque matin. S’il manque, la chaîne est cassée.')])}""")
+
+    X["outputs"] = (t("Verification outputs", "Sorties de vérification"), f"""
+<h2>{t('Checks from the Zabbix server', 'Vérifications depuis le serveur Zabbix')}</h2>
+{code('snmpwalk · SNMPv3 authPriv test', '''
+$ snmpwalk -v3 -l authPriv -u zabbix -a SHA -A '********' -x AES -X '********' \\
+    10.10.50.2 1.3.6.1.2.1.1
+SNMPv2-MIB::sysDescr.0 = STRING: Cisco IOS Software, C2960X Software ...
+SNMPv2-MIB::sysUpTime.0 = Timeticks: (98234511) 11 days, 8:52:25.11
+SNMPv2-MIB::sysName.0 = STRING: HQ-ACC-01''')}
+{code(t('GLPI ticket created by the webhook', 'Ticket GLPI créé par le webhook'), '''
+#4821  [Disaster] SITEB-FW-01: ISP-1 SLA down
+Category : Network > WAN        Urgency: Very high   Impact: High   Priority: P1
+Assigned : Network team         Status : Processing (assigned)
+Content  : Member wan1 out of SLA (loss 100 %) since 02:14:07
+           Graph: https://zabbix.local/history.php?itemids[]=48210
+Follow-up: 02:21:44 Recovered: member wan1 back in SLA   → Status: Solved''')}""")
+
+    X["troubleshooting"] = (t("Troubleshooting", "Dépannage"), f"""
+<h2>{t('Troubleshooting the monitoring', 'Dépanner la supervision')}</h2>
+{table([t('Symptom', 'Symptôme'), t('Check', 'Vérification'), t('Likely cause → fix', 'Cause probable → correction')],
+       [[t('SNMPv3 timeout', 'Timeout SNMPv3'), t('snmpwalk from the server', 'snmpwalk depuis le serveur'), t('ACL on the device, wrong user or auth/priv protocol → align with the device config', 'ACL sur l’équipement, mauvais utilisateur ou protocole auth/priv → aligner sur la config de l’équipement')],
+        [t('Trigger fired, no ticket', 'Déclencheur actif, pas de ticket'), t('Zabbix → Reports → Action log', 'Zabbix → Rapports → Journal des actions'), t('Webhook error (token, URL) or action conditions not matching the tags', 'Erreur de webhook (jeton, URL) ou conditions d’action ne correspondant pas aux tags')],
+        [t('Ticket never closes', 'Le ticket ne se ferme jamais'), t('Event tags of the problem', 'Tags de l’événement'), t('glpi_ticket tag missing → enable "Process tags" on the media type', 'Tag glpi_ticket absent → activer « Process tags » sur le type de média')],
+        [t('Graphs with gaps', 'Graphes avec des trous'), t('Zabbix internal: poller busy %', 'Zabbix interne : % de pollers occupés'), t('Too few pollers → raise StartPollers', 'Pas assez de pollers → augmenter StartPollers')]])}""")
+
+    X["lessons"] = (t("Lessons learned", "Retours d’expérience"), f"""
+<h2>{t('Lessons learned', 'Retours d’expérience')}</h2>
+{bullets([t('An alert nobody acts on is worse than no alert: it trains people to ignore the next one.', 'Une alerte sur laquelle personne n’agit est pire que pas d’alerte : elle apprend à ignorer la suivante.'),
+          t('Dependencies matter more than thresholds during a real outage.', 'Pendant une vraie panne, les dépendances comptent plus que les seuils.'),
+          t('Put the graph link and the runbook in the ticket: it saves the first five minutes of every incident.', 'Mettre le lien de graphe et la procédure dans le ticket : cela fait gagner les cinq premières minutes de chaque incident.'),
+          t('Test the whole chain regularly, including the parts that only matter when something breaks.', 'Tester régulièrement toute la chaîne, y compris les parties qui ne servent qu’en cas de panne.')])}""")
+
+    ORDER = ["overview", "scope", "asis", "requirements", "architecture", "design", "datamodel", "thresholds", "severity", "dependencies", "workflow",
+             "glpi", "prtg", "config", "dashboards", "runbooks", "tuning", "tests", "selfmon", "outputs", "troubleshooting", "lessons"]
     sections = [
         ("overview", t("Context", "Contexte"), f"""
 <h2>{t('Context &amp; objectives', 'Contexte &amp; objectifs')}</h2>
@@ -1292,7 +1482,10 @@ config system snmp user
     next
 end''')}"""),
     ]
-    return sections
+    have = {sid: (sid, lbl, html) for sid, lbl, html in sections}
+    for k, (lbl, html) in X.items():
+        have[k] = (k, lbl, html)
+    return [have[k] for k in ORDER if k in have]
 
 
 # ═════════════════════════ MPLS L3VPN ═════════════════════════
