@@ -27,7 +27,7 @@
 
 
   /* ── mega menu: click / hover on desktop, accordion on mobile ── */
-  const mmBtns = $$('.mm-btn');
+  const mmBtns = $$('button.mm-btn');
   const desk = () => matchMedia('(min-width: 1061px)').matches;
   const closeAll = except => mmBtns.forEach(b => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.parentElement.classList.remove('open'); } });
   const openMM = (b, on) => { b.setAttribute('aria-expanded', on); b.parentElement.classList.toggle('open', on); };
@@ -343,11 +343,11 @@
   <span class="p">goto</span> &lt;section&gt;     aller à une section
   <span class="p">theme</span> · <span class="p">fr</span> · <span class="p">en</span> · <span class="p">home</span> · <span class="p">clear</span> · <span class="p">exit</span>`)),
     whoami: () => print(t(
-`<span class="g">Tarek MEDJOUB</span>, Network, Security & Cloud Engineer, Paris.
+`<span class="g">Tarek MEDJOUB</span>, Network & Security Engineer, Paris.
 Multisite networks · Fortinet security · Hybrid cloud (Azure / AWS).
 Former team leader (4 technicians + 2 engineers). MBA in project management.
 Now: independent Network & Security Engineer, <span class="g">open to roles</span>.`,
-`<span class="g">Tarek MEDJOUB</span>, Ingénieur Réseaux, Sécurité & Cloud, Paris.
+`<span class="g">Tarek MEDJOUB</span>, Ingénieur Réseaux & Sécurité, Paris.
 Réseaux multisites · Sécurité Fortinet · Cloud hybride (Azure / AWS).
 Ancien chef d’équipe (4 techniciens + 2 ingénieurs). MBA en management de projet.
 Aujourd’hui : ingénieur réseaux & sécurité indépendant, <span class="g">ouvert aux opportunités</span>.`)),

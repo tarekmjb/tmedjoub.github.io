@@ -112,7 +112,7 @@ def layout(lang, path, title, desc, body, *, home=False, doc=False, extra_js="",
 {utility_bar(x, en_href, fr_href, lang)}
 <header class="bar">
   <div class="wrap">
-    <a href="{root + lp + 'index.html' if not home else '#top'}" class="brand" aria-label="Tarek Medjoub · {t('home', 'accueil')}"><span class="brand-mark" aria-hidden="true">TM</span><span class="brand-txt">Tarek Medjoub<small>{t('Network · Security · Cloud', 'Réseaux · Sécurité · Cloud')}</small></span></a>
+    <a href="{root + lp + 'index.html' if not home else '#top'}" class="brand" aria-label="Tarek Medjoub · {t('home', 'accueil')}"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path d="M7 10h11M12.5 10v13M17 23V13l4.5 5 4.5-5v10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="10" r="2.1" fill="currentColor"/><circle cx="12.5" cy="23" r="2.1" fill="currentColor"/><circle cx="21.5" cy="18" r="2.1" fill="#38bdf8"/><circle cx="26" cy="23" r="2.1" fill="currentColor"/></svg></span><span class="brand-txt">Tarek Medjoub<small>{t('Network · Security · Cloud', 'Réseaux · Sécurité · Cloud')}</small></span></a>
     <nav class="links" id="nav" aria-label="{t('Main', 'Principale')}">
       <ul class="mm-list">{mega}</ul>
     </nav>

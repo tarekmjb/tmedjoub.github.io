@@ -14,6 +14,12 @@ PROJECTS = [
                "Un FortiGate local relié à Azure VPN Gateway et AWS Transit Gateway en IPsec route-based, avec échange BGP, filtrage strict des préfixes et supervision PRTG centralisée."),
          facts=[("2", ("clouds", "clouds")), ("3", ("BGP peers", "pairs BGP")), ("0", ("static routes to cloud", "route statique vers le cloud"))],
          chips=["Azure", "AWS", "IPsec", "BGP", "PRTG"]),
+    dict(id="mpls-l3vpn", tagline="MPLS · L3VPN · MP-BGP", kind=("lab + design", "lab + conception"),
+         title=("MPLS L3VPN Multi-site Design", "Conception MPLS L3VPN multisite"),
+         card=("A provider-style MPLS core (OSPF + LDP) carrying two customers in separate VRFs, MP-BGP VPNv4 through a route reflector, and a shared-services VRF reachable by both through route-target import/export.",
+               "Un cœur MPLS de type opérateur (OSPF + LDP) transportant deux clients dans des VRF séparées, MP-BGP VPNv4 via un route reflector, et une VRF de services partagés accessible aux deux grâce aux route-targets."),
+         facts=[("2", ("customer VRFs", "VRF clients")), ("1", ("route reflector", "route reflector")), ("0", ("customer routes on P", "route client sur les P"))],
+         chips=["MPLS", "LDP", "VRF", "MP-BGP", "OSPF"]),
     dict(id="lan-optimization", tagline="VLAN · OSPF · HSRP · ACL", kind=("design + lab", "conception + lab"),
          title=("LAN Architecture Optimisation", "Optimisation de l’architecture LAN"),
          card=("Replaced a flat /16 network (800+ hosts in one broadcast domain) with a 3-tier core/distribution/access design: VLAN segmentation, OSPF, HSRP gateways, ACLs and SNMPv3.",
@@ -632,9 +638,157 @@ end''')}"""),
     return sections
 
 
-BUILDERS = {"sdwan": sdwan, "hybrid-cloud": hybrid, "lan-optimization": lan, "monitoring-stack": monitoring}
+# ═════════════════════════ MPLS L3VPN ═════════════════════════
+def mpls(x):
+    t = x.t
+    topo = topo_svg(
+        [("CA1", "CE-A1", "CUST-A · AS65101", 70, 60, "rt"),
+         ("CB1", "CE-B1", "CUST-B · AS65201", 70, 240, "rt"),
+         ("PE1", "PE1", "lo 10.0.0.1", 210, 150, "rt"),
+         ("P1", "P1", t("label switching only", "commutation de labels"), 350, 90, "sw"),
+         ("P2", "P2", t("label switching only", "commutation de labels"), 350, 210, "sw"),
+         ("RR", "RR", "lo 10.0.0.10 · VPNv4", 350, 20, "sv"),
+         ("PE2", "PE2", "lo 10.0.0.2", 490, 150, "rt"),
+         ("CA2", "CE-A2", "CUST-A · AS65102", 630, 60, "rt"),
+         ("SH", "CE-SH", t("shared services", "services partagés"), 630, 150, "sv"),
+         ("CB2", "CE-B2", "CUST-B · AS65202", 630, 240, "rt")],
+        [("CA1", "PE1", "eBGP", "h"), ("CB1", "PE1", "eBGP", ""), ("PE1", "P1", "LDP", "h"), ("PE1", "P2", "LDP", "h"),
+         ("P1", "PE2", "LDP", "h"), ("P2", "PE2", "LDP", "h"), ("P1", "P2", "", ""), ("RR", "P1", "", "t"),
+         ("PE2", "CA2", "eBGP", "h"), ("PE2", "SH", "eBGP", "t"), ("PE2", "CB2", "eBGP", "")],
+        w=700, h=280,
+        caption=t("Provider core: OSPF + LDP between PE and P routers, MP-BGP VPNv4 sessions from each PE to the route reflector. Customers only see their own VRF.",
+                  "Cœur opérateur : OSPF + LDP entre PE et P, sessions MP-BGP VPNv4 de chaque PE vers le route reflector. Chaque client ne voit que sa VRF."))
+    sections = [
+        ("overview", t("Context", "Contexte"), f"""
+<h2>{t('Context &amp; objectives', 'Contexte &amp; objectifs')}</h2>
+{note(t('Lab and design project built in EVE-NG on Cisco IOS images. ASNs, prefixes and loopbacks are lab values. It complements the SD-WAN case study: many enterprises still run MPLS VPNs, alone or next to internet-based SD-WAN.',
+        'Projet de lab et de conception réalisé sous EVE-NG avec des images Cisco IOS. ASN, préfixes et loopbacks sont des valeurs de lab. Il complète l’étude SD-WAN : beaucoup d’entreprises exploitent encore des VPN MPLS, seuls ou à côté d’un SD-WAN sur internet.'))}
+<p>{t('The goal was to build, end to end, what an operator delivers when a company buys an <strong>MPLS L3VPN</strong>: private routing between sites over a shared core, with customers strictly isolated from each other, and one controlled exception for shared services.',
+      'L’objectif : construire de bout en bout ce qu’un opérateur livre quand une entreprise achète un <strong>VPN MPLS L3</strong> : un routage privé entre sites sur un cœur partagé, des clients strictement isolés les uns des autres, et une exception maîtrisée pour les services partagés.')}</p>
+{bullets([t('A core that knows nothing about customers: P routers only switch labels.', 'Un cœur qui ignore tout des clients : les P ne font que commuter des labels.'),
+          t('Two customers with <strong>overlapping addressing</strong> (both use 192.168.10.0/24), kept apart by VRFs and route distinguishers.', 'Deux clients avec un <strong>adressage qui se chevauche</strong> (tous deux en 192.168.10.0/24), séparés par les VRF et les route distinguishers.'),
+          t('MP-BGP VPNv4 through a route reflector, so adding a PE means one BGP session, not a full mesh.', 'MP-BGP VPNv4 via un route reflector : ajouter un PE = une session BGP, pas un full mesh.'),
+          t('A shared-services VRF (DNS, monitoring) reachable by both customers, without the customers reaching each other.', 'Une VRF de services partagés (DNS, supervision) joignable par les deux clients, sans que les clients se voient entre eux.')])}"""),
+        ("architecture", "Architecture", f"""
+<h2>Architecture</h2>
+{topo}
+{table([t('Layer', 'Couche'), t('Protocol', 'Protocole'), t('Role', 'Rôle')],
+       [[t('Core IGP', 'IGP du cœur'), 'OSPF area 0', t('Reachability between PE/P/RR loopbacks (/32)', 'Joignabilité entre les loopbacks PE/P/RR (/32)')],
+        [t('Label distribution', 'Distribution des labels'), 'LDP', t('A label-switched path to every PE loopback', 'Un LSP vers chaque loopback de PE')],
+        [t('VPN routes', 'Routes VPN'), 'MP-BGP VPNv4', t('Customer prefixes + RD + route targets + VPN label', 'Préfixes clients + RD + route-targets + label VPN')],
+        [t('Customer edge', 'Bord client'), 'eBGP PE–CE', t('Each CE advertises its LAN into its VRF', 'Chaque CE annonce son LAN dans sa VRF')]])}
+{table(['VRF', 'RD', t('Export RT', 'RT export'), t('Import RT', 'RT import')],
+       [['CUST-A', '65000:101', '65000:101', '65000:101, 65000:900'],
+        ['CUST-B', '65000:201', '65000:201', '65000:201, 65000:900'],
+        ['SHARED', '65000:900', '65000:900', '65000:101, 65000:201']])}"""),
+        ("design", t("Design choices", "Choix de conception"), f"""
+<h2>{t('Design choices', 'Choix de conception')}</h2>
+{dcards([(t('why a route reflector', 'pourquoi un route reflector'), t('No iBGP full mesh', 'Pas de full mesh iBGP'), t('With n PEs a full mesh needs n(n−1)/2 sessions. The RR keeps it at one session per PE and stays out of the forwarding path.', 'Avec n PE, un full mesh demande n(n−1)/2 sessions. Le RR ramène cela à une session par PE et reste hors du chemin de données.')),
+          (t('why RD ≠ RT', 'pourquoi RD ≠ RT'), t('Uniqueness vs. policy', 'Unicité vs politique'), t('The RD only makes overlapping prefixes unique in BGP. Route targets decide which VRF imports what: that is where the security policy lives.', 'Le RD rend seulement uniques des préfixes qui se chevauchent dans BGP. Ce sont les route-targets qui décident quelle VRF importe quoi : c’est là que vit la politique de sécurité.')),
+          (t('why a shared-services RT', 'pourquoi un RT de services partagés'), t('Hub-and-spoke extranet', 'Extranet en étoile'), t('Customers import 65000:900 but never each other’s RT. Shared services import both customers. A and B reach DNS, never each other.', 'Les clients importent 65000:900 mais jamais le RT de l’autre. Les services partagés importent les deux. A et B joignent le DNS, jamais l’un l’autre.')),
+          (t('why /32 loopbacks', 'pourquoi des loopbacks en /32'), t('Labels follow the BGP next hop', 'Les labels suivent le next hop BGP'), t('LDP binds labels to IGP prefixes. If the PE loopback is advertised as anything but a /32, the LSP can break and VPN traffic is dropped.', 'LDP associe des labels aux préfixes de l’IGP. Si la loopback du PE n’est pas annoncée en /32, le LSP peut casser et le trafic VPN est perdu.'))])}"""),
+        ("config", t("Configuration", "Configuration"), f"""
+<h2>{t('Key configuration', 'Configuration clé')}</h2>
+{code('PE1 · core: OSPF + LDP', """
+router ospf 1
+ router-id 10.0.0.1
+ network 10.0.0.1 0.0.0.0 area 0
+ network 10.1.0.0 0.0.255.255 area 0
+!
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+!
+interface GigabitEthernet0/1
+ description to-P1
+ ip address 10.1.11.1 255.255.255.252
+ mpls ip
+""")}
+{code('PE1 · VRFs and route targets', """
+vrf definition CUST-A
+ rd 65000:101
+ address-family ipv4
+  route-target export 65000:101
+  route-target import 65000:101
+  route-target import 65000:900
+!
+vrf definition CUST-B
+ rd 65000:201
+ address-family ipv4
+  route-target export 65000:201
+  route-target import 65000:201
+  route-target import 65000:900
+!
+interface GigabitEthernet0/2
+ description to-CE-A1
+ vrf forwarding CUST-A
+ ip address 172.16.11.1 255.255.255.252
+""")}
+{code('PE1 · MP-BGP to the RR and eBGP to the CEs', """
+router bgp 65000
+ bgp router-id 10.0.0.1
+ no bgp default ipv4-unicast
+ neighbor 10.0.0.10 remote-as 65000
+ neighbor 10.0.0.10 update-source Loopback0
+ !
+ address-family vpnv4
+  neighbor 10.0.0.10 activate
+  neighbor 10.0.0.10 send-community extended
+ exit-address-family
+ !
+ address-family ipv4 vrf CUST-A
+  neighbor 172.16.11.2 remote-as 65101
+  neighbor 172.16.11.2 activate
+ exit-address-family
+""")}
+{code('RR · route reflector for VPNv4', """
+router bgp 65000
+ bgp router-id 10.0.0.10
+ no bgp default ipv4-unicast
+ neighbor PE peer-group
+ neighbor PE remote-as 65000
+ neighbor PE update-source Loopback0
+ neighbor 10.0.0.1 peer-group PE
+ neighbor 10.0.0.2 peer-group PE
+ !
+ address-family vpnv4
+  neighbor PE send-community extended
+  neighbor PE route-reflector-client
+  neighbor 10.0.0.1 activate
+  neighbor 10.0.0.2 activate
+ exit-address-family
+""")}"""),
+        ("validation", t("Validation", "Validation"), f"""
+<h2>{t('Validation test plan', 'Plan de tests')}</h2>
+{table([t('Test', 'Test'), t('Command', 'Commande'), t('Expected result', 'Résultat attendu')],
+       [[t('Core labels', 'Labels du cœur'), '<code>show mpls ldp neighbor</code>', t('LDP Oper on every core link', 'LDP Oper sur chaque lien du cœur')],
+        [t('LSP to remote PE', 'LSP vers le PE distant'), '<code>show mpls forwarding-table 10.0.0.2</code>', t('Outgoing label present', 'Label sortant présent')],
+        [t('VPNv4 sessions', 'Sessions VPNv4'), '<code>show bgp vpnv4 unicast all summary</code>', t('Both PEs Established with the RR', 'Les deux PE en Established avec le RR')],
+        [t('Customer routes', 'Routes clients'), '<code>show ip route vrf CUST-A</code>', t('Remote CUST-A LAN + shared services, no CUST-B', 'LAN CUST-A distant + services partagés, aucun CUST-B')],
+        [t('Isolation', 'Isolation'), t('Ping CE-A1 → CE-B2', 'Ping CE-A1 → CE-B2'), t('Fails, by design', 'Échoue, par conception')],
+        [t('Shared services', 'Services partagés'), t('Ping CE-A1 and CE-B1 → CE-SH', 'Ping CE-A1 et CE-B1 → CE-SH'), t('Both succeed', 'Les deux réussissent')],
+        [t('Core is customer-blind', 'Cœur aveugle aux clients'), t('<code>show ip route</code> on P1', '<code>show ip route</code> sur P1'), t('Only core loopbacks and links', 'Uniquement loopbacks et liens du cœur')]])}"""),
+        ("troubleshooting", t("Troubleshooting", "Dépannage"), f"""
+<h2>{t('Failures I reproduced and fixed', 'Pannes reproduites et corrigées')}</h2>
+{table([t('Symptom', 'Symptôme'), t('Root cause', 'Cause'), t('Fix', 'Correction')],
+       [[t('VPNv4 routes received but not in the VRF', 'Routes VPNv4 reçues mais absentes de la VRF'), t('Import RT missing or mistyped', 'RT d’import absent ou mal saisi'), t('Align export/import RTs; check <code>show bgp vpnv4 unicast all</code>', 'Aligner export/import ; vérifier <code>show bgp vpnv4 unicast all</code>')],
+        [t('Routes in the VRF, traffic black-holed', 'Routes dans la VRF, trafic perdu'), t('No LSP to the BGP next hop (LDP down on one link)', 'Pas de LSP vers le next hop BGP (LDP tombé sur un lien)'), t('Restore <code>mpls ip</code>; check labels with <code>traceroute vrf</code>', 'Rétablir <code>mpls ip</code> ; vérifier les labels avec <code>traceroute vrf</code>')],
+        [t('RR reflects nothing', 'Le RR ne réfléchit rien'), t('Extended communities not sent', 'Communautés étendues non envoyées'), t('<code>send-community extended</code> on every VPNv4 neighbor', '<code>send-community extended</code> sur chaque voisin VPNv4')],
+        [t('Large packets fail, pings work', 'Gros paquets en échec, pings OK'), t('Two labels add 8 bytes over a 1500 MTU core', 'Deux labels ajoutent 8 octets sur un cœur à MTU 1500'), t('Raise core MTU (<code>mpls mtu</code>) or clamp MSS at the edge', 'Augmenter la MTU du cœur (<code>mpls mtu</code>) ou ajuster le MSS en bordure')]])}"""),
+        ("takeaways", t("Takeaways", "À retenir"), f"""
+<h2>{t('MPLS vs. SD-WAN: how I would advise a client', 'MPLS ou SD-WAN : ce que je conseillerais à un client')}</h2>
+{bullets([t('MPLS L3VPN gives predictable latency and an operator SLA, at a higher cost per site.', 'Le VPN MPLS L3 offre une latence prévisible et une SLA opérateur, pour un coût par site plus élevé.'),
+          t('Internet-based SD-WAN gives two cheaper links per site and application-aware steering, but relies on your own probes and security.', 'Le SD-WAN sur internet donne deux liens moins chers par site et un pilotage par application, mais repose sur vos propres sondes et votre sécurité.'),
+          t('A common middle ground: keep MPLS as one SD-WAN member for critical sites and add internet as the second, then decide per site after a few months of SLA data.', 'Un compromis fréquent : garder le MPLS comme un membre SD-WAN sur les sites critiques et ajouter internet en second, puis décider site par site après quelques mois de mesures SLA.')])}
+<p>{t('Want to build it yourself? The step-by-step version is in the <a href="../labs/mpls-vrf.html">MPLS L3VPN &amp; VRF lab guide</a>.', 'Envie de le monter vous-même ? La version pas à pas est dans le <a href="../labs/mpls-vrf.html">guide de lab MPLS L3VPN &amp; VRF</a>.')}</p>"""),
+    ]
+    return sections
+
+
+BUILDERS = {"sdwan": sdwan, "mpls-l3vpn": mpls, "hybrid-cloud": hybrid, "lan-optimization": lan, "monitoring-stack": monitoring}
 
 META = {
+    "mpls-l3vpn": dict(kpis=[("2", ("isolated customer VRFs", "VRF clients isolées")), ("1", ("route reflector", "route reflector")), ("3", ("RT policies", "politiques RT")), ("0", ("customer routes in the core", "route client dans le cœur"))],
+                       metas=[(("Type", "Type"), ("Lab + design", "Lab + conception")), (("Stack", "Stack"), ("Cisco IOS · OSPF · LDP · MP-BGP VPNv4", "Cisco IOS · OSPF · LDP · MP-BGP VPNv4")), (("Validation", "Validation"), ("EVE-NG", "EVE-NG"))]),
     "sdwan": dict(kpis=[("4", ("sites", "sites")), ("≈1.5 s", ("lab failover", "bascule en lab")), ("3–5 min", ("before (static routes)", "avant (routes statiques)")), ("90 d", ("log retention", "rétention des logs"))],
                   metas=[(("Role", "Rôle"), ("Network security project lead", "Chef de projet sécurité réseau")), (("Stack", "Stack"), ("FortiGate 7.4 · FortiManager · FortiAnalyzer", "FortiGate 7.4 · FortiManager · FortiAnalyzer")), (("Validation", "Validation"), ("EVE-NG", "EVE-NG"))]),
     "hybrid-cloud": dict(kpis=[("2", ("clouds", "clouds")), ("3", ("BGP peers", "pairs BGP")), ("IKEv2", ("route-based IPsec", "IPsec route-based")), ("1", ("monitoring view", "vue de supervision"))],

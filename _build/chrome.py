@@ -80,7 +80,7 @@ def header(x, root, lp, home):
     work_items = "".join(
         f'<a class="mm-item" href="{root + lp}projects/{p["id"]}.html"><span class="mm-ico">{ico("case")}</span><span><b>{t(*p["title"])}</b><small>{p["tagline"]}</small></span></a>'
         for p in PROJECTS)
-    work = panel("work", t("Case studies", "Études de cas"),
+    work = panel("work", t("Projects", "Projets"),
                  f'<div class="mm-col mm-col-2"><span class="mm-h">{t("Featured work", "Réalisations")}</span><div class="mm-items">{work_items}</div></div>',
                  f'<a class="mm-feature dark" href="{root + lp}projects/sdwan.html"><span class="mm-h">{t("Spotlight", "À la une")}</span><b>{t("From 3–5 minutes to ≈1.5 s failover", "De 3–5 minutes à ≈1,5 s de bascule")}</b><small>{t("Four-site Fortinet SD-WAN migration", "Migration SD-WAN Fortinet sur quatre sites")}</small><span class="mm-cta">{t("Read the case study", "Lire l’étude de cas")} {ico("arrow", 14)}</span></a>')
 
@@ -100,21 +100,27 @@ def header(x, root, lp, home):
     about_items = "".join(f'<a class="mm-link" href="{h}"><span>{ico(i, 14)}</span>{n}</a>' for h, i, n in [
         (f"{root + lp}about.html", "user", t("About me", "À propos")), (f"{root + lp}about.html#experience", "case", t("Experience", "Expérience")),
         (f"{root + lp}about.html#certs", "lab", t("Certifications &amp; education", "Certifications &amp; formation")), (f"{root + lp}cv.html", "case", t("Web CV", "CV web")),
-        (f"{root + lp}contact.html", "mail", "Contact")])
+        (f"{root + lp}services.html", "routing", t("Consulting services", "Services de conseil")), (f"{root + lp}contact.html", "mail", "Contact")])
     about = panel("about", t("About", "À propos"),
                   f'<div class="mm-col"><span class="mm-h">Tarek Medjoub</span><div class="mm-links one">{about_items}</div></div>',
                   f'<div class="mm-feature plain"><span class="mm-h">{t("In short", "En bref")}</span><b>{t("Former team leader of six, MBA in project management, based in Paris.", "Ancien chef d’une équipe de six, MBA en management de projet, basé à Paris.")}</b><span class="mm-cta"><a href="{root}{"assets/CV_Tarek_MEDJOUB.pdf" if lp else "assets/CV_Tarek_MEDJOUB_EN.pdf"}" download>{t("Download CV (PDF)", "Télécharger le CV (PDF)")} {ico("arrow", 14)}</a></span></div>')
 
-    return exp + work + labs + toolkit + about
+    res_links = lab_items
+    res = panel("resources", t("Resources", "Ressources"),
+                f'<div class="mm-col mm-col-2"><span class="mm-h">{t("EVE-NG lab guides", "Guides de lab EVE-NG")}</span><div class="mm-links">{res_links}</div></div>'
+                f'<div class="mm-col"><span class="mm-h">{t("Tools &amp; demo", "Outils &amp; démo")}</span><div class="mm-links one">{tool_items}<a class="mm-link" href="{root + lp}demo.html"><span>{ico("sdwan", 14)}</span>{t("Interactive SD-WAN demo", "Démo SD-WAN interactive")}</a></div></div>',
+                f'<a class="mm-feature" href="{root + lp}resources.html"><span class="mm-h">{t("Resource center", "Centre de ressources")}</span><b>{t("Every guide, case study and tool in one place", "Tous les guides, études de cas et outils au même endroit")}</b><span class="mm-cta">{t("Open the resource center", "Ouvrir le centre de ressources")} {ico("arrow", 14)}</span></a>')
+    cv_pdf = f'{root}{"assets/CV_Tarek_MEDJOUB.pdf" if lp else "assets/CV_Tarek_MEDJOUB_EN.pdf"}'
+    cv = f'<li class="mm"><a class="mm-btn mm-cv" href="{cv_pdf}" download>CV<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg></a></li>'
+    return about + work + exp + res + cv
 
 
 def utility_bar(x, en_href, fr_href, lang):
     t = x.t
     return f"""<div class="util">
   <div class="wrap">
-    <span class="util-status"><span class="dot-ok"></span>{t('Open to Network, Security &amp; Cloud roles · Paris', 'Ouvert aux postes Réseaux, Sécurité &amp; Cloud · Paris')}</span>
+    <span class="util-status"><span class="dot-ok"></span>{t('Available for opportunities · Île-de-France', 'Disponible · Île-de-France')}</span>
     <span class="util-links">
-      <a href="mailto:{EMAIL}">{EMAIL}</a>
       <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
       <span class="lang" role="group" aria-label="{t('Language', 'Langue')}">
         <a href="{en_href}" data-lang="en" hreflang="en"{' class="on" aria-current="true"' if lang == 'en' else ''}>EN</a>
@@ -135,12 +141,12 @@ def footer(x, root, lp, home):
   <div class="wrap">
     <div class="f-top">
       <div class="f-brand">
-        <a href="{root + lp}index.html" class="brand"><span class="brand-mark" aria-hidden="true">TM</span><span class="brand-txt">Tarek Medjoub<small>{t('Network · Security · Cloud', 'Réseaux · Sécurité · Cloud')}</small></span></a>
+        <a href="{root + lp}index.html" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path d="M7 10h11M12.5 10v13M17 23V13l4.5 5 4.5-5v10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="10" r="2.1" fill="currentColor"/><circle cx="12.5" cy="23" r="2.1" fill="currentColor"/><circle cx="21.5" cy="18" r="2.1" fill="#38bdf8"/><circle cx="26" cy="23" r="2.1" fill="currentColor"/></svg></span><span class="brand-txt">Tarek Medjoub<small>{t('Network · Security · Cloud', 'Réseaux · Sécurité · Cloud')}</small></span></a>
         <p>{t('I design, secure and monitor multisite enterprise networks, from campus to cloud.', 'Je conçois, sécurise et supervise des réseaux d’entreprise multisites, du campus au cloud.')}</p>
         <a class="btn primary" href="{root + lp}contact.html">{t('Contact me', 'Me contacter')}</a>
       </div>
       {col(t('Expertise', 'Expertise'), [(f'{root + lp}about.html#expertise-{k}', t(*n)) for k, n, _ in EXPERTISE])}
-      {col(t('Case studies', 'Études de cas'), [(f'{root + lp}projects/{p["id"]}.html', t(*p["title"])) for p in PROJECTS])}
+      {col(t('Projects', 'Projets'), [(f'{root + lp}projects/{p["id"]}.html', t(*p["title"])) for p in PROJECTS])}
       {col(t('Resources', 'Ressources'), [(f'{root + lp}resources.html', t('Resource center', 'Centre de ressources')), (f'{root + lp}labs/{LABS[0]["id"]}.html', t('Lab guides', 'Guides de lab')), (f'{root + lp}tools.html', t('Network toolkit', 'Outils réseau')), (f'{root + lp}cv.html', t('Web CV', 'CV web'))])}
       {col('Contact', [(f'mailto:{EMAIL}', EMAIL), (LINKEDIN, 'LinkedIn'), (f'{root + lp}contact.html', t('Send a message', 'Envoyer un message'))])}
     </div>
