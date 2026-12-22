@@ -29,6 +29,21 @@ def home(lang, page="index"):
 
     # ───────── 1. hero (bold blue, grid lines) ─────────
 
+
+    def health():
+        ok = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+        rows = [("WAN · SD-WAN", t('3 branches · 6 members', '3 agences · 6 membres'), t('SLA met', 'SLA OK'), "28 ms"),
+                ("MPLS core", t('LDP 4/4 · VPNv4 via RR', 'LDP 4/4 · VPNv4 via RR'), t('Oper', 'Oper'), "2 VRF"),
+                ("FortiGate HA", t('Active-passive · 2 heartbeats', 'Actif-passif · 2 heartbeats'), t('In sync', 'Synchro'), "FGCP"),
+                ("Cloud · BGP", "Azure VPN GW · AWS TGW", t('3/3 up', '3/3 actifs'), "IKEv2"),
+                ("Campus LAN", t('HSRP · 12 VLANs', 'HSRP · 12 VLAN'), t('Active', 'Actif'), "&lt;1 s")]
+        trs = ''.join(f'<div class="nh-r"><span class="nh-d"><b>{a}</b><small>{b}</small></span><span class="nh-m">{d}</span><span class="dh-sla ok">{ok}{c}</span></div>' for a, b, c, d in rows)
+        return f"""<div class="dh nh" aria-hidden="true">
+  <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{t('Network health', 'Santé du réseau')}</span><span class="dh-pill ok"><i></i>{t('All services up', 'Tous les services actifs')}</span></div>
+  {trs}
+  <div class="dh-foot"><span><i class="g"></i>Zabbix · {t('0 open P1', '0 P1 ouvert')}</span><span><i class="g"></i>GLPI · {t('auto-ticketing on', 'tickets auto actifs')}</span></div>
+</div>"""
+
     def dash(failed=False):
         ok_ico = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
         rows = [("SITE-A", "FG-100F", 28, 41), ("SITE-B", "FG-100F", 33, 47), ("SITE-C", "FG-60F", 46, 58)]
@@ -91,8 +106,8 @@ def home(lang, page="index"):
       </ul>
     </div>
     <figure class="bh-art">
-      <div class="dh-wrap">{dash()}
-        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>{t('Failover test · EVE-NG lab', 'Test de bascule · lab EVE-NG')}</small><b>ISP-1 → ISP-2 {t('in ≈1.5 s', 'en ≈1,5 s')}</b></span></div>
+      <div class="dh-wrap">{health()}
+        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>{t('Validated before production', 'Validé avant la production')}</small><b>{t('10 EVE-NG lab guides', '10 guides de lab EVE-NG')}</b></span></div>
       </div>
       <figcaption><b>{t('Networks that stay up.', 'Des réseaux fiables et sécurisés.')}</b><a href="demo.html">{t('Simulate a network failure', 'Simuler une panne réseau')} {ico('arrow', 15)}</a></figcaption>
     </figure>
@@ -506,26 +521,7 @@ def home(lang, page="index"):
              (t('Connectivity', 'Connectivité'), t('Dual ISP, IPsec, BGP and OSPF', 'Double FAI, IPsec, BGP et OSPF')),
              (t('Validation', 'Validation'), 'EVE-NG'),
              (t('Lab result', 'Résultat en lab'), t('≈1.5 s failover (measured in EVE-NG)', 'bascule ≈1,5 s (mesurée sous EVE-NG)'))]
-    featured = f"""
-<section class="xb" id="featured">
-  <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">{t('Featured project', 'Projet phare')}</span><h2 class="xh">{t('Enterprise Fortinet SD-WAN migration', 'Migration SD-WAN Fortinet en entreprise')}</h2></div>
-      <p>{t('Four sites moved from MPLS and static routes to a resilient SD-WAN overlay, designed and validated before the cutover.', 'Quatre sites passés du MPLS et des routes statiques à un overlay SD-WAN résilient, conçu et validé avant la bascule.')}</p></div>
-    <article class="ft reveal">
-      <div class="ft-art"><div class="ba">
-        <span class="ba-k">{t('Failover time after an ISP outage', 'Temps de bascule après une panne opérateur')}</span>
-        <div class="ba-row"><span class="ba-l">{t('Before', 'Avant')}<small>{t('static routes', 'routes statiques')}</small></span><span class="ba-bar"><i class="bad" style="width:100%"></i></span><b>3–5 min</b></div>
-        <div class="ba-row"><span class="ba-l">{t('After', 'Après')}<small>{t('SD-WAN, lab', 'SD-WAN, lab')}</small></span><span class="ba-bar"><i class="good" style="width:3%"></i></span><b>{t('≈1.5 s', '≈1,5 s')}</b></div>
-        <ul class="ba-facts"><li><b>4</b><span>{t('sites', 'sites')}</span></li><li><b>2×</b><span>{t('ISPs per site', 'FAI par site')}</span></li><li><b>IKEv2</b><span>AES-256</span></li><li><b>BGP</b><span>{t('over IPsec', 'sur IPsec')}</span></li></ul>
-      </div><span class="ft-cap">{t('Hub-and-spoke overlay · 2 ISPs per site · BGP over IPsec', 'Overlay en étoile · 2 FAI par site · BGP sur IPsec')}</span></div>
-      <div class="ft-body">
-        <div class="ft-tags">{badge("sdwan")}<span class="tg">{t('Project lead', 'Chef de projet')}</span><span class="tg">Fortinet</span><span class="tg">BGP</span><span class="tg">IPsec</span></div>
-        <dl class="ft-scope">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in SCOPE)}</dl>
-        <div class="ft-cta"><a class="btn primary" href="projects/sdwan.html">{t('Read the case study', 'Lire l’étude de cas')} {ico('arrow', 15)}</a><a class="btn" href="demo.html">{t('Launch the interactive demo', 'Lancer la démo interactive')}</a></div>
-      </div>
-    </article>
-  </div>
-</section>"""
+    featured = ""
 
     XP = [(t('Aug 2026 – present', 'août 2026 – aujourd’hui'), t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · 98K Solutions · France', 'Indépendant · 98K Solutions · France'),
            [t('Network and security configuration audits', 'Audits de configurations réseau et sécurité'), t('Firewall policy and VPN architecture reviews', 'Revues de politiques pare-feu et d’architectures VPN'), t('SD-WAN and cloud connectivity assessments, documented', 'Évaluations SD-WAN et connectivité cloud, documentées')], True),
@@ -582,19 +578,53 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
     }
     others = ["hybrid-cloud", "mpls-l3vpn", "lan-optimization", "monitoring-stack"]
     arts.setdefault("mpls-l3vpn", '<svg viewBox="0 0 320 160" aria-hidden="true"><rect x="96" y="40" width="128" height="80" rx="14" class="il-card"/><g class="il-line"><path d="M40 50L110 66M40 110L110 94M280 50L210 66M280 110L210 94M128 80h64"/></g><circle cx="128" cy="80" r="9" class="il-ring"/><circle cx="192" cy="80" r="9" class="il-ring"/><g class="il-card"><rect x="14" y="38" width="36" height="22" rx="5"/><rect x="14" y="100" width="36" height="22" rx="5"/><rect x="270" y="38" width="36" height="22" rx="5"/><rect x="270" y="100" width="36" height="22" rx="5"/></g><path d="M160 52v-18" class="il-dash"/><circle cx="160" cy="28" r="7" class="il-dot"/></svg>')
+    sd_vis = f"""<div class="ba">
+        <span class="ba-k">{t('Failover time after an ISP outage', 'Temps de bascule après une panne opérateur')}</span>
+        <div class="ba-row"><span class="ba-l">{t('Before', 'Avant')}<small>{t('static routes', 'routes statiques')}</small></span><span class="ba-bar"><i class="bad" style="width:100%"></i></span><b>3–5 min</b></div>
+        <div class="ba-row"><span class="ba-l">{t('After', 'Après')}<small>{t('SD-WAN, lab', 'SD-WAN, lab')}</small></span><span class="ba-bar"><i class="good" style="width:3%"></i></span><b>{t('≈1.5 s', '≈1,5 s')}</b></div>
+      </div>"""
+    PX = [
+        ("sdwan", "WAN · SD-WAN", sd_vis, [
+            (t('Challenge', 'Enjeu'), t('Static-route failover took 3–5 minutes across a multisite WAN', 'Une bascule par routes statiques de 3 à 5 minutes sur un WAN multisite')),
+            (t('My role', 'Mon rôle'), t('Network security project lead, team of six', 'Chef de projet sécurité réseau, équipe de six')),
+            (t('Design', 'Conception'), t('Hub-and-spoke Fortinet SD-WAN, dual ISP, BGP over IPsec, OSPF', 'SD-WAN Fortinet en étoile, double FAI, BGP sur IPsec, OSPF')),
+            (t('Result', 'Résultat'), t('≈1.5 s failover measured in EVE-NG before cutover', 'Bascule ≈1,5 s mesurée sous EVE-NG avant la mise en production'))], True),
+        ("mpls-l3vpn", t('Service provider · MPLS', 'Opérateur · MPLS'), SH["mpls-l3vpn"], [
+            (t('Challenge', 'Enjeu'), t('Two customers with the same addressing over one shared core, plus shared services', 'Deux clients au même adressage sur un cœur partagé, plus des services communs')),
+            (t('My role', 'Mon rôle'), t('Designed and built end to end in the lab', 'Conception et réalisation de bout en bout en lab')),
+            (t('Design', 'Conception'), t('OSPF + LDP core, MP-BGP VPNv4 through a route reflector, RT-based extranet', 'Cœur OSPF + LDP, MP-BGP VPNv4 via route reflector, extranet par route-targets')),
+            (t('Result', 'Résultat'), t('Customers isolated, shared services reachable by both, no customer routes in the core', 'Clients isolés, services partagés joignables par les deux, aucune route client dans le cœur'))], False),
+        ("hybrid-cloud", t('Hybrid cloud', 'Cloud hybride'), SH["hybrid-cloud"], [
+            (t('Challenge', 'Enjeu'), t('Connect one site to Azure and AWS at the same time, routed and filtered', 'Relier un site à Azure et AWS en même temps, routé et filtré')),
+            (t('My role', 'Mon rôle'), t('Designed and built in the lab', 'Conception et réalisation en lab')),
+            (t('Design', 'Conception'), t('Route-based IPsec (IKEv2), eBGP to Azure VPN GW and AWS TGW, prefix lists in and out', 'IPsec route-based (IKEv2), eBGP vers Azure VPN GW et AWS TGW, prefix-lists en entrée et en sortie')),
+            (t('Result', 'Résultat'), t('3 BGP peers up, no static routes to the cloud, no transit between clouds', '3 pairs BGP actifs, aucune route statique vers le cloud, aucun transit entre clouds'))], False),
+        ("lan-optimization", t('Campus LAN', 'LAN campus'), SH["lan-optimization"], [
+            (t('Challenge', 'Enjeu'), t('A flat /16: 800+ hosts in one broadcast domain', 'Un /16 à plat : plus de 800 hôtes dans un seul domaine de diffusion')),
+            (t('My role', 'Mon rôle'), t('Architecture design and EVE-NG validation', 'Conception d’architecture et validation sous EVE-NG')),
+            (t('Design', 'Conception'), t('3-tier core / distribution / access, VLANs, OSPF, HSRP, ACLs, SNMPv3', '3 couches cœur / distribution / accès, VLAN, OSPF, HSRP, ACL, SNMPv3')),
+            (t('Result', 'Résultat'), t('12 VLANs with a /24 per role, gateway switchover under 1 s in the lab', '12 VLAN avec un /24 par rôle, bascule de passerelle en moins d’1 s en lab'))], False),
+        ("monitoring-stack", t('Operations · NOC', 'Exploitation · NOC'), SH["monitoring-stack"], [
+            (t('Challenge', 'Enjeu'), t('Alerts arrived by email and nobody tracked them', 'Les alertes arrivaient par e-mail et personne ne les suivait')),
+            (t('My role', 'Mon rôle'), t('NOC operations at Condor Electronics', 'Exploitation NOC chez Condor Electronics')),
+            (t('Design', 'Conception'), t('Zabbix SNMPv3 polling, PRTG for WAN, 5 severity levels, GLPI webhooks', 'Collecte Zabbix SNMPv3, PRTG pour le WAN, 5 niveaux de sévérité, webhooks GLPI')),
+            (t('Result', 'Résultat'), t('Every alert becomes a tracked ticket, opened and closed automatically', 'Chaque alerte devient un ticket suivi, ouvert et clôturé automatiquement'))], False),
+    ]
+    px_tabs = ''.join(f'<button type="button" role="tab" class="px-t{" on" if n == 0 else ""}" id="pxt-{pid}" aria-controls="pxp-{pid}" aria-selected="{"true" if n == 0 else "false"}"><span class="px-dom">{dom}</span><b>{t(*P[pid]["title"])}</b>{badge(pid)}<span class="px-bar"></span></button>' for n, (pid, dom, vis, sc, demo) in enumerate(PX))
+    px_panels = ''.join(f"""<article class="px-p{' sd' if pid == 'sdwan' else ''}" role="tabpanel" id="pxp-{pid}" aria-labelledby="pxt-{pid}"{'' if n == 0 else ' hidden'}>
+        <div class="px-vis">{vis}</div>
+        <div class="px-body"><h3>{t(*P[pid]['title'])}</h3><span class="px-tags">{P[pid]['tagline']}</span>
+          <dl class="ft-scope">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in sc)}</dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/{pid}.html">{t('Read the case study', 'Lire l’étude de cas')} {ico('arrow', 15)}</a>{f'<a class="btn" href="demo.html">{t("Launch the demo", "Lancer la démo")}</a>' if demo else ''}{'<a class="btn" href="labs/mpls-vrf.html">' + t('Lab guide', 'Guide de lab') + '</a>' if pid == 'mpls-l3vpn' else ''}</div></div>
+      </article>""" for n, (pid, dom, vis, sc, demo) in enumerate(PX))
     projects = f"""
-<section class="xb" id="work">
+<section class="xb" id="featured">
   <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">{t('Selected projects', 'Projets sélectionnés')}</span><h2 class="xh">{t('More engineering work', 'Autres réalisations')}</h2></div>
-      <p>{t('Each project is labelled: deployed in a company, built in a lab, or an architecture design.', 'Chaque projet est étiqueté : déployé en entreprise, réalisé en lab, ou conception d’architecture.')}</p></div>
-    <div class="cx-grid cx-4">{''.join(f"""
-      <a class="card-x reveal" href="projects/{pid}.html">
-        <div class="cx-art cx-shot">{SH[pid]}</div>
-        {badge(pid)}
-        <h3>{t(*P[pid]['title'])}</h3><p>{t(*P[pid]['card'])}</p>
-        <span class="cx-tags">{P[pid]['tagline']}</span>
-        <span class="link-arrow">{t('Read the case study', 'Lire l’étude de cas')} {ico('arrow', 15)}</span>
-      </a>""" for pid in others)}
+    <div class="xhead reveal"><div><span class="xk">{t('Projects', 'Projets')}</span><h2 class="xh">{t('Five domains, five real engineering projects', 'Cinq domaines, cinq vrais projets d’ingénierie')}</h2></div>
+      <p>{t('From WAN and MPLS to cloud, campus and operations. Each one is labelled: deployed in a company, built in a lab, or an architecture design.', 'Du WAN et du MPLS au cloud, au campus et à l’exploitation. Chacun est étiqueté : déployé en entreprise, réalisé en lab, ou conception d’architecture.')}</p></div>
+    <div class="px reveal" id="px">
+      <div class="px-list" role="tablist" aria-label="{t('Projects', 'Projets')}">{px_tabs}</div>
+      <div class="px-panels">{px_panels}</div>
     </div>
   </div>
 </section>"""
@@ -763,7 +793,7 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
                     t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
         return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Network and security consulting in Île-de-France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en Île-de-France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
-    body = hero + platforms + featured + experience + projects + expert + creds_h + demo_h + consult + contact_h
+    body = hero + platforms + projects + experience + expert + creds_h + demo_h + consult + contact_h
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
 "email":"mailto:%s","url":"%s","address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},

@@ -269,3 +269,30 @@ end`;
   });
   render();
 })();
+
+/* ── project explorer: changes on its own until the visitor picks a project ── */
+(() => {
+  const root = document.getElementById('px'); if (!root) return;
+  const tabs = [...root.querySelectorAll('.px-t')], panels = [...root.querySelectorAll('.px-p')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 7000; let i = 0, start = performance.now(), manual = reduce, vis = true;
+  const show = n => {
+    i = (n + tabs.length) % tabs.length;
+    tabs.forEach((b, k) => { const on = k === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.style.setProperty('--p', 0); });
+    panels.forEach((p, k) => { p.hidden = k !== i; p.classList.remove('in'); if (k === i) { void p.offsetWidth; p.classList.add('in'); } });
+    const list = root.querySelector('.px-list');
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: tabs[i].offsetLeft - 24, behavior: reduce ? 'auto' : 'smooth' });
+    start = performance.now();
+  };
+  tabs.forEach((b, k) => {
+    b.addEventListener('click', () => { manual = true; root.classList.add('manual'); show(k); });
+    b.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); manual = true; root.classList.add('manual'); show(i + d); tabs[i].focus(); } });
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start = performance.now() - (start ? 0 : 0); }).observe(root);
+  const tick = now => {
+    if (!manual && vis) { const p = Math.min(1, (now - start) / DUR); tabs[i].style.setProperty('--p', p); if (p >= 1) show(i + 1); }
+    else if (!vis) start = now - (parseFloat(tabs[i].style.getPropertyValue('--p')) || 0) * DUR;
+    requestAnimationFrame(tick);
+  };
+  show(0); if (!manual) requestAnimationFrame(tick); else root.classList.add('manual');
+})();

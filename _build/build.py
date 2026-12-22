@@ -215,7 +215,7 @@ def search_index():
                                ("resources", t("Resource center", "Centre de ressources"), t("All guides, case studies and tools", "Tous les guides, études de cas et outils")),
                                ("certs", t("Certifications & education", "Certifications & formation"), "Aviatrix, Huawei HCIA, Cisco NetAcad, MBA, Master"),
                                ("contact", "Contact", t("Email, LinkedIn, contact form", "Email, LinkedIn, formulaire de contact")), ("services", t("Consulting services & method", "Services de conseil & méthode"), t("Audits, firewall reviews, SD-WAN, MPLS, cloud, 98K Solutions", "Audits, revues pare-feu, SD-WAN, MPLS, cloud, 98K Solutions"))]:
-            add(S, ti, de, {"expertise": "about.html#expertise", "demo": "demo.html", "about": "about.html", "experience": "about.html#experience", "resources": "resources.html", "certs": "about.html#certs", "contact": "contact.html", "services": "services.html"}.get(anchor, f"index.html#{anchor}"))
+            add(S, ti, de, {"expertise": "about.html#expertise", "demo": "demo.html", "about": "about.html", "experience": "about.html#experience", "resources": "resources.html", "certs": "about.html#certs", "contact": "contact.html", "services": "services.html", "work": "index.html#featured"}.get(anchor, f"index.html#{anchor}"))
         from chrome import EXPERTISE
         for k, n, d in EXPERTISE:
             add(t("Expertise", "Expertise"), t(*n), t(*d), f"about.html#expertise-{k}")
