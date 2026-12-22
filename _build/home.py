@@ -647,26 +647,32 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
   </div>
 </section>"""
 
-    ISS = {"aviatrix": ("AVX", "#6d28d9"), "huawei": ("HW", "#c7000b"), "cisco": ("CSCO", "#0a7ea4"), "fortinet": ("FTNT", "#da291c"), "uni": ("MSc", "#1558e8"), "mba": ("MBA", "#0f766e")}
-    ST = {"deg": ("st-deg", t('Degree', 'Diplôme')), "cert": ("st-cert", t('Certified', 'Certifié')), "done": ("st-done", t('Completed', 'Terminé')), "prep": ("st-prep", t('In preparation', 'En préparation'))}
-    CR = [("book_open", t('Academic', 'Diplômes'), [
-              ("uni", t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('2021 – 2023 · ENIC-NARIC France: comparable to level 7', '2021 – 2023 · ENIC-NARIC France : comparable au niveau 7'), "deg"),
-              ("mba", t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), '2024 – 2026', "deg")]),
-          ("trophy", t('Professional certifications', 'Certifications professionnelles'), [
-              ("aviatrix", "Multicloud Network Associate", "Aviatrix", "cert"), ("huawei", "HCIA Cloud Computing", "Huawei", "cert"), ("huawei", "HCIA Routing &amp; Switching", "Huawei", "cert")]),
-          ("checkmark_circle", t('Training completed', 'Formations suivies'), [
-              ("cisco", "CCNP: Core Networking", "Cisco Networking Academy", "done"), ("cisco", "CCNA: SRWE", "Cisco Networking Academy", "done"), ("cisco", "Network Defense · Network Security", "Cisco Networking Academy", "done")]),
-          ("clock", t('In preparation', 'En préparation'), [
-              ("cisco", "CCNP ENCOR (350-401)", t('Cisco · professional exam', 'Cisco · examen professionnel'), "prep"), ("fortinet", "Fortinet FCP", t('Fortinet · professional exam', 'Fortinet · examen professionnel'), "prep")])]
-    def cred(iss, name, sub, st):
-        ab, col = ISS[iss]; cls, lbl = ST[st]
-        return f'<li class="cd"><span class="cd-b" style="--c:{col}">{ab}</span><span class="cd-t"><b>{name}</b><small>{sub}</small></span><span class="cd-s {cls}">{lbl}</span></li>'
+    CROWS = [
+        (t('Degrees', 'Diplômes'), "book_open", [
+            (t('2021 – 2023', '2021 – 2023'), t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('ENIC-NARIC France: comparable to level 7', 'ENIC-NARIC France : comparable au niveau 7'), "deg"),
+            (t('2024 – 2026', '2024 – 2026'), t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), t('Project management, leadership', 'Management de projet, leadership'), "deg")]),
+        (t('Certifications', 'Certifications'), "trophy", [
+            ("Aviatrix", "Multicloud Network Associate", t('Multicloud networking', 'Réseau multicloud'), "cert"),
+            ("Huawei", "HCIA Cloud Computing", t('Cloud infrastructure', 'Infrastructure cloud'), "cert"),
+            ("Huawei", "HCIA Routing &amp; Switching", t('Routing &amp; switching', 'Routage &amp; commutation'), "cert")]),
+        (t('Training', 'Formations'), "checkmark_circle", [
+            ("Cisco Networking Academy", "CCNP: Core Networking", t('Enterprise core', 'Cœur d’entreprise'), "done"),
+            ("Cisco Networking Academy", "CCNA: SRWE", t('Switching, routing, wireless', 'Commutation, routage, sans-fil'), "done"),
+            ("Cisco Networking Academy", "Network Defense · Network Security", t('Security fundamentals', 'Fondamentaux sécurité'), "done")]),
+        (t('In preparation', 'En préparation'), "clock", [
+            ("Cisco", "CCNP ENCOR (350-401)", t('Professional exam', 'Examen professionnel'), "prep"),
+            ("Fortinet", "FCP · FortiGate", t('Professional exam', 'Examen professionnel'), "prep")]),
+    ]
+    STL = {"deg": t('Degree', 'Diplôme'), "cert": t('Certified', 'Certifié'), "done": t('Completed', 'Terminée'), "prep": t('In progress', 'En cours')}
     creds_h = f"""
-<section class="xb" id="certs">
+<section class="xb alt-bg" id="certs">
   <div class="wrap">
     <div class="xhead reveal"><div><span class="xk">{t('Certifications &amp; education', 'Certifications &amp; formation')}</span><h2 class="xh">{t('A technical foundation, a project mindset', 'Un socle technique, un esprit projet')}</h2></div>
-      <p>{t('Degrees, vendor certifications, academy training and the exams I am preparing, each clearly labelled.', 'Diplômes, certifications constructeur, formations et examens en préparation, chacun clairement étiqueté.')}</p></div>
-    <div class="cg">{''.join(f'<div class="cg-c reveal"><div class="cg-h"><span class="cg-i">{cico(ic, 30)}</span><h3>{g}</h3><span class="cg-n">{len(items)}</span></div><ul>{"".join(cred(*it) for it in items)}</ul></div>' for ic, g, items in CR)}</div>
+      <p>{t('Two degrees, three vendor certifications, Cisco academy training and two professional exams in progress.', 'Deux diplômes, trois certifications constructeur, des formations Cisco et deux examens professionnels en cours.')}</p></div>
+    <div class="cq">{''.join(f"""
+      <div class="cq-row reveal"><div class="cq-lbl"><span class="cq-ic">{cico(ic, 28)}</span><span><b>{g}</b><small>{len(items)}</small></span></div>
+        <ul class="cq-cards">{''.join(f'<li class="cq-c"><span class="cq-k">{k}</span><b>{nm}</b><small>{sub}</small><span class="cq-s {st}">{STL[st]}</span></li>' for k, nm, sub, st in items)}</ul></div>""" for g, ic, items in CROWS)}
+    </div>
   </div>
 </section>"""
 
