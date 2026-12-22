@@ -179,3 +179,93 @@
   show(0);
   if (!reduce) requestAnimationFrame(tick); else root.classList.add('manual');
 })();
+
+/* ── SD-WAN failover calculator ── */
+(() => {
+  const root = document.querySelector('.fo'); if (!root) return;
+  const FR = document.documentElement.lang === 'fr', t = (en, fr) => (FR ? fr : en);
+  const $ = id => document.getElementById(id);
+  const ids = ['foInt', 'foFail', 'foRec', 'foLat', 'foLoss'], units = { foInt: ' ms', foLat: ' ms', foLoss: ' %' };
+  let sc = 'cut';
+  const fmt = ms => ms >= 1000 ? (FR ? (ms / 1000).toFixed(1).replace('.', ',') : (ms / 1000).toFixed(1)) + ' s' : Math.round(ms) + ' ms';
+  const v = id => +$(id).value;
+  const calc = () => {
+    const iv = v('foInt'), f = v('foFail'), r = v('foRec'), lat = v('foLat'), loss = v('foLoss');
+    const det = iv * f, back = iv * r;
+    let trig = true, why = '';
+    if (sc === 'deg') { trig = 180 > lat || 8 > loss; why = 180 > lat ? t('latency 180 ms > threshold', 'latence 180 ms > seuil') : t('loss 8 % > threshold', 'pertes 8 % > seuil'); }
+    if (sc === 'brown') { trig = 60 > lat || 3 > loss; why = 3 > loss ? t('loss 3 % > threshold', 'pertes 3 % > seuil') : t('latency 60 ms > threshold', 'latence 60 ms > seuil'); }
+    return { iv, f, r, lat, loss, det, back, trig, why };
+  };
+  const render = () => {
+    ids.forEach(id => { $(id + 'Out').textContent = $(id).value + (units[id] || ''); });
+    const c = calc();
+    $('foDet').textContent = c.trig ? fmt(c.det) : '—';
+    $('foImp').textContent = !c.trig ? t('ongoing', 'continu') : sc === 'cut' ? '≈' + fmt(c.det) : t('degraded ', 'dégradé ') + fmt(c.det);
+    $('foBack').textContent = c.trig ? fmt(c.back) : '—';
+    // verdict
+    let cls = 'ok', msg;
+    if (!c.trig) { cls = 'bad'; msg = sc === 'brown' ? t('The SLA never fails: users suffer the brownout with no failover. Lower the loss threshold (for example to 2 %) for voice and video.', 'La SLA ne tombe jamais : les utilisateurs subissent les micro-coupures sans bascule. Baissez le seuil de pertes (par exemple 2 %) pour la voix et la vidéo.') : t('The SLA never fails: traffic stays on the degraded link. Tighten the latency or loss threshold.', 'La SLA ne tombe jamais : le trafic reste sur le lien dégradé. Resserrez le seuil de latence ou de pertes.'); }
+    else if (c.det < 1000 && c.f < 3) { cls = 'warn'; msg = t('Very aggressive: one or two lost probes on a busy link can trigger a failover and make paths flap. Keep at least 3 lost probes, or add BFD.', 'Très agressif : une ou deux sondes perdues sur un lien chargé peuvent déclencher une bascule et faire osciller les chemins. Gardez au moins 3 sondes perdues, ou ajoutez BFD.'); }
+    else if (c.det > 5000) { cls = 'warn'; msg = t('Slow detection: voice calls and VPN sessions will likely drop before the failover. Aim for 1–3 s.', 'Détection lente : les appels voix et les sessions VPN risquent de tomber avant la bascule. Visez 1 à 3 s.'); }
+    else if (c.r < c.f) { cls = 'warn'; msg = t('Fail-back is faster than detection: a flapping ISP-1 could pull traffic back too early. Use more recovery probes than lost probes.', 'Le retour est plus rapide que la détection : un ISP-1 instable pourrait récupérer le trafic trop tôt. Prévoyez plus de sondes de retour que de sondes perdues.'); }
+    else msg = t('Balanced: fast enough for voice, with enough probes to avoid false alarms. This matches the values validated in the EVE-NG lab.', 'Équilibré : assez rapide pour la voix, avec assez de sondes pour éviter les fausses alertes. Ce sont les valeurs validées dans le lab EVE-NG.') + (sc !== 'cut' ? ' (' + c.why + ')' : '');
+    const vd = $('foVerdict'); vd.className = 'fo-verdict ' + cls; vd.textContent = msg;
+    // timeline events
+    const ev = [];
+    if (sc === 'cut') ev.push([0, t('ISP-1 stops forwarding', 'ISP-1 ne transmet plus'), 'er']);
+    else ev.push([0, sc === 'deg' ? t('ISP-1 degrades: 180 ms, 8 % loss', 'ISP-1 se dégrade : 180 ms, 8 % de pertes') : t('ISP-1 brownout: 3 % loss', 'Micro-coupures ISP-1 : 3 % de pertes'), 'er']);
+    if (c.trig) {
+      ev.push([c.iv, sc === 'cut' ? t('First probe lost', 'Première sonde perdue') : t('First probe out of SLA', 'Première sonde hors SLA'), 'wn']);
+      ev.push([c.det, sc === 'cut' ? t(`${c.f} probes lost → ISP-1 marked dead`, `${c.f} sondes perdues → ISP-1 déclaré mort`) : t(`SLA failed on ${c.f} probes → ISP-1 out of SLA`, `SLA en échec sur ${c.f} sondes → ISP-1 hors SLA`), 'wn']);
+      ev.push([c.det, t('SD-WAN rule steers sessions to ISP-2', 'La règle SD-WAN bascule les sessions vers ISP-2'), 'ok']);
+    } else ev.push([c.iv * 6, t('Probes stay within SLA → no failover', 'Les sondes restent dans la SLA → pas de bascule'), 'er']);
+    const end = Math.max(...ev.map(e => e[0])) || 1;
+    $('foEv').innerHTML = ev.map(([ms, txt, k]) => `<li class="${k}" style="--x:${(ms / end) * 100}%"><span>T+${fmt(ms)}</span>${txt}</li>`).join('');
+    // config
+    const cfg =
+`config system sdwan
+    config health-check
+        edit "SLA_INTERNET"
+            set server "8.8.8.8" "1.1.1.1"
+            set protocol ping
+            set interval ${c.iv}
+            set failtime ${c.f}
+            set recoverytime ${c.r}
+            set members 1 2
+            config sla
+                edit 1
+                    set latency-threshold ${c.lat}
+                    set packetloss-threshold ${c.loss}
+                next
+            end
+        next
+    end
+end`;
+    $('foCfg').innerHTML = cfg.split('\n').map(l => l.replace(/"([^"]*)"/g, '\u0001$1\u0002').replace(/^(\s*)(config|edit|set|next|end)\b/, '$1<span class="kw">$2</span>').replace(/\u0001([^\u0002]*)\u0002/g, '<span class="s">"$1"</span>')).join('\n');
+    $('foCfg').dataset.raw = cfg;
+    play();
+  };
+  let raf;
+  const play = () => {
+    cancelAnimationFrame(raf);
+    const items = [...$('foEv').children], fill = $('foFill'), t0 = performance.now(), D = 1800;
+    items.forEach(li => li.classList.remove('on'));
+    const step = now => {
+      const p = Math.min(1, (now - t0) / D); fill.style.width = (p * 100) + '%';
+      items.forEach(li => { if (parseFloat(li.style.getPropertyValue('--x')) / 100 <= p + 0.001) li.classList.add('on'); });
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  ids.forEach(id => $(id).addEventListener('input', render));
+  root.querySelectorAll('.fo-sc button').forEach(b => b.addEventListener('click', () => {
+    sc = b.dataset.sc; root.querySelectorAll('.fo-sc button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); render();
+  }));
+  $('foPlay').addEventListener('click', play);
+  root.querySelector('.fo-code button').addEventListener('click', e => {
+    const b = e.currentTarget, raw = $('foCfg').dataset.raw;
+    (navigator.clipboard ? navigator.clipboard.writeText(raw) : Promise.reject()).then(() => { b.textContent = t('copied ✓', 'copié ✓'); setTimeout(() => (b.textContent = 'copy'), 1600); }).catch(() => {});
+  });
+  render();
+})();

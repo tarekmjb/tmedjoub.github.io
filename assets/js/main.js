@@ -55,7 +55,7 @@
   $$('[data-copy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); copy(b.dataset.copy, t('copied: ', 'copié : ') + b.dataset.copy); }));
 
   /* ── code blocks: light syntax colouring + copy ── */
-  $$('div.code').forEach(block => {
+  $$('div.code:not(.fo-code)').forEach(block => {
     const pre = $('pre', block), btn = $('button', block);
     const raw = pre.textContent;
     const lines = raw.split('\n').map(line => {
