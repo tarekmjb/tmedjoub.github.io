@@ -896,15 +896,220 @@ def lan(x):
     t = x.t
     topo = topo_svg(
         [("C1", "CORE-SW-01", "Catalyst 9500", 220, 40, "rt"), ("C2", "CORE-SW-02", "Catalyst 9500", 460, 40, "rt"),
-         ("DA", "DIST-A", "Catalyst 3850", 120, 140, "sw"), ("DB", "DIST-B", "Catalyst 3850", 340, 140, "sw"), ("DC", "DIST-C", "Catalyst 3850", 560, 140, "sw"),
+         ("DA", "DIST-A1/A2", "2 × 3850 · HSRP", 120, 140, "sw"), ("DB", "DIST-B1/B2", "2 × 3850 · HSRP", 340, 140, "sw"), ("DC", "DIST-C1/C2", "2 × 3850 · HSRP", 560, 140, "sw"),
          ("A1", "ACC-A1", "2960X", 70, 245, "sv"), ("A2", "ACC-A2", "2960X", 175, 245, "sv"),
          ("B1", "ACC-B1", "2960X", 290, 245, "sv"), ("B2", "ACC-B2", "2960X", 395, 245, "sv"),
          ("X1", "ACC-C1", "2960X", 510, 245, "sv"), ("X2", "ACC-C2", "2960X", 615, 245, "sv")],
         [("C1", "C2", "", "h")] + [(c, d, "", "h") for c in ("C1", "C2") for d in ("DA", "DB", "DC")] +
         [("DA", "A1", "", ""), ("DA", "A2", "", ""), ("DB", "B1", "", ""), ("DB", "B2", "", ""), ("DC", "X1", "", ""), ("DC", "X2", "", "")],
         w=680, h=280,
-        caption=t("Three tiers: dual core, one distribution switch per building (OSPF + HSRP), access switches per floor.",
-                  "Trois couches : cœur doublé, un commutateur de distribution par bâtiment (OSPF + HSRP), des commutateurs d’accès par étage."))
+        caption=t("Three tiers: dual core, a distribution pair per building (OSPF + HSRP), access switches per floor dual-homed to both members of the pair.",
+                  "Trois couches : cœur doublé, une paire de distribution par bâtiment (OSPF + HSRP), des commutateurs d’accès par étage raccordés aux deux membres de la paire."))
+    # ───────────── extra engineering detail ─────────────
+    X = {}
+    X["scope"] = (t("Scope", "Périmètre"), f"""
+<h2>{t('Scope &amp; constraints', 'Périmètre &amp; contraintes')}</h2>
+{table([t('Item', 'Élément'), t('Detail', 'Détail')],
+       [[t('Campus', 'Campus'), t('3 buildings (A, B, C), 2 floors each, 800+ hosts on one flat /16', '3 bâtiments (A, B, C), 2 étages chacun, plus de 800 hôtes sur un /16 à plat')],
+        [t('Core', 'Cœur'), '2 × Catalyst 9500'],
+        [t('Distribution', 'Distribution'), t('1 pair per building: 6 × Catalyst 3850', '1 paire par bâtiment : 6 × Catalyst 3850')],
+        [t('Access', 'Accès'), t('6 × Catalyst 2960X (one per floor)', '6 × Catalyst 2960X (un par étage)')],
+        [t('Endpoints', 'Terminaux'), t('Workstations, IP phones, industrial sensors and cameras, servers, guests', 'Postes, téléphones IP, capteurs et caméras industriels, serveurs, invités')]])}
+<h3>{t('Constraints', 'Contraintes')}</h3>
+{bullets([t('Some industrial devices have hard-coded IP settings: they had to be moved with DHCP reservations or a planned re-IP, not silently.', 'Certains équipements industriels ont une IP figée : il fallait les migrer via réservations DHCP ou une renumérotation planifiée, pas en silence.'),
+          t('No long outage: changes floor by floor, outside production peaks.', 'Pas de longue coupure : changements étage par étage, hors pics de production.'),
+          t('Reuse the switch models already in stock.', 'Réutiliser les modèles de commutateurs déjà en stock.')])}""")
+
+    X["asis"] = (t("As-is audit", "Audit de l’existant"), f"""
+<h2>{t('As-is audit: what was wrong', 'Audit de l’existant : ce qui n’allait pas')}</h2>
+{table(['#', t('Finding', 'Constat'), t('Impact', 'Impact'), t('Severity', 'Sévérité')],
+       [['F-01', t('One /16 for everyone: 800+ hosts in one broadcast domain', 'Un /16 pour tous : 800+ hôtes dans un seul domaine de diffusion'), t('Broadcast and ARP load on every host; any storm hits everything', 'Charge broadcast et ARP sur chaque hôte ; une tempête touche tout'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-02', t('No segmentation between users, IoT, guests and servers', 'Aucune segmentation entre utilisateurs, IoT, invités et serveurs'), t('A compromised camera can reach the file servers', 'Une caméra compromise peut atteindre les serveurs de fichiers'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-03', t('Single default gateway', 'Passerelle par défaut unique'), t('One device failure stops the whole campus', 'Une panne d’équipement arrête tout le campus'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-04', t('STP root elected by chance (lowest MAC: an old access switch)', 'Racine STP élue au hasard (plus petite MAC : un vieux switch d’accès)'), t('Sub-optimal paths, slow and unpredictable convergence', 'Chemins sous-optimaux, convergence lente et imprévisible'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-05', t('Single 1 Gb/s uplinks, saturated at peak', 'Uplinks uniques à 1 Gb/s, saturés aux heures de pointe'), t('Slow file access, voice quality drops', 'Accès fichiers lents, qualité voix dégradée'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-06', t('No access-port protection (no BPDU guard, no DHCP snooping)', 'Aucune protection des ports d’accès (pas de BPDU guard ni DHCP snooping)'), t('A home router plugged in can hand out addresses or loop the network', 'Un routeur domestique branché peut distribuer des adresses ou boucler le réseau'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-07', t('SNMPv2c with a default community', 'SNMPv2c avec une communauté par défaut'), t('Device information readable by anyone on the LAN', 'Informations des équipements lisibles par n’importe qui sur le LAN'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>']])}""")
+
+    X["requirements"] = (t("Requirements", "Exigences"), f"""
+<h2>{t('Requirements', 'Exigences')}</h2>
+{table(['ID', t('Requirement', 'Exigence'), t('Acceptance criterion', 'Critère d’acceptation')],
+       [['REQ-01', t('Segment by role and by building', 'Segmenter par rôle et par bâtiment'), t('Each role in its own /24 per building', 'Chaque rôle dans son /24 par bâtiment')],
+        ['REQ-02', t('Gateway redundancy', 'Redondance des passerelles'), t('Users keep their gateway if one distribution switch fails (&lt; 1 s)', 'Les utilisateurs gardent leur passerelle si un commutateur de distribution tombe (&lt; 1 s)')],
+        ['REQ-03', t('No single uplink', 'Pas d’uplink unique'), t('Every access switch dual-homed with LACP', 'Chaque switch d’accès raccordé deux fois en LACP')],
+        ['REQ-04', t('Predictable STP', 'STP prévisible'), t('Root and secondary root fixed per VLAN, aligned with HSRP active', 'Racine et racine secondaire fixées par VLAN, alignées sur HSRP actif')],
+        ['REQ-05', t('Guests internet-only, IoT to its servers only', 'Invités internet seul, IoT vers ses serveurs seuls'), t('ACL tests in the policy matrix all pass', 'Tous les tests ACL de la matrice passent')],
+        ['REQ-06', t('Access ports protected', 'Ports d’accès protégés'), t('BPDU guard, DHCP snooping, DAI, port-security, storm control', 'BPDU guard, DHCP snooping, DAI, port-security, storm control')],
+        ['REQ-07', t('Secure monitoring', 'Supervision sécurisée'), t('SNMPv3 authPriv only, from the PRTG server only', 'SNMPv3 authPriv uniquement, depuis le serveur PRTG uniquement')]])}""")
+
+    rows = []
+    for b, net, g in [("A", "10.10", "192.168.30"), ("B", "10.20", "192.168.31"), ("C", "10.30", "192.168.32")]:
+        rows.append([t('Building', 'Bâtiment') + ' ' + b, f'{net}.10.0/24', f'{net}.20.0/24', f'{g}.0/24', f'{net}.40.0/24', f'{net}.50.0/24'])
+    X["addressing"] = (t("Addressing plan", "Plan d’adressage"), f"""
+<h2>{t('Addressing plan', 'Plan d’adressage')}</h2>
+{table([t('Building', 'Bâtiment'), 'VLAN 10 · Corporate', 'VLAN 20 · Voice', 'VLAN 30 · Guest', 'VLAN 40 · IoT', 'VLAN 50 · Mgmt'], rows)}
+{table([t('Block', 'Bloc'), t('Use', 'Usage')],
+       [['10.10.60.0/24', t('Servers (VLAN 60, building A server room only)', 'Serveurs (VLAN 60, salle serveurs du bâtiment A uniquement)')],
+        ['10.255.0.0/24', t('Point-to-point /30 links distribution ↔ core', 'Liens point à point /30 distribution ↔ cœur')],
+        ['10.255.255.0/24', t('Loopbacks /32 (OSPF router IDs)', 'Loopbacks /32 (router ID OSPF)')],
+        [t('.1 / .2 / .3 in every user subnet', '.1 / .2 / .3 dans chaque sous-réseau utilisateur'), t('HSRP virtual IP / first member / second member', 'IP virtuelle HSRP / premier membre / second membre')]])}
+{note(t('Each building summarises into one /16 towards the core (10.10/16, 10.20/16, 10.30/16): small routing tables and a clean failure domain per building.', 'Chaque bâtiment se résume en un /16 vers le cœur (10.10/16, 10.20/16, 10.30/16) : petites tables de routage et un domaine de panne propre par bâtiment.'))}""")
+
+    X["design"] = (t("Design choices", "Choix de conception"), f"""
+<h2>{t('Design choices', 'Choix de conception')}</h2>
+{dcards([(t('routing at distribution', 'routage en distribution'), t('Layer 3 stops at each building', 'La couche 3 s’arrête à chaque bâtiment'), t('VLANs never cross buildings, so a loop or a broadcast storm stays inside one building.', 'Les VLAN ne traversent jamais les bâtiments : une boucle ou une tempête de broadcast reste dans un seul bâtiment.')),
+          (t('why OSPF', 'pourquoi OSPF'), t('Open standard, fast and simple here', 'Standard ouvert, rapide et simple ici'), t('One area 0 is enough at this size; summaries per building keep it light. EIGRP would tie the design to Cisco.', 'Une seule zone 0 suffit à cette taille ; les résumés par bâtiment l’allègent. EIGRP lierait la conception à Cisco.')),
+          (t('why HSRP', 'pourquoi HSRP'), t('Mature on this hardware', 'Mature sur ce matériel'), t('HSRPv2 with tracking and preemption. VRRP would work too; GLBP adds load balancing but complicates troubleshooting.', 'HSRPv2 avec suivi et préemption. VRRP conviendrait aussi ; GLBP ajoute du partage de charge mais complique le dépannage.')),
+          (t('why align STP and HSRP', 'pourquoi aligner STP et HSRP'), t('One switch does both jobs per VLAN', 'Un seul switch fait les deux par VLAN'), t('If the STP root and the HSRP active gateway are on different switches, traffic crosses the inter-switch link for nothing.', 'Si la racine STP et la passerelle HSRP active sont sur deux switchs différents, le trafic traverse le lien inter-switch inutilement.'))])}""")
+
+    X["stp"] = (t("STP & HSRP alignment", "Alignement STP & HSRP"), f"""
+<h2>{t('Spanning tree and HSRP: load sharing per VLAN', 'Spanning tree et HSRP : partage de charge par VLAN')}</h2>
+{table(['VLAN', t('STP root (primary)', 'Racine STP (primaire)'), t('STP root (secondary)', 'Racine STP (secondaire)'), t('HSRP active (priority 110)', 'HSRP actif (priorité 110)')],
+       [['10 · Corporate', 'DIST-x1', 'DIST-x2', 'DIST-x1'], ['20 · Voice', 'DIST-x2', 'DIST-x1', 'DIST-x2'], ['30 · Guest', 'DIST-x2', 'DIST-x1', 'DIST-x2'],
+        ['40 · IoT', 'DIST-x1', 'DIST-x2', 'DIST-x1'], ['50 · Mgmt', 'DIST-x1', 'DIST-x2', 'DIST-x1']])}
+{code('Cisco IOS-XE · DIST-A1', '''
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,40,50 root primary
+spanning-tree vlan 20,30 root secondary
+!
+interface Port-channel1
+ description to DIST-A2 (inter-switch, all user VLANs)
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,40,50''')}
+<p>{t('Both members of the pair forward traffic: one carries corporate, IoT and management, the other voice and guests. Each takes everything if its partner fails.', 'Les deux membres de la paire transmettent : l’un porte métier, IoT et administration, l’autre voix et invités. Chacun reprend tout si son partenaire tombe.')}</p>""")
+
+    X["uplinks"] = (t("Uplinks & LACP", "Uplinks & LACP"), f"""
+<h2>{t('Uplinks and port-channels', 'Uplinks et port-channels')}</h2>
+{table([t('Link', 'Lien'), t('Type', 'Type'), t('Bandwidth', 'Débit'), t('Notes', 'Remarques')],
+       [[t('Access → distribution', 'Accès → distribution'), t('L2 trunk, one link to each member of the pair', 'Trunk L2, un lien vers chaque membre de la paire'), '2 × 1 Gb/s', t('One forwarding per VLAN thanks to the STP split', 'Un actif par VLAN grâce au partage STP')],
+        [t('Distribution pair interconnect', 'Interconnexion de la paire'), t('L2 trunk, LACP port-channel', 'Trunk L2, port-channel LACP'), '2 × 10 Gb/s', t('Carries HSRP hellos and failover traffic', 'Porte les hellos HSRP et le trafic de secours')],
+        [t('Distribution → core', 'Distribution → cœur'), t('L3 routed /30, OSPF point-to-point', 'L3 routé /30, OSPF point à point'), '2 × 10 Gb/s ' + t('per switch', 'par switch'), t('ECMP across both core switches', 'ECMP sur les deux switchs de cœur')],
+        [t('Core ↔ core', 'Cœur ↔ cœur'), t('L3 LACP port-channel', 'Port-channel LACP L3'), '2 × 40 Gb/s', t('Server farm and internet edge', 'Salle serveurs et sortie internet')]])}
+{note(t('Distribution-to-core links are routed, not trunks: no spanning tree across the core, and OSPF reroutes in well under a second.', 'Les liens distribution-cœur sont routés, pas en trunk : pas de spanning tree dans le cœur, et OSPF recalcule en bien moins d’une seconde.'))}""")
+
+    X["policy"] = (t("Inter-VLAN policy", "Politique inter-VLAN"), f"""
+<h2>{t('Inter-VLAN policy matrix', 'Matrice de politique inter-VLAN')}</h2>
+{table([t('From \\ To', 'De \\ Vers'), 'Corporate', 'Voice', 'Guest', 'IoT', 'Mgmt', 'Servers', 'Internet'],
+       [['Corporate', '✓', 'SIP', '✗', '✗', '✗', '✓', '✓'],
+        ['Voice', 'SIP', '✓', '✗', '✗', '✗', t('call manager', 'serveur d’appels'), '✗'],
+        ['Guest', '✗', '✗', '✗ ' + t('(client isolation)', '(isolement client)'), '✗', '✗', '✗', '✓'],
+        ['IoT', '✗', '✗', '✗', '✓', '✗', t('its servers only', 'ses serveurs seulement'), '✗'],
+        ['Mgmt', '✓', '✓', '✓', '✓', '✓', '✓', t('updates only', 'mises à jour seulement')],
+        ['Servers', t('replies', 'réponses'), t('replies', 'réponses'), '✗', t('replies', 'réponses'), '✗', '✓', t('updates only', 'mises à jour seulement')]])}
+<p>{t('Policies are enforced with inbound ACLs on each SVI at distribution, written from the source VLAN’s point of view, so each ACL stays short.', 'Les politiques sont appliquées par des ACL en entrée sur chaque SVI en distribution, écrites du point de vue du VLAN source : chaque ACL reste courte.')}</p>""")
+
+    X["qos"] = (t("Voice & QoS", "Voix & QoS"), f"""
+<h2>{t('Voice quality and QoS', 'Qualité de la voix et QoS')}</h2>
+{bullets([t('<strong>Trust boundary at the phone:</strong> the access port trusts DSCP only when a Cisco IP phone is detected (CDP), so a PC cannot mark itself as voice.', '<strong>Frontière de confiance au téléphone :</strong> le port d’accès ne fait confiance au DSCP que si un téléphone IP Cisco est détecté (CDP) ; un PC ne peut pas se marquer en voix.'),
+          t('<strong>Voice VLAN 20</strong> on the same port as the PC (<code>switchport voice vlan 20</code>).', '<strong>VLAN voix 20</strong> sur le même port que le PC (<code>switchport voice vlan 20</code>).'),
+          t('<strong>Priority queue for EF</strong> on every uplink; signalling (CS3) in its own queue.', '<strong>File prioritaire pour EF</strong> sur chaque uplink ; la signalisation (CS3) dans sa propre file.')])}
+{code('Cisco IOS · ACC-A1', '''
+mls qos
+interface range GigabitEthernet0/1 - 46
+ mls qos trust device cisco-phone
+ mls qos trust dscp
+ priority-queue out''')}""")
+
+    X["hardening"] = (t("Security hardening", "Durcissement sécurité"), f"""
+<h2>{t('Security hardening', 'Durcissement sécurité')}</h2>
+{table([t('Control', 'Contrôle'), t('Where', 'Où'), t('What it stops', 'Ce qu’il empêche')],
+       [['BPDU guard + PortFast', t('All access ports', 'Tous les ports d’accès'), t('A switch plugged in by a user creating a loop', 'Un switch branché par un utilisateur créant une boucle')],
+        ['DHCP snooping', t('VLANs 10–40, uplinks trusted', 'VLAN 10–40, uplinks de confiance'), t('Rogue DHCP servers (home routers)', 'Serveurs DHCP illégitimes (box personnelles)')],
+        [t('Dynamic ARP inspection', 'Inspection ARP dynamique'), t('VLANs 10–40', 'VLAN 10–40'), t('ARP spoofing / man-in-the-middle', 'Usurpation ARP / attaque de l’homme du milieu')],
+        ['Port-security (max 3)', t('Access ports', 'Ports d’accès'), t('Unmanaged switches and MAC flooding', 'Switchs non gérés et saturation de la table MAC')],
+        ['Storm control (1 %)', t('Access ports, broadcast + multicast', 'Ports d’accès, broadcast + multicast'), t('A single faulty NIC flooding the VLAN', 'Une carte réseau défaillante qui inonde le VLAN')],
+        [t('Native VLAN 99, unused ports shut in VLAN 99', 'VLAN natif 99, ports inutilisés éteints en VLAN 99'), t('Trunks and spare ports', 'Trunks et ports libres'), t('VLAN hopping, unauthorised connections', 'Saut de VLAN, connexions non autorisées')],
+        [t('SSHv2 only, VTY ACL', 'SSHv2 uniquement, ACL VTY'), t('All switches', 'Tous les switchs'), t('Management from outside VLAN 50', 'Administration depuis hors du VLAN 50')]])}
+{code('Cisco IOS-XE · all switches · SNMPv3 authPriv', '''
+ip access-list standard ACL-NMS
+ permit 10.10.60.20
+snmp-server group NMS v3 priv access ACL-NMS
+snmp-server user prtg NMS v3 auth sha ******** priv aes 128 ********
+no snmp-server community public
+!
+line vty 0 15
+ transport input ssh
+ access-class ACL-MGMT in''')}""")
+
+    X["migration"] = (t("Migration plan", "Plan de migration"), f"""
+<h2>{t('Migration plan', 'Plan de migration')}</h2>
+{steps([(t('Build in parallel', 'Construire en parallèle'), t('New distribution pairs and core installed next to the old flat network, routed to it through one temporary link.', 'Nouvelles paires de distribution et cœur installés à côté de l’ancien réseau à plat, reliés par un lien routé temporaire.')),
+        (t('Prepare DHCP', 'Préparer le DHCP'), t('New scopes per VLAN; reservations for IoT devices that cannot change IP easily; short lease time on the old scope one week before.', 'Nouvelles étendues par VLAN ; réservations pour les IoT difficiles à renuméroter ; bail court sur l’ancienne étendue une semaine avant.')),
+        (t('Move one floor at a time', 'Migrer un étage à la fois'), t('Re-patch the floor’s access switch to the new distribution pair, then renew leases. About 30 minutes per floor.', 'Recâbler le switch d’accès de l’étage vers la nouvelle paire, puis renouveler les baux. Environ 30 minutes par étage.')),
+        (t('Servers last', 'Serveurs en dernier'), t('Servers keep their IPs: VLAN 60 is created with the old gateway address so nothing on them changes.', 'Les serveurs gardent leur IP : le VLAN 60 reprend l’ancienne adresse de passerelle pour que rien ne change sur eux.')),
+        (t('Decommission', 'Décommissionnement'), t('Remove the temporary link and the old /16 once the ping matrix and user checks are green everywhere.', 'Suppression du lien temporaire et de l’ancien /16 une fois la matrice de ping et les contrôles utilisateurs au vert partout.'))])}
+<p>{t('<strong>Rollback per floor:</strong> re-patch the access switch to the old network; the old DHCP scope stays active until the end.', '<strong>Retour arrière par étage :</strong> recâbler le switch d’accès vers l’ancien réseau ; l’ancienne étendue DHCP reste active jusqu’à la fin.')}</p>""")
+
+    X["tests"] = (t("Test plan", "Plan de tests"), f"""
+<h2>{t('Test plan (EVE-NG)', 'Plan de tests (EVE-NG)')}</h2>
+{table(['ID', t('Test', 'Test'), t('Method', 'Méthode'), t('Expected', 'Attendu')],
+       [['TC-01', t('Gateway failover', 'Bascule de passerelle'), t('Continuous ping from VLAN 10, reload DIST-A1', 'Ping continu depuis le VLAN 10, reload de DIST-A1'), t('&lt; 1 s loss; DIST-A2 active', '&lt; 1 s de perte ; DIST-A2 actif')],
+        ['TC-02', t('Uplink tracking', 'Suivi d’uplink'), t('Shut DIST-A1’s core uplinks', 'Shutdown des uplinks cœur de DIST-A1'), t('Priority drops 20, DIST-A2 takes over', 'Priorité −20, DIST-A2 prend le relais')],
+        ['TC-03', t('STP root placement', 'Placement de la racine STP'), '<code>show spanning-tree root</code>', t('Matches the alignment table', 'Conforme à la table d’alignement')],
+        ['TC-04', t('Access uplink failure', 'Panne d’uplink d’accès'), t('Unplug one access uplink', 'Débrancher un uplink d’accès'), t('RSTP converges, no user impact', 'RSTP converge, aucun impact utilisateur')],
+        ['TC-05', t('Core switch failure', 'Panne d’un switch de cœur'), t('Reload CORE-SW-01', 'Reload de CORE-SW-01'), t('OSPF ECMP via CORE-SW-02', 'ECMP OSPF via CORE-SW-02')],
+        ['TC-06', t('Guest isolation', 'Isolement invités'), t('Guest → 10.10.10.0/24 and → internet', 'Invité → 10.10.10.0/24 et → internet'), t('Denied / allowed', 'Refusé / autorisé')],
+        ['TC-07', t('Rogue DHCP', 'DHCP illégitime'), t('DHCP server on an access port', 'Serveur DHCP sur un port d’accès'), t('Offers dropped', 'Offres rejetées')],
+        ['TC-08', t('ARP spoofing', 'Usurpation ARP'), t('Gratuitous ARP for the gateway IP', 'ARP gratuit pour l’IP de la passerelle'), t('Dropped by DAI, logged', 'Rejeté par DAI, journalisé')],
+        ['TC-09', t('Loop on an access port', 'Boucle sur un port d’accès'), t('Connect a small switch', 'Brancher un petit switch'), t('Port err-disabled by BPDU guard', 'Port err-disabled par BPDU guard')],
+        ['TC-10', t('Broadcast storm', 'Tempête de broadcast'), t('Flood broadcasts from one host', 'Inondation de broadcast depuis un hôte'), t('Storm control limits it to that port', 'Le storm control la limite à ce port')]])}""")
+
+    X["outputs"] = (t("Verification outputs", "Sorties de vérification"), f"""
+<h2>{t('What the verification looks like', 'À quoi ressemble la vérification')}</h2>
+{code('DIST-A1 · HSRP', '''
+DIST-A1# show standby brief
+                     P indicates configured to preempt.
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110 P Active  local           10.10.10.3      10.10.10.1
+Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
+Vl30        30   90  P Standby 192.168.30.3    local           192.168.30.1
+Vl40        40   110 P Active  local           10.10.40.3      10.10.40.1
+Vl50        50   110 P Active  local           10.10.50.3      10.10.50.1''')}
+{code('DIST-A1 · spanning tree roots', '''
+DIST-A1# show spanning-tree root
+Vlan        Root ID            Cost  Time  Age  Root Port
+VLAN0010    24586 aabb.cc00.a100    0     2   20  -
+VLAN0020    24596 aabb.cc00.a200    4     2   20  Po1
+VLAN0030    24606 aabb.cc00.a200    4     2   20  Po1
+VLAN0040    24616 aabb.cc00.a100    0     2   20  -
+VLAN0050    24626 aabb.cc00.a100    0     2   20  -''')}
+{code('DIST-A1 · OSPF and port-channels', '''
+DIST-A1# show ip ospf neighbor
+Neighbor ID     Pri   State      Dead Time   Address         Interface
+10.255.255.1      0   FULL/  -   00:00:33    10.255.0.1      Te1/1/1
+10.255.255.2      0   FULL/  -   00:00:35    10.255.0.5      Te1/1/2
+
+DIST-A1# show etherchannel summary | i Po
+1      Po1(SU)         LACP        Te1/1/3(P)  Te1/1/4(P)''')}""")
+
+    X["failures"] = (t("Failure scenarios", "Scénarios de panne"), f"""
+<h2>{t('Failure scenarios', 'Scénarios de panne')}</h2>
+{table([t('Failure', 'Panne'), t('What reacts', 'Ce qui réagit'), t('User impact (lab)', 'Impact utilisateur (lab)')],
+       [[t('One distribution switch down', 'Un switch de distribution tombe'), t('HSRP + RSTP move to its partner', 'HSRP + RSTP basculent sur le partenaire'), t('&lt; 1 s', '&lt; 1 s')],
+        [t('Distribution uplinks to core down', 'Uplinks distribution → cœur tombés'), t('Tracking lowers HSRP priority; partner becomes active', 'Le suivi baisse la priorité HSRP ; le partenaire devient actif'), t('&lt; 1 s', '&lt; 1 s')],
+        [t('One core switch down', 'Un switch de cœur tombe'), t('OSPF uses the remaining ECMP path', 'OSPF utilise le chemin ECMP restant'), t('Sub-second', 'Moins d’une seconde')],
+        [t('Access switch down', 'Un switch d’accès tombe'), t('Only that floor is affected', 'Seul cet étage est touché'), t('Floor offline: spare switch + config backup', 'Étage hors ligne : switch de secours + sauvegarde de config')],
+        [t('Loop created by a user', 'Boucle créée par un utilisateur'), t('BPDU guard shuts the port', 'BPDU guard coupe le port'), t('None outside that port', 'Aucun hors de ce port')]])}""")
+
+    X["troubleshooting"] = (t("Troubleshooting", "Dépannage"), f"""
+<h2>{t('Troubleshooting guide', 'Guide de dépannage')}</h2>
+{table([t('Symptom', 'Symptôme'), t('First check', 'Première vérification'), t('Likely cause → fix', 'Cause probable → correction')],
+       [[t('Users get no IP address', 'Les utilisateurs n’obtiennent pas d’IP'), '<code>show ip dhcp snooping statistics</code>', t('Uplink not trusted for snooping → <code>ip dhcp snooping trust</code> on the uplink', 'Uplink non approuvé pour le snooping → <code>ip dhcp snooping trust</code> sur l’uplink')],
+        [t('Port keeps going down', 'Un port tombe sans cesse'), '<code>show interfaces status err-disabled</code>', t('BPDU guard or port-security violation → remove the device, then shut / no shut', 'Violation BPDU guard ou port-security → retirer l’équipement, puis shut / no shut')],
+        [t('Both HSRP members active', 'Les deux membres HSRP actifs'), '<code>show standby</code>', t('Inter-switch link down or VLAN not allowed on it → fix the trunk', 'Lien inter-switch coupé ou VLAN non autorisé dessus → corriger le trunk')],
+        [t('Slow traffic in one VLAN', 'Trafic lent dans un VLAN'), '<code>show spanning-tree vlan X</code>', t('Root not where planned → reapply root primary / secondary', 'Racine pas à l’endroit prévu → réappliquer root primary / secondary')],
+        [t('Phone works, no call quality', 'Le téléphone marche, appels de mauvaise qualité'), '<code>show mls qos interface</code>', t('Trust state not cisco-phone → reapply the QoS template', 'État de confiance différent de cisco-phone → réappliquer le modèle QoS')]])}""")
+
+    X["lessons"] = (t("Design rules", "Règles de conception"), f"""
+<h2>{t('Design rules worth keeping', 'Règles de conception à retenir')}</h2>
+{bullets([t('Gateway redundancy needs <strong>two</strong> gateways: plan distribution as pairs from the start.', 'La redondance de passerelle demande <strong>deux</strong> passerelles : prévoir la distribution en paires dès le départ.'),
+          t('Never let STP pick its own root: fix primary and secondary per VLAN.', 'Ne jamais laisser STP choisir sa racine : fixer primaire et secondaire par VLAN.'),
+          t('Route between buildings, switch inside them: failures stay local.', 'Router entre bâtiments, commuter à l’intérieur : les pannes restent locales.'),
+          t('Plan IoT migrations device by device; they are the ones that break.', 'Planifier la migration IoT équipement par équipement ; ce sont eux qui cassent.')])}""")
+
+    ORDER = ["overview", "scope", "asis", "requirements", "architecture", "addressing", "design", "stp", "uplinks", "policy", "qos", "hardening",
+             "implementation", "config", "migration", "tests", "outputs", "results", "failures", "operations", "troubleshooting", "lessons"]
     sections = [
         ("overview", t("Context", "Contexte"), f"""
 <h2>{t('Context &amp; objectives', 'Contexte &amp; objectifs')}</h2>
@@ -919,7 +1124,7 @@ def lan(x):
         ("architecture", "Architecture", f"""
 <h2>Architecture</h2>
 {topo}
-<h3>{t('VLAN plan', 'Plan VLAN')}</h3>
+<h3>{t('VLAN roles (building A shown; B and C use 10.20.x and 10.30.x)', 'Rôles des VLAN (bâtiment A ; B et C utilisent 10.20.x et 10.30.x)')}</h3>
 {table(['VLAN', t('Name', 'Nom'), t('Subnet', 'Sous-réseau'), t('Purpose', 'Usage')],
        [['10', 'Corporate', '10.10.10.0/24', t('User workstations', 'Postes utilisateurs')],
         ['20', 'Voice', '10.10.20.0/24', t('IP phones (QoS marked)', 'Téléphones IP (marquage QoS)')],
@@ -931,7 +1136,7 @@ def lan(x):
         ("implementation", t("Implementation", "Mise en œuvre"), f"""
 <h2>{t('Implementation', 'Mise en œuvre')}</h2>
 {steps([(t('Audit &amp; traffic baseline', 'Audit &amp; mesure du trafic'), t('Mapped the flat topology with CDP/LLDP, measured broadcast levels and uplink utilisation.', 'Cartographie de la topologie à plat via CDP/LLDP, mesure du broadcast et de l’utilisation des liaisons montantes.')),
-        (t('3-tier design', 'Conception 3 couches'), t('Dual Catalyst 9500 core, one distribution switch per building, access per floor with port-channel uplinks.', 'Cœur Catalyst 9500 doublé, une distribution par bâtiment, accès par étage avec uplinks en port-channel.')),
+        (t('3-tier design', 'Conception 3 couches'), t('Dual Catalyst 9500 core, a pair of distribution switches per building, access per floor with LACP uplinks to both members of the pair.', 'Cœur Catalyst 9500 doublé, une paire de commutateurs de distribution par bâtiment, accès par étage avec uplinks LACP vers les deux membres.')),
         (t('VLANs &amp; trunks', 'VLAN &amp; trunks'), t('802.1Q trunks with explicit allowed-VLAN lists and an unused native VLAN (99). Unused VLANs pruned.', 'Trunks 802.1Q avec listes de VLAN autorisés explicites et VLAN natif inutilisé (99). VLAN inutiles élagués.')),
         (t('OSPF &amp; HSRP', 'OSPF &amp; HSRP'), t('SVIs on distribution switches, OSPF area 0 towards the core, HSRPv2 per VLAN with interface tracking and sub-second timers.', 'SVI sur la distribution, OSPF zone 0 vers le cœur, HSRPv2 par VLAN avec suivi d’interface et timers sous la seconde.')),
         (t('ACL enforcement', 'Application des ACL'), t('Guest blocked from internal VLANs, IoT allowed only to its servers, management reachable only from the network team.', 'Invités bloqués vers les VLAN internes, IoT limité à ses serveurs, administration réservée à l’équipe réseau.')),
@@ -939,11 +1144,12 @@ def lan(x):
         ("config", "Configuration", f"""
 <h2>{t('Key configuration', 'Configuration clé')}</h2>
 <h3>{t('SVI with HSRP (sub-second timers + tracking)', 'SVI avec HSRP (timers sous la seconde + suivi)')}</h3>
-{code('Cisco IOS-XE · DIST-A', '''
+{code('Cisco IOS-XE · DIST-A1', '''
 interface Vlan10
  description Corporate
  ip address 10.10.10.2 255.255.255.0
  ip helper-address 10.10.60.10
+ ! DIST-A2 uses .3, priority 100
  standby version 2
  standby 10 ip 10.10.10.1
  standby 10 timers msec 250 msec 750
@@ -1003,7 +1209,10 @@ ip arp inspection vlan 10,20,30,40''')}"""),
         ['<code>show interfaces trunk</code>', t('Allowed and pruned VLANs', 'VLAN autorisés et élagués')],
         ['<code>show ip access-lists GUEST-IN</code>', t('ACL hit counters', 'Compteurs de l’ACL')]])}"""),
     ]
-    return sections
+    have = {sid: (sid, lbl, html) for sid, lbl, html in sections}
+    for k, (lbl, html) in X.items():
+        have[k] = (k, lbl, html)
+    return [have[k] for k in ORDER if k in have]
 
 
 # ═════════════════════════ MONITORING ═════════════════════════
@@ -1434,7 +1643,7 @@ META = {
                   metas=[(("Role", "Rôle"), ("Network security project lead", "Chef de projet sécurité réseau")), (("Stack", "Stack"), ("FortiGate 7.4 · FortiManager · FortiAnalyzer", "FortiGate 7.4 · FortiManager · FortiAnalyzer")), (("Validation", "Validation"), ("EVE-NG", "EVE-NG"))]),
     "hybrid-cloud": dict(kpis=[("2", ("clouds", "clouds")), ("3", ("BGP peers", "pairs BGP")), ("IKEv2", ("route-based IPsec", "IPsec route-based")), ("1", ("monitoring view", "vue de supervision"))],
                          metas=[(("Type", "Type"), ("Lab project", "Projet de lab")), (("Stack", "Stack"), ("FortiGate · Azure VPN GW · AWS TGW · PRTG", "FortiGate · Azure VPN GW · AWS TGW · PRTG"))]),
-    "lan-optimization": dict(kpis=[("3", ("tiers", "couches")), ("12", ("VLANs deployed", "VLAN déployés")), ("800+", ("hosts in the old /16", "hôtes dans l’ancien /16")), ("&lt;1 s", ("HSRP switchover (lab)", "bascule HSRP (lab)"))],
+    "lan-optimization": dict(kpis=[("3", ("tiers", "couches")), ("12", ("user VLANs (4 roles × 3 buildings)", "VLAN utilisateurs (4 rôles × 3 bâtiments)")), ("800+", ("hosts in the old /16", "hôtes dans l’ancien /16")), ("&lt;1 s", ("HSRP switchover (lab)", "bascule HSRP (lab)"))],
                              metas=[(("Type", "Type"), ("Design + EVE-NG lab", "Conception + lab EVE-NG")), (("Stack", "Stack"), ("Cisco Catalyst · OSPF · HSRP · PRTG", "Cisco Catalyst · OSPF · HSRP · PRTG"))]),
     "monitoring-stack": dict(kpis=[("SNMPv3", ("authPriv everywhere", "authPriv partout")), ("5", ("severity levels", "niveaux de sévérité")), ("auto", ("ticket open &amp; close", "ouverture &amp; clôture des tickets")), ("1", ("NOC view", "vue NOC"))],
                              metas=[(("Type", "Type"), ("Operations", "Exploitation")), (("Stack", "Stack"), ("Zabbix · PRTG · GLPI", "Zabbix · PRTG · GLPI"))]),

@@ -562,14 +562,14 @@ def home(lang, page="index"):
     State: <span class="g">Oper</span>; Msgs sent/rcvd: 412/409
   Peer LDP Ident: 10.0.0.12:0; Local: 10.0.0.1:0
     State: <span class="g">Oper</span>; Msgs sent/rcvd: 405/407"""),
-        "lan-optimization": shot("DIST-A · CLI", """<span class="p">DIST-A#</span> show standby brief
+        "lan-optimization": shot("DIST-A1 · CLI", """<span class="p">DIST-A1#</span> show standby brief
 <span class="h">Interface  Grp  Pri P State    Standby</span>
 Vl10       10   110 P <span class="g">Active</span>   10.10.10.3
-Vl20       20   110 P <span class="g">Active</span>   10.20.10.3
+Vl20       20    90 P <span class="y">Standby</span>  local
 Vl30       30    90 P <span class="y">Standby</span>  local
-Vl40       40   110 P <span class="g">Active</span>   10.40.10.3
-Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
-<span class="p">DIST-A#</span> <span class="cur"></span>"""),
+Vl40       40   110 P <span class="g">Active</span>   10.10.40.3
+Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
+<span class="p">DIST-A1#</span> <span class="cur"></span>"""),
         "monitoring-stack": shot("Zabbix · Problems", """<div class="zx"><div class="zx-h"><span>Severity</span><span>Host</span><span>Problem</span><span>Ticket</span></div>
 <div class="zx-r"><span class="sev dis">Disaster</span><span>SITE-B-FG</span><span>ISP-1 SLA down</span><span>GLPI #4821</span></div>
 <div class="zx-r"><span class="sev hi">High</span><span>CORE-SW-01</span><span>Gi1/0/48 CRC errors</span><span>GLPI #4819</span></div>

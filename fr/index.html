@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/main.css?v=202612221206">
+<link rel="stylesheet" href="../assets/css/main.css?v=202612221217">
 <script>(function(){try{localStorage.removeItem('tm-theme');var t=sessionStorage.getItem('tm-theme');if(t!=='dark')t='light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"Ingénieur Réseaux & Sécurité",
@@ -185,14 +185,14 @@
           <dl class="ft-scope"><div><dt>Enjeu</dt><dd>Relier un site à Azure et AWS en même temps, routé et filtré</dd></div><div><dt>Mon rôle</dt><dd>Conception et réalisation en lab</dd></div><div><dt>Conception</dt><dd>IPsec route-based (IKEv2), eBGP vers Azure VPN GW et AWS TGW, prefix-lists en entrée et en sortie</dd></div><div><dt>Résultat</dt><dd>3 pairs BGP actifs, aucune route statique vers le cloud, aucun transit entre clouds</dd></div></dl>
           <div class="ft-cta"><a class="btn primary" href="projects/hybrid-cloud.html">Lire l’étude de cas <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div></div>
       </article><article class="px-p" role="tabpanel" id="pxp-lan-optimization" aria-labelledby="pxt-lan-optimization" hidden>
-        <div class="px-vis"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>DIST-A · CLI</span></div><div class="shot-b"><span class="p">DIST-A#</span> show standby brief
+        <div class="px-vis"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>DIST-A1 · CLI</span></div><div class="shot-b"><span class="p">DIST-A1#</span> show standby brief
 <span class="h">Interface  Grp  Pri P State    Standby</span>
 Vl10       10   110 P <span class="g">Active</span>   10.10.10.3
-Vl20       20   110 P <span class="g">Active</span>   10.20.10.3
+Vl20       20    90 P <span class="y">Standby</span>  local
 Vl30       30    90 P <span class="y">Standby</span>  local
-Vl40       40   110 P <span class="g">Active</span>   10.40.10.3
-Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
-<span class="p">DIST-A#</span> <span class="cur"></span></div></div></div>
+Vl40       40   110 P <span class="g">Active</span>   10.10.40.3
+Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
+<span class="p">DIST-A1#</span> <span class="cur"></span></div></div></div>
         <div class="px-body"><h3>Optimisation de l’architecture LAN</h3><span class="px-tags">VLAN · OSPF · HSRP · ACL</span>
           <dl class="ft-scope"><div><dt>Enjeu</dt><dd>Un /16 à plat : plus de 800 hôtes dans un seul domaine de diffusion</dd></div><div><dt>Mon rôle</dt><dd>Conception d’architecture et validation sous EVE-NG</dd></div><div><dt>Conception</dt><dd>3 couches cœur / distribution / accès, VLAN, OSPF, HSRP, ACL, SNMPv3</dd></div><div><dt>Résultat</dt><dd>12 VLAN avec un /24 par rôle, bascule de passerelle en moins d’1 s en lab</dd></div></dl>
           <div class="ft-cta"><a class="btn primary" href="projects/lan-optimization.html">Lire l’étude de cas <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div></div>
@@ -325,8 +325,8 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="../assets/js/search-index.js?v=202612221206" defer></script>
-<script src="../assets/js/main.js?v=202612221206" defer></script>
-<script src="../assets/js/home.js?v=202612221206" defer></script>
+<script src="../assets/js/search-index.js?v=202612221217" defer></script>
+<script src="../assets/js/main.js?v=202612221217" defer></script>
+<script src="../assets/js/home.js?v=202612221217" defer></script>
 </body>
 </html>
