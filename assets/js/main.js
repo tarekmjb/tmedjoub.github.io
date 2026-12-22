@@ -126,7 +126,12 @@
   const spy = (links, targets) => {
     if (!('IntersectionObserver' in window) || !links.length) return;
     const so = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      if (!e.isIntersecting) return;
+      links.forEach(a => {
+        const on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on);
+        const box = a.closest('.toc');
+        if (on && box && box.scrollHeight > box.clientHeight) box.scrollTo({ top: a.offsetTop - box.clientHeight / 2, behavior: 'smooth' });
+      });
     }), { rootMargin: '-40% 0px -55% 0px' });
     targets.forEach(s => so.observe(s));
   };
