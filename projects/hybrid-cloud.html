@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/main.css?v=202612221159">
+<link rel="stylesheet" href="../assets/css/main.css?v=202612221206">
 <script>(function(){try{localStorage.removeItem('tm-theme');var t=sessionStorage.getItem('tm-theme');if(t!=='dark')t='light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 
 </head>
@@ -115,24 +115,38 @@
       <h1>Hybrid Cloud Architecture</h1>
       <p class="sum">An on-premises FortiGate connected to Azure VPN Gateway and AWS Transit Gateway with route-based IPsec, BGP route exchange, strict prefix filtering and centralised PRTG monitoring.</p>
       
-      <div class="meta-row"><span class="meta">Type:<b>Lab project</b></span><span class="meta">Stack:<b>FortiGate · Azure VPN GW · AWS TGW · PRTG</b></span><span class="meta">Reading time:<b>3 min</b></span></div>
+      <div class="meta-row"><span class="meta">Type:<b>Lab project</b></span><span class="meta">Stack:<b>FortiGate · Azure VPN GW · AWS TGW · PRTG</b></span><span class="meta">Reading time:<b>8 min</b></span></div>
     </div>
   </div>
 </section>
 <div class="wrap">
   <div class="kpis"><div class="kpi"><b>2</b><span>clouds</span></div><div class="kpi"><b>3</b><span>BGP peers</span></div><div class="kpi"><b>IKEv2</b><span>route-based IPsec</span></div><div class="kpi"><b>1</b><span>monitoring view</span></div></div>
   <div class="doc">
-    <aside class="toc-wrap"><nav class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#overview">Context</a><a href="#architecture">Architecture</a><a href="#design">Design choices</a><a href="#implementation">Implementation</a><a href="#config">Configuration</a><a href="#validation">Validation</a><a href="#considerations">Pitfalls</a></nav><div class="toc-cta"><b>Need this on your network?</b><p>I can audit, design or migrate it for you.</p><a class="btn primary btn-sm" href="../contact.html">Contact me</a></div></aside>
+    <aside class="toc-wrap"><nav class="toc" aria-label="On this page"><b>ON THIS PAGE</b><a href="#overview">Context</a><a href="#scope">Lab scope</a><a href="#requirements">Requirements</a><a href="#architecture">Architecture</a><a href="#addressing">Addressing plan</a><a href="#design">Design choices</a><a href="#routing">Routing design</a><a href="#ipsec">IPsec parameters</a><a href="#implementation">Implementation</a><a href="#config">Configuration</a><a href="#ipseccfg">Tunnel config</a><a href="#security">Security policy</a><a href="#mtu">MTU / MSS</a><a href="#validation">Validation</a><a href="#outputs">Verification outputs</a><a href="#failures">Failure scenarios</a><a href="#monitoring">Monitoring</a><a href="#scale">Growing it</a><a href="#considerations">Pitfalls</a><a href="#lessons">Lessons learned</a></nav><div class="toc-cta"><b>Need this on your network?</b><p>I can audit, design or migrate it for you.</p><a class="btn primary btn-sm" href="../contact.html">Contact me</a></div></aside>
     <div class="doc-body"><section id="overview">
 <h2>Context &amp; objectives</h2>
 <div class="note"><div>Lab project. Addressing, ASNs and IPs are lab values (documentation ranges for public IPs). Pre-shared keys are redacted.</div></div>
 <p>Most companies end up with workloads in more than one cloud. The goal of this lab was to connect one on-premises site to <strong>Azure and AWS at the same time</strong>, the way an enterprise would: encrypted, dynamically routed, filtered and monitored from one place.</p>
-<ul class="bul"><li>Route-based IPsec (IKEv2) from a FortiGate to Azure VPN Gateway and AWS Transit Gateway.</li><li>BGP everywhere: no static routes towards the cloud, new VNets / VPCs appear automatically.</li><li>Strict filtering: on-prem advertises only its LAN, accepts only the expected cloud prefixes.</li><li>One monitoring view (PRTG) for tunnels, BGP sessions and end-to-end latency.</li></ul></section><section id="architecture">
+<ul class="bul"><li>Route-based IPsec (IKEv2) from a FortiGate to Azure VPN Gateway and AWS Transit Gateway.</li><li>BGP everywhere: no static routes towards the cloud, new VNets / VPCs appear automatically.</li><li>Strict filtering: on-prem advertises only its LAN, accepts only the expected cloud prefixes.</li><li>One monitoring view (PRTG) for tunnels, BGP sessions and end-to-end latency.</li></ul></section><section id="scope">
+<h2>Lab scope &amp; environment</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>On-premises</td><td>FortiGate VM (FortiOS 7.4) with a public IP, shown here as 203.0.113.10</td></tr><tr><td>Azure</td><td>France Central · hub VNet · VPN Gateway VpnGw1 (route-based, BGP)</td></tr><tr><td>AWS</td><td>eu-west-3 (Paris) · Transit Gateway · one VPC attached</td></tr><tr><td>Test workloads</td><td>One small Linux VM in each cloud (ICMP, SSH, HTTPS)</td></tr><tr><td>Monitoring</td><td>PRTG on-premises</td></tr><tr><td>Cost control</td><td>Gateways and VPN connections deleted after each test session; everything rebuilt from the CLI commands below</td></tr></tbody></table></div></section><section id="requirements">
+<h2>Requirements</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>ID</th><th>Requirement</th><th>How it is met</th></tr></thead><tbody><tr><td>REQ-01</td><td>Encrypted connectivity to both clouds</td><td>Route-based IKEv2 IPsec, AES-256 / SHA-256</td></tr><tr><td>REQ-02</td><td>No static routes towards cloud prefixes</td><td>eBGP with Azure (65515) and AWS (64512)</td></tr><tr><td>REQ-03</td><td>New VNets / VPCs reachable without on-prem changes</td><td>Prefix lists accept up to /24 inside each cloud block</td></tr><tr><td>REQ-04</td><td>The FortiGate must never become a transit between clouds</td><td>Outbound prefix list: only 10.1.0.0/16 to each cloud</td></tr><tr><td>REQ-05</td><td>AWS link survives one tunnel failure</td><td>Two tunnels + ECMP</td></tr><tr><td>REQ-06</td><td>Only expected flows allowed</td><td>FortiGate policies + NSG / security groups</td></tr><tr><td>REQ-07</td><td>One monitoring view</td><td>PRTG: tunnels, BGP, latency to each test VM</td></tr></tbody></table></div></section><section id="architecture">
 <h2>Architecture</h2>
 <figure class="figure topo-fig"><svg viewBox="0 0 680 290" role="img" aria-label="Route-based IPsec from one FortiGate to both clouds. BGP learns cloud prefixes dynamically; prefix lists stop any route leak."><rect class="zone" x="400" y="20" width="270" height="90" rx="10"/><text class="zt" x="410" y="36">Azure · France Central</text><rect class="zone" x="400" y="180" width="270" height="90" rx="10"/><text class="zt" x="410" y="196">AWS · eu-west-3</text><line class="lk h" x1="90" y1="140" x2="250" y2="140"/><line class="lk " x1="250" y1="140" x2="250" y2="250"/><text class="lt" x="256" y="190">SNMP</text><line class="lk t" x1="250" y1="140" x2="470" y2="60"/><text class="lt" x="366" y="95">IKEv2 + eBGP multihop</text><line class="lk t" x1="250" y1="140" x2="470" y2="220"/><text class="lt" x="366" y="175">2 tunnels + eBGP</text><line class="lk " x1="470" y1="60" x2="600" y2="60"/><line class="lk " x1="470" y1="220" x2="600" y2="220"/><text class="lt" x="541" y="215">attach</text><g class="nd sw" transform="translate(21,123)"><rect width="138" height="34" rx="6"/><text x="9" y="15">LAN 10.1.0.0/16</text><text class="s" x="9" y="27">on-premises</text></g><g class="nd fw" transform="translate(173,123)"><rect width="154" height="34" rx="6"/><text x="9" y="15">FG-HQ</text><text class="s" x="9" y="27">AS65001 · lo 10.1.255.1</text></g><g class="nd sv" transform="translate(211,233)"><rect width="78" height="34" rx="6"/><text x="9" y="15">PRTG</text><text class="s" x="9" y="27">monitoring</text></g><g class="nd cl" transform="translate(413,43)"><rect width="114" height="34" rx="6"/><text x="9" y="15">Azure VPN GW</text><text class="s" x="9" y="27">AS65515 · VpnGw1</text></g><g class="nd sw" transform="translate(555,43)"><rect width="90" height="34" rx="6"/><text x="9" y="15">VNet hub</text><text class="s" x="9" y="27">10.100.0.0/16</text></g><g class="nd cl" transform="translate(431,203)"><rect width="78" height="34" rx="6"/><text x="9" y="15">AWS TGW</text><text class="s" x="9" y="27">AS64512</text></g><g class="nd sw" transform="translate(555,203)"><rect width="90" height="34" rx="6"/><text x="9" y="15">VPC</text><text class="s" x="9" y="27">10.200.0.0/16</text></g></svg><figcaption>Route-based IPsec from one FortiGate to both clouds. BGP learns cloud prefixes dynamically; prefix lists stop any route leak.</figcaption></figure>
-<div class="tbl-wrap"><table class="t"><thead><tr><th>Element</th><th>ASN</th><th>Prefix / address</th><th>Notes</th></tr></thead><tbody><tr><td>FG-HQ</td><td>65001</td><td>10.1.0.0/16 · BGP lo 10.1.255.1</td><td>Public IP 203.0.113.10</td></tr><tr><td>Azure VPN Gateway</td><td>65515</td><td>VNet 10.100.0.0/16 · GatewaySubnet 10.100.255.0/27</td><td>Route-based, BGP enabled</td></tr><tr><td>AWS Transit Gateway</td><td>64512</td><td>VPC 10.200.0.0/16</td><td>Inside CIDRs 169.254.10.0/30 and 169.254.11.0/30</td></tr></tbody></table></div></section><section id="design">
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Element</th><th>ASN</th><th>Prefix / address</th><th>Notes</th></tr></thead><tbody><tr><td>FG-HQ</td><td>65001</td><td>10.1.0.0/16 · BGP lo 10.1.255.1</td><td>Public IP 203.0.113.10</td></tr><tr><td>Azure VPN Gateway</td><td>65515</td><td>VNet 10.100.0.0/16 · GatewaySubnet 10.100.255.0/27</td><td>Route-based, BGP enabled</td></tr><tr><td>AWS Transit Gateway</td><td>64512</td><td>VPC 10.200.0.0/16</td><td>Inside CIDRs 169.254.10.0/30 and 169.254.11.0/30</td></tr></tbody></table></div></section><section id="addressing">
+<h2>Addressing &amp; ASN plan</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Domain</th><th>ASN</th><th>Prefix</th><th>Subnets</th><th>BGP peer address</th></tr></thead><tbody><tr><td>On-premises</td><td>65001</td><td>10.1.0.0/16</td><td>LAN 10.1.10.0/24 · loopback 10.1.255.1/32</td><td>10.1.255.1 (lo-bgp)</td></tr><tr><td>Azure</td><td>65515</td><td>10.100.0.0/16</td><td>GatewaySubnet 10.100.255.0/27 · workload 10.100.1.0/24</td><td>10.100.255.30</td></tr><tr><td>AWS</td><td>64512</td><td>10.200.0.0/16</td><td>workload 10.200.1.0/24</td><td>169.254.10.1 · 169.254.11.1</td></tr></tbody></table></div>
+<h3>Tunnels</h3>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Tunnel</th><th>Peer</th><th>Inside addressing</th><th>FortiGate</th><th>Cloud side</th></tr></thead><tbody><tr><td>TUN-AZ</td><td>Azure VPN GW</td><td>none (BGP from loopback)</td><td>10.1.255.1</td><td>10.100.255.30</td></tr><tr><td>TUN-AWS1</td><td>AWS tunnel 1</td><td>169.254.10.0/30</td><td>169.254.10.2</td><td>169.254.10.1</td></tr><tr><td>TUN-AWS2</td><td>AWS tunnel 2</td><td>169.254.11.0/30</td><td>169.254.11.2</td><td>169.254.11.1</td></tr></tbody></table></div>
+<div class="note"><div>All three address blocks were chosen before anything was built. Overlapping on-prem and cloud ranges is the most common reason hybrid projects get stuck, and it cannot be fixed later without renumbering.</div></div></section><section id="design">
 <h2>Design choices</h2>
-<div class="dgrid"><div class="dcard"><span class=why>route-based, not policy-based</span><b>Tunnels as interfaces</b><span>Routing decides what goes into a tunnel, so BGP, SD-WAN and firewall policies all work on top of it.</span></div><div class="dcard"><span class=why>Transit Gateway, not a VGW</span><b>Scales to many VPCs</b><span>One VPN attachment serves every VPC attached to the TGW. Propagation fills the TGW route table automatically.</span></div><div class="dcard"><span class=why>prefix lists in &amp; out</span><b>No route leaks</b><span>Without filters, the FortiGate could re-advertise AWS routes to Azure and become an unplanned transit between clouds.</span></div><div class="dcard"><span class=why>MSS clamping</span><b>No silent drops</b><span>IPsec overhead lowers the usable MTU. TCP MSS is clamped to 1350 on cloud-bound policies to avoid fragmentation issues.</span></div></div></section><section id="implementation">
+<div class="dgrid"><div class="dcard"><span class=why>route-based, not policy-based</span><b>Tunnels as interfaces</b><span>Routing decides what goes into a tunnel, so BGP, SD-WAN and firewall policies all work on top of it.</span></div><div class="dcard"><span class=why>Transit Gateway, not a VGW</span><b>Scales to many VPCs</b><span>One VPN attachment serves every VPC attached to the TGW. Propagation fills the TGW route table automatically.</span></div><div class="dcard"><span class=why>prefix lists in &amp; out</span><b>No route leaks</b><span>Without filters, the FortiGate could re-advertise AWS routes to Azure and become an unplanned transit between clouds.</span></div><div class="dcard"><span class=why>MSS clamping</span><b>No silent drops</b><span>IPsec overhead lowers the usable MTU. TCP MSS is clamped on each tunnel (1350 towards Azure, 1379 towards AWS) to avoid fragmentation issues.</span></div></div></section><section id="routing">
+<h2>Routing design: who learns what</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Router</th><th>Advertises</th><th>Accepts</th><th>Result</th></tr></thead><tbody><tr><td>FG-HQ → Azure</td><td>10.1.0.0/16</td><td>10.100.0.0/16 le 24</td><td>Azure VMs reach on-prem</td></tr><tr><td>FG-HQ → AWS (×2)</td><td>10.1.0.0/16</td><td>10.200.0.0/16 le 24</td><td>AWS VMs reach on-prem, over both tunnels</td></tr><tr><td>Azure → FG-HQ</td><td>VNet + peered VNets</td><td>—</td><td>Learned automatically</td></tr><tr><td>AWS TGW → FG-HQ</td><td>All propagated VPC routes</td><td>—</td><td>Learned automatically</td></tr><tr><td>Azure ↔ AWS</td><td>—</td><td>—</td><td><strong>No route</strong>: neither cloud learns the other</td></tr></tbody></table></div>
+<p>Without the outbound prefix list, the FortiGate would re-advertise AWS prefixes to Azure (and the reverse), quietly turning the on-prem firewall into a cloud-to-cloud transit. That is a security and a cost problem.</p></section><section id="ipsec">
+<h2>IPsec parameters per cloud</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Parameter</th><th>Azure</th><th>AWS</th><th>Why</th></tr></thead><tbody><tr><td>IKE</td><td>v2</td><td>v2</td><td>Same behaviour on both sides</td></tr><tr><td>Phase 1</td><td>AES-256 / SHA-256 / DH14</td><td>AES-256 / SHA-256 / DH14</td><td>Supported by both clouds and FortiOS</td></tr><tr><td>Phase 2</td><td>AES-256 / SHA-256 / PFS 2048</td><td>AES-256 / SHA-256 / PFS DH14</td><td>Forward secrecy for data keys</td></tr><tr><td>Lifetimes</td><td>P1 28 800 s · P2 3 600 s</td><td>P1 28 800 s · P2 3 600 s</td><td>Aligned to cloud defaults to avoid rekey mismatches</td></tr><tr><td>Azure policy</td><td>Custom IPsec policy on the connection</td><td>—</td><td>Azure’s default proposals list is broad; pinning one removes guesswork</td></tr><tr><td>DPD</td><td>on-idle</td><td>on-idle (AWS also probes)</td><td>Detect a dead peer even without BGP</td></tr></tbody></table></div></section><section id="implementation">
 <h2>Implementation</h2>
 <div class="steps"><div class="step"><div><h4>Plan addressing &amp; ASNs</h4><p>Non-overlapping prefixes for on-prem, Azure and AWS; private ASNs per domain (65001, 65515, 64512).</p></div></div><div class="step"><div><h4>Azure side</h4><p>VNet with GatewaySubnet, route-based VPN Gateway with BGP, a Local Network Gateway describing the FortiGate, then the connection.</p></div></div><div class="step"><div><h4>AWS side</h4><p>Transit Gateway, VPC attachment, Customer Gateway (FortiGate public IP + ASN) and a Site-to-Site VPN attached to the TGW: two tunnels.</p></div></div><div class="step"><div><h4>FortiGate side</h4><p>Three IPsec interfaces, three BGP neighbors, prefix lists, firewall policies with MSS clamping.</p></div></div><div class="step"><div><h4>Monitoring</h4><p>PRTG sensors for tunnel status, BGP state and ping latency to a test VM in each cloud.</p></div></div></div></section><section id="config">
 <h2>Key configuration</h2>
@@ -215,11 +229,102 @@ config router bgp
         next
     end
 end</pre></div>
-<p>Azure’s BGP peer address sits inside the GatewaySubnet (here <code>10.100.255.30</code>), so the FortiGate reaches it through the tunnel with eBGP multihop from a loopback. On AWS, the peers are the <code>.1</code> addresses of each inside /30, and <code>ebgp-multipath</code> lets both tunnels carry traffic.</p></section><section id="validation">
+<p>Azure’s BGP peer address sits inside the GatewaySubnet (here <code>10.100.255.30</code>), so the FortiGate reaches it through the tunnel with eBGP multihop from a loopback. On AWS, the peers are the <code>.1</code> addresses of each inside /30, and <code>ebgp-multipath</code> lets both tunnels carry traffic.</p></section><section id="ipseccfg">
+<h2>Tunnel configuration</h2>
+<h3>Azure: pin the IPsec policy</h3>
+<div class="code"><div class="ch"><span>az cli</span><button type="button">copy</button></div><pre>az network vpn-connection ipsec-policy add -g rg-hybrid --connection-name cn-onprem \
+  --ike-encryption AES256 --ike-integrity SHA256 --dh-group DHGroup14 \
+  --ipsec-encryption AES256 --ipsec-integrity SHA256 --pfs-group PFS2048 \
+  --sa-lifetime 3600 --sa-max-size 102400000</pre></div>
+<h3>FortiGate: Azure tunnel and the route to Azure’s BGP peer</h3>
+<div class="code"><div class="ch"><span>FortiOS 7.4 · FG-HQ</span><button type="button">copy</button></div><pre>config vpn ipsec phase1-interface
+    edit &quot;TUN-AZ&quot;
+        set interface &quot;wan1&quot;
+        set ike-version 2
+        set proposal aes256-sha256
+        set dhgrp 14
+        set keylife 28800
+        set remote-gw 198.51.100.20
+        set psksecret ENC ********
+    next
+end
+config vpn ipsec phase2-interface
+    edit &quot;TUN-AZ-P2&quot;
+        set phase1name &quot;TUN-AZ&quot;
+        set proposal aes256-sha256
+        set pfs enable
+        set dhgrp 14
+        set keylifeseconds 3600
+    next
+end
+config router static
+    edit 10
+        set dst 10.100.255.30 255.255.255.255
+        set device &quot;TUN-AZ&quot;
+        set comment &quot;Azure BGP peer, required for eBGP multihop&quot;
+    next
+end</pre></div>
+<h3>FortiGate: AWS tunnel 1 (tunnel 2 is identical with .11)</h3>
+<div class="code"><div class="ch"><span>FortiOS 7.4 · FG-HQ</span><button type="button">copy</button></div><pre>config vpn ipsec phase1-interface
+    edit &quot;TUN-AWS1&quot;
+        set interface &quot;wan1&quot;
+        set ike-version 2
+        set proposal aes256-sha256
+        set dhgrp 14
+        set keylife 28800
+        set remote-gw 192.0.2.41
+        set dpd on-idle
+        set psksecret ENC ********
+    next
+end
+config system interface
+    edit &quot;TUN-AWS1&quot;
+        set ip 169.254.10.2 255.255.255.255
+        set remote-ip 169.254.10.1 255.255.255.252
+        set tcp-mss 1379
+    next
+    edit &quot;TUN-AZ&quot;
+        set tcp-mss 1350
+    next
+end</pre></div>
+<div class="note"><div>Public IPs of the cloud gateways (198.51.100.20, 192.0.2.41) are documentation addresses. Real values come from <code>az network public-ip show</code> and the AWS VPN configuration file.</div></div></section><section id="security">
+<h2>Security policy, both sides</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Flow</th><th>Services</th><th>Where it is enforced</th><th>Action</th></tr></thead><tbody><tr><td>On-prem admins → cloud VMs</td><td>SSH, RDP</td><td>FortiGate policy + NSG / SG source 10.1.10.0/24</td><td><span style="color:var(--green)">allow</span></td></tr><tr><td>On-prem users → cloud apps</td><td>HTTPS</td><td>FortiGate policy with IPS</td><td><span style="color:var(--green)">allow</span></td></tr><tr><td>Cloud → on-prem monitoring</td><td>SNMP, ICMP</td><td>FortiGate policy, PRTG only</td><td><span style="color:var(--green)">allow</span></td></tr><tr><td>Azure ↔ AWS</td><td>any</td><td>No route + explicit deny between cloud zones</td><td><span style="color:var(--red)">deny</span></td></tr><tr><td>Anything else</td><td>any</td><td>Implicit deny, logged</td><td><span style="color:var(--red)">deny</span></td></tr></tbody></table></div>
+<p>The tunnel interfaces sit in two zones, <code>CLOUD-AZ</code> and <code>CLOUD-AWS</code>, so policies stay readable and a new tunnel inherits the right rules.</p></section><section id="mtu">
+<h2>MTU and MSS: avoiding silent drops</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Path</th><th>Overhead</th><th>Effective MTU</th><th>TCP MSS set</th></tr></thead><tbody><tr><td>→ Azure</td><td>IPsec ESP (AES-256, SHA-256) + IP</td><td>≈ 1 400</td><td>1350 (Azure guidance)</td></tr><tr><td>→ AWS</td><td>IPsec ESP + NAT-T when needed</td><td>≈ 1 419</td><td>1379 (AWS guidance)</td></tr></tbody></table></div>
+<p>Symptom without it: ping and SSH work, but HTTPS pages hang and file copies stall. Test with <code>ping -M do -s 1372</code> from a Linux VM: it must pass, while 1500 must fail cleanly.</p></section><section id="validation">
 <h2>Validation test plan</h2>
-<div class="tbl-wrap"><table class="t"><thead><tr><th>Test</th><th>How</th><th>Expected result</th></tr></thead><tbody><tr><td>BGP sessions</td><td><code>get router info bgp summary</code></td><td>3 neighbors Established</td></tr><tr><td>Routes learned on-prem</td><td><code>get router info routing-table bgp</code></td><td>10.100.0.0/16, 10.200.0.0/16</td></tr><tr><td>Routes learned by Azure</td><td><code>az network vnet-gateway list-learned-routes</code></td><td>10.1.0.0/16 only</td></tr><tr><td>Routes in AWS</td><td>TGW route table</td><td>10.1.0.0/16 via VPN attachment (propagated)</td></tr><tr><td>No transit between clouds</td><td>Azure VM → AWS VM ping</td><td>Fails, by design</td></tr><tr><td>AWS tunnel redundancy</td><td>Shut tunnel 1</td><td>Traffic continues on tunnel 2</td></tr><tr><td>End-to-end apps</td><td>ICMP + TCP 443 to each test VM</td><td>Reachable, latency in PRTG</td></tr></tbody></table></div></section><section id="considerations">
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Test</th><th>How</th><th>Expected result</th></tr></thead><tbody><tr><td>BGP sessions</td><td><code>get router info bgp summary</code></td><td>3 neighbors Established</td></tr><tr><td>Routes learned on-prem</td><td><code>get router info routing-table bgp</code></td><td>10.100.0.0/16, 10.200.0.0/16</td></tr><tr><td>Routes learned by Azure</td><td><code>az network vnet-gateway list-learned-routes</code></td><td>10.1.0.0/16 only</td></tr><tr><td>Routes in AWS</td><td>TGW route table</td><td>10.1.0.0/16 via VPN attachment (propagated)</td></tr><tr><td>No transit between clouds</td><td>Azure VM → AWS VM ping</td><td>Fails, by design</td></tr><tr><td>AWS tunnel redundancy</td><td>Shut tunnel 1</td><td>Traffic continues on tunnel 2</td></tr><tr><td>End-to-end apps</td><td>ICMP + TCP 443 to each test VM</td><td>Reachable, latency in PRTG</td></tr></tbody></table></div></section><section id="outputs">
+<h2>What the verification looks like</h2>
+<div class="code"><div class="ch"><span>FG-HQ · BGP neighbors</span><button type="button">copy</button></div><pre>FG-HQ # get router info bgp summary
+BGP router identifier 10.1.255.1, local AS number 65001
+Neighbor        V   AS  MsgRcvd MsgSent  Up/Down  State/PfxRcd
+10.100.255.30   4 65515     312     318  02:14:37            1
+169.254.10.1    4 64512     287     290  02:13:52            1
+169.254.11.1    4 64512     287     289  02:13:49            1
+Total number of neighbors 3</pre></div>
+<div class="code"><div class="ch"><span>FG-HQ · routes learned from the clouds</span><button type="button">copy</button></div><pre>FG-HQ # get router info routing-table bgp
+B   10.100.0.0/16 [20/0] via 10.100.255.30 (recursive via TUN-AZ), 02:14:31
+B   10.200.0.0/16 [20/100] via 169.254.10.1, TUN-AWS1, 02:13:47
+                  [20/100] via 169.254.11.1, TUN-AWS2, 02:13:47</pre></div>
+<div class="code"><div class="ch"><span>Azure · BGP peer status</span><button type="button">copy</button></div><pre>$ az network vnet-gateway list-bgp-peer-status -g rg-hybrid -n vgw-hub -o table
+Neighbor       ASN    State      ConnectedDuration  RoutesReceived
+-------------  -----  ---------  -----------------  --------------
+10.1.255.1     65001  Connected  02:14:52           1</pre></div>
+<div class="code"><div class="ch"><span>AWS · tunnel telemetry</span><button type="button">copy</button></div><pre>$ aws ec2 describe-vpn-connections --query &quot;VpnConnections[0].VgwTelemetry[].[OutsideIpAddress,Status,AcceptedRouteCount]&quot; --output table
+|  192.0.2.41  |  UP  |  1  |
+|  192.0.2.42  |  UP  |  1  |</pre></div></section><section id="failures">
+<h2>Failure scenarios tested</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Failure</th><th>What happens</th><th>Impact</th></tr></thead><tbody><tr><td>AWS tunnel 1 down</td><td>BGP on tunnel 1 drops; ECMP keeps tunnel 2</td><td>A few seconds of loss for flows on tunnel 1 only</td></tr><tr><td>Azure connection down</td><td>Azure routes withdrawn; AWS unaffected</td><td>Azure unreachable until restored</td></tr><tr><td>Azure gateway maintenance</td><td>Active-standby gateway fails over inside Azure</td><td>Tens of seconds of loss; active-active recommended in production</td></tr><tr><td>On-prem internet link down</td><td>All tunnels down</td><td>Both clouds unreachable: production needs a second ISP (see the SD-WAN project)</td></tr><tr><td>A wrong route injected in AWS (0.0.0.0/0)</td><td>Rejected by PL-AWS-IN</td><td>None</td></tr></tbody></table></div></section><section id="monitoring">
+<h2>Monitoring from one place</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>What</th><th>Where</th><th>Alert</th></tr></thead><tbody><tr><td>BGP session state (×3)</td><td>PRTG SNMP on FG-HQ</td><td>Down &gt; 60 s</td></tr><tr><td>Latency to each test VM</td><td>PRTG ping sensors</td><td>&gt; 60 ms or loss</td></tr><tr><td>Tunnel traffic</td><td>PRTG interface sensors on TUN-*</td><td>Unusual drop to zero</td></tr><tr><td>Azure side</td><td>Azure Monitor: BGP peer status, tunnel bandwidth</td><td>Peer not connected</td></tr><tr><td>AWS side</td><td>CloudWatch: TunnelState per tunnel</td><td>TunnelState = 0</td></tr></tbody></table></div></section><section id="scale">
+<h2>Adding workloads later</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Change</th><th>Cloud side</th><th>On-prem side</th></tr></thead><tbody><tr><td>New Azure spoke VNet</td><td>Peer to the hub with gateway transit</td><td>Nothing: learned by BGP (inside 10.100.0.0/16)</td></tr><tr><td>New AWS VPC</td><td>Attach to the TGW, propagation on</td><td>Nothing: learned by BGP (inside 10.200.0.0/16)</td></tr><tr><td>Prefix outside the planned block</td><td>—</td><td>Must be added to the prefix list on purpose</td></tr></tbody></table></div></section><section id="considerations">
 <h2>Things to watch</h2>
-<ul class="bul"><li>Azure VPN Gateway creation can take <strong>30+ minutes</strong>: start it first.</li><li>AWS tunnel inside CIDRs must be /30s from 169.254.0.0/16, avoiding the ranges AWS reserves.</li><li>Overlapping prefixes between sites and clouds break everything. Plan the addressing before the first tunnel.</li><li>Without inbound prefix lists, a mistake in a cloud route table can reach your LAN.</li></ul></section><div class="pn"><a href="sdwan.html"><small>← previous</small><span>SD-WAN Enterprise Migration</span></a><a class="r" href="mpls-l3vpn.html"><small>next →</small><span>MPLS L3VPN Multi-site Design</span></a></div><div class="end-nav"><a class="back-btn" href="../index.html#projects">← Back to projects</a><a class="back-btn" href="#top" data-top>↑ Back to top</a></div></div>
+<ul class="bul"><li>Azure VPN Gateway creation can take <strong>30+ minutes</strong>: start it first.</li><li>AWS tunnel inside CIDRs must be /30s from 169.254.0.0/16, avoiding the ranges AWS reserves.</li><li>Overlapping prefixes between sites and clouds break everything. Plan the addressing before the first tunnel.</li><li>Without inbound prefix lists, a mistake in a cloud route table can reach your LAN.</li></ul></section><section id="lessons">
+<h2>Lessons learned</h2>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>Lesson</th><th>Detail</th></tr></thead><tbody><tr><td>BGP to Azure needs a route first</td><td>The /32 static route to Azure’s BGP IP through the tunnel is easy to forget; without it the session stays Idle.</td></tr><tr><td>Pin the IPsec policy</td><td>Letting Azure negotiate from its default list worked, but rekeys were unpredictable. A custom policy made both sides identical.</td></tr><tr><td>Filter in both directions from day one</td><td>The transit between clouds appeared in the lab before the outbound filter was added.</td></tr><tr><td>Script the build</td><td>Rebuilding from CLI commands made it cheap to tear everything down between sessions.</td></tr></tbody></table></div></section><div class="pn"><a href="sdwan.html"><small>← previous</small><span>SD-WAN Enterprise Migration</span></a><a class="r" href="mpls-l3vpn.html"><small>next →</small><span>MPLS L3VPN Multi-site Design</span></a></div><div class="end-nav"><a class="back-btn" href="../index.html#projects">← Back to projects</a><a class="back-btn" href="#top" data-top>↑ Back to top</a></div></div>
   </div>
 </div>
 <section class="related"><div class="wrap"><div class="kicker">Keep exploring</div><h2>Discover more</h2><div class="rel-grid"><a class="rel-card" href="sdwan.html"><span class="rel-type">Case study</span><b>SD-WAN Enterprise Migration</b><span class="rel-desc">Fortinet · SD-WAN · BGP</span><span class="rel-go">Explore →</span></a><a class="rel-card" href="mpls-l3vpn.html"><span class="rel-type">Case study</span><b>MPLS L3VPN Multi-site Design</b><span class="rel-desc">MPLS · L3VPN · MP-BGP</span><span class="rel-go">Explore →</span></a><a class="rel-card" href="../labs/ipsec.html"><span class="rel-type">Lab guide</span><b>IPsec site-to-site VPN</b><span class="rel-desc">IKEv2, route-based VTI, troubleshooting</span><span class="rel-go">Explore →</span></a><a class="rel-card" href="../tools.html#mss"><span class="rel-type">Tool</span><b>IPsec MTU / MSS calculator</b><span class="rel-desc">Free, runs in your browser</span><span class="rel-go">Explore →</span></a></div></div></section>
@@ -257,8 +362,8 @@ end</pre></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="../assets/js/search-index.js?v=202612221159" defer></script>
-<script src="../assets/js/main.js?v=202612221159" defer></script>
+<script src="../assets/js/search-index.js?v=202612221206" defer></script>
+<script src="../assets/js/main.js?v=202612221206" defer></script>
 
 </body>
 </html>
