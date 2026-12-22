@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css?v=202612221131">
+<link rel="stylesheet" href="assets/css/main.css?v=202612221137">
 <script>(function(){try{localStorage.removeItem('tm-theme');var t=sessionStorage.getItem('tm-theme');if(t!=='dark')t='light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"Network & Security Engineer",
@@ -131,15 +131,12 @@
       </ul>
     </div>
     <figure class="bh-art">
-      <div class="dh-wrap"><div class="dh" aria-hidden="true">
-  <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/></svg>SD-WAN overview · FG-HQ</span><span class="dh-pill ok"><i></i>All SLAs met</span></div>
-  <div class="dh-h"><span>Branch</span><span>Members</span><span>Latency</span><span>SLA</span></div>
-  <div class="dh-r"><span class="dh-s"><b>SITE-A</b><small>FG-100F</small></span><span class="dh-ms"><span class="dh-m act">ISP-1</span><span class="dh-m">ISP-2</span></span><span class="dh-l">28 ms</span><span class="dh-sla ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Met</span></div><div class="dh-r"><span class="dh-s"><b>SITE-B</b><small>FG-100F</small></span><span class="dh-ms"><span class="dh-m act">ISP-1</span><span class="dh-m">ISP-2</span></span><span class="dh-l">33 ms</span><span class="dh-sla ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Met</span></div><div class="dh-r"><span class="dh-s"><b>SITE-C</b><small>FG-60F</small></span><span class="dh-ms"><span class="dh-m act">ISP-1</span><span class="dh-m">ISP-2</span></span><span class="dh-l">46 ms</span><span class="dh-sla ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Met</span></div>
-  <div class="dh-chart"><div class="dh-ch"><span>SLA probe latency · SITE-A</span><span class="dh-thr">threshold 100 ms</span></div>
-    <svg viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0 12H300" class="dh-tl"/><path d="M0 44 L20 40 L40 42 L60 38 L80 41 L100 36 L120 39 L140 35 L160 38 L180 34 L200 37 L220 33 L240 36 L260 32 L280 35 L300 31 L300 50 L0 50Z" class="dh-area"/><path d="M0 44 L20 40 L40 42 L60 38 L80 41 L100 36 L120 39 L140 35 L160 38 L180 34 L200 37 L220 33 L240 36 L260 32 L280 35 L300 31" class="dh-ln"/></svg></div>
-  <div class="dh-foot"><span><i class="g"></i>Azure VPN GW · BGP Established</span><span><i class="g"></i>AWS TGW · BGP Established</span></div>
+      <div class="dh-wrap"><div class="dh nh" aria-hidden="true">
+  <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Network health</span><span class="dh-pill ok"><i></i>All services up</span></div>
+  <div class="nh-r"><span class="nh-d"><b>WAN · SD-WAN</b><small>3 branches · 6 members</small></span><span class="nh-m">28 ms</span><span class="dh-sla ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>SLA met</span></div><div class="nh-r"><span class="nh-d"><b>MPLS core</b><small>LDP 4/4 · VPNv4 via RR</small></span><span class="nh-m">2 VRF</span><span class="dh-sla ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Oper</span></div><div class="nh-r"><span class="nh-d"><b>FortiGate HA</b><small>Active-passive · 2 heartbeats</small></span><span class="nh-m">FGCP</span><span class="dh-sla ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>In sync</span></div><div class="nh-r"><span class="nh-d"><b>Cloud · BGP</b><small>Azure VPN GW · AWS TGW</small></span><span class="nh-m">IKEv2</span><span class="dh-sla ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>3/3 up</span></div><div class="nh-r"><span class="nh-d"><b>Campus LAN</b><small>HSRP · 12 VLANs</small></span><span class="nh-m">&lt;1 s</span><span class="dh-sla ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Active</span></div>
+  <div class="dh-foot"><span><i class="g"></i>Zabbix · 0 open P1</span><span><i class="g"></i>GLPI · auto-ticketing on</span></div>
 </div>
-        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>Failover test · EVE-NG lab</small><b>ISP-1 → ISP-2 in ≈1.5 s</b></span></div>
+        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>Validated before production</small><b>10 EVE-NG lab guides</b></span></div>
       </div>
       <figcaption><b>Networks that stay up.</b><a href="demo.html">Simulate a network failure <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></figcaption>
     </figure>
@@ -151,21 +148,65 @@
 </section>
 <section class="xb" id="featured">
   <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">Featured project</span><h2 class="xh">Enterprise Fortinet SD-WAN migration</h2></div>
-      <p>Four sites moved from MPLS and static routes to a resilient SD-WAN overlay, designed and validated before the cutover.</p></div>
-    <article class="ft reveal">
-      <div class="ft-art"><div class="ba">
+    <div class="xhead reveal"><div><span class="xk">Projects</span><h2 class="xh">Five domains, five real engineering projects</h2></div>
+      <p>From WAN and MPLS to cloud, campus and operations. Each one is labelled: deployed in a company, built in a lab, or an architecture design.</p></div>
+    <div class="px reveal" id="px">
+      <div class="px-list" role="tablist" aria-label="Projects"><button type="button" role="tab" class="px-t on" id="pxt-sdwan" aria-controls="pxp-sdwan" aria-selected="true"><span class="px-dom">WAN · SD-WAN</span><b>SD-WAN Enterprise Migration</b><span class="cls cls-prod">Enterprise project</span><span class="px-bar"></span></button><button type="button" role="tab" class="px-t" id="pxt-mpls-l3vpn" aria-controls="pxp-mpls-l3vpn" aria-selected="false"><span class="px-dom">Service provider · MPLS</span><b>MPLS L3VPN Multi-site Design</b><span class="cls cls-design">Lab + architecture design</span><span class="px-bar"></span></button><button type="button" role="tab" class="px-t" id="pxt-hybrid-cloud" aria-controls="pxp-hybrid-cloud" aria-selected="false"><span class="px-dom">Hybrid cloud</span><b>Hybrid Cloud Architecture</b><span class="cls cls-lab">Lab project</span><span class="px-bar"></span></button><button type="button" role="tab" class="px-t" id="pxt-lan-optimization" aria-controls="pxp-lan-optimization" aria-selected="false"><span class="px-dom">Campus LAN</span><b>LAN Architecture Optimisation</b><span class="cls cls-design">Architecture design</span><span class="px-bar"></span></button><button type="button" role="tab" class="px-t" id="pxt-monitoring-stack" aria-controls="pxp-monitoring-stack" aria-selected="false"><span class="px-dom">Operations · NOC</span><b>Monitoring & Alerting Stack</b><span class="cls cls-ops">Operational case study</span><span class="px-bar"></span></button></div>
+      <div class="px-panels"><article class="px-p sd" role="tabpanel" id="pxp-sdwan" aria-labelledby="pxt-sdwan">
+        <div class="px-vis"><div class="ba">
         <span class="ba-k">Failover time after an ISP outage</span>
         <div class="ba-row"><span class="ba-l">Before<small>static routes</small></span><span class="ba-bar"><i class="bad" style="width:100%"></i></span><b>3–5 min</b></div>
         <div class="ba-row"><span class="ba-l">After<small>SD-WAN, lab</small></span><span class="ba-bar"><i class="good" style="width:3%"></i></span><b>≈1.5 s</b></div>
-        <ul class="ba-facts"><li><b>4</b><span>sites</span></li><li><b>2×</b><span>ISPs per site</span></li><li><b>IKEv2</b><span>AES-256</span></li><li><b>BGP</b><span>over IPsec</span></li></ul>
-      </div><span class="ft-cap">Hub-and-spoke overlay · 2 ISPs per site · BGP over IPsec</span></div>
-      <div class="ft-body">
-        <div class="ft-tags"><span class="cls cls-prod">Enterprise project</span><span class="tg">Project lead</span><span class="tg">Fortinet</span><span class="tg">BGP</span><span class="tg">IPsec</span></div>
-        <dl class="ft-scope"><div><dt>Challenge</dt><dd>Static-route failover took 3–5 minutes across a multisite WAN</dd></div><div><dt>My role</dt><dd>Network security project lead, team of six</dd></div><div><dt>Architecture</dt><dd>Hub-and-spoke Fortinet SD-WAN</dd></div><div><dt>Connectivity</dt><dd>Dual ISP, IPsec, BGP and OSPF</dd></div><div><dt>Validation</dt><dd>EVE-NG</dd></div><div><dt>Lab result</dt><dd>≈1.5 s failover (measured in EVE-NG)</dd></div></dl>
-        <div class="ft-cta"><a class="btn primary" href="projects/sdwan.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a><a class="btn" href="demo.html">Launch the interactive demo</a></div>
-      </div>
-    </article>
+      </div></div>
+        <div class="px-body"><h3>SD-WAN Enterprise Migration</h3><span class="px-tags">Fortinet · SD-WAN · BGP</span>
+          <dl class="ft-scope"><div><dt>Challenge</dt><dd>Static-route failover took 3–5 minutes across a multisite WAN</dd></div><div><dt>My role</dt><dd>Network security project lead, team of six</dd></div><div><dt>Design</dt><dd>Hub-and-spoke Fortinet SD-WAN, dual ISP, BGP over IPsec, OSPF</dd></div><div><dt>Result</dt><dd>≈1.5 s failover measured in EVE-NG before cutover</dd></div></dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/sdwan.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a><a class="btn" href="demo.html">Launch the demo</a></div></div>
+      </article><article class="px-p" role="tabpanel" id="pxp-mpls-l3vpn" aria-labelledby="pxt-mpls-l3vpn" hidden>
+        <div class="px-vis"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>PE1 · CLI</span></div><div class="shot-b"><span class="p">PE1#</span> show ip route vrf CUST-A bgp
+<span class="g">B</span>  192.168.20.0/24 [200/0] via 10.0.0.2
+<span class="g">B</span>  10.90.0.0/24 [200/0] via 10.0.0.2  <span class="c"># shared</span>
+<span class="p">PE1#</span> show mpls ldp neighbor | i Ident|State
+  Peer LDP Ident: 10.0.0.11:0; Local: 10.0.0.1:0
+    State: <span class="g">Oper</span>; Msgs sent/rcvd: 412/409
+  Peer LDP Ident: 10.0.0.12:0; Local: 10.0.0.1:0
+    State: <span class="g">Oper</span>; Msgs sent/rcvd: 405/407</div></div></div>
+        <div class="px-body"><h3>MPLS L3VPN Multi-site Design</h3><span class="px-tags">MPLS · L3VPN · MP-BGP</span>
+          <dl class="ft-scope"><div><dt>Challenge</dt><dd>Two customers with the same addressing over one shared core, plus shared services</dd></div><div><dt>My role</dt><dd>Designed and built end to end in the lab</dd></div><div><dt>Design</dt><dd>OSPF + LDP core, MP-BGP VPNv4 through a route reflector, RT-based extranet</dd></div><div><dt>Result</dt><dd>Customers isolated, shared services reachable by both, no customer routes in the core</dd></div></dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/mpls-l3vpn.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a><a class="btn" href="labs/mpls-vrf.html">Lab guide</a></div></div>
+      </article><article class="px-p" role="tabpanel" id="pxp-hybrid-cloud" aria-labelledby="pxt-hybrid-cloud" hidden>
+        <div class="px-vis"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>FG-HQ · CLI</span></div><div class="shot-b"><span class="p">FG-HQ #</span> get router info bgp summary
+<span class="m">BGP router identifier 10.1.255.1, local AS 65001</span>
+<span class="h">Neighbor        AS     Up/Down   State/Pfx</span>
+10.100.255.30   65515  02:14:37  <span class="g">1</span>   <span class="c"># Azure</span>
+169.254.10.1    64512  02:13:52  <span class="g">1</span>   <span class="c"># AWS t1</span>
+169.254.11.1    64512  02:13:49  <span class="g">1</span>   <span class="c"># AWS t2</span>
+<span class="m">Total number of neighbors 3</span></div></div></div>
+        <div class="px-body"><h3>Hybrid Cloud Architecture</h3><span class="px-tags">FortiGate · Azure · AWS</span>
+          <dl class="ft-scope"><div><dt>Challenge</dt><dd>Connect one site to Azure and AWS at the same time, routed and filtered</dd></div><div><dt>My role</dt><dd>Designed and built in the lab</dd></div><div><dt>Design</dt><dd>Route-based IPsec (IKEv2), eBGP to Azure VPN GW and AWS TGW, prefix lists in and out</dd></div><div><dt>Result</dt><dd>3 BGP peers up, no static routes to the cloud, no transit between clouds</dd></div></dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/hybrid-cloud.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div></div>
+      </article><article class="px-p" role="tabpanel" id="pxp-lan-optimization" aria-labelledby="pxt-lan-optimization" hidden>
+        <div class="px-vis"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>DIST-A · CLI</span></div><div class="shot-b"><span class="p">DIST-A#</span> show standby brief
+<span class="h">Interface  Grp  Pri P State    Standby</span>
+Vl10       10   110 P <span class="g">Active</span>   10.10.10.3
+Vl20       20   110 P <span class="g">Active</span>   10.20.10.3
+Vl30       30    90 P <span class="y">Standby</span>  local
+Vl40       40   110 P <span class="g">Active</span>   10.40.10.3
+Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
+<span class="p">DIST-A#</span> <span class="cur"></span></div></div></div>
+        <div class="px-body"><h3>LAN Architecture Optimisation</h3><span class="px-tags">VLAN · OSPF · HSRP · ACL</span>
+          <dl class="ft-scope"><div><dt>Challenge</dt><dd>A flat /16: 800+ hosts in one broadcast domain</dd></div><div><dt>My role</dt><dd>Architecture design and EVE-NG validation</dd></div><div><dt>Design</dt><dd>3-tier core / distribution / access, VLANs, OSPF, HSRP, ACLs, SNMPv3</dd></div><div><dt>Result</dt><dd>12 VLANs with a /24 per role, gateway switchover under 1 s in the lab</dd></div></dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/lan-optimization.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div></div>
+      </article><article class="px-p" role="tabpanel" id="pxp-monitoring-stack" aria-labelledby="pxt-monitoring-stack" hidden>
+        <div class="px-vis"><div class="shot ui"><div class="shot-bar"><i></i><i></i><i></i><span>Zabbix · Problems</span></div><div class="shot-b"><div class="zx"><div class="zx-h"><span>Severity</span><span>Host</span><span>Problem</span><span>Ticket</span></div>
+<div class="zx-r"><span class="sev dis">Disaster</span><span>SITE-B-FG</span><span>ISP-1 SLA down</span><span>GLPI #4821</span></div>
+<div class="zx-r"><span class="sev hi">High</span><span>CORE-SW-01</span><span>Gi1/0/48 CRC errors</span><span>GLPI #4819</span></div>
+<div class="zx-r"><span class="sev wa">Warning</span><span>FG-HQ</span><span>CPU &gt; 80 % (5 min)</span><span>GLPI #4817</span></div>
+<div class="zx-r ok"><span class="sev ok">Resolved</span><span>DIST-B</span><span>BGP peer 10.0.0.9 up</span><span>auto-closed</span></div></div></div></div></div>
+        <div class="px-body"><h3>Monitoring & Alerting Stack</h3><span class="px-tags">Zabbix · PRTG · GLPI</span>
+          <dl class="ft-scope"><div><dt>Challenge</dt><dd>Alerts arrived by email and nobody tracked them</dd></div><div><dt>My role</dt><dd>NOC operations at Condor Electronics</dd></div><div><dt>Design</dt><dd>Zabbix SNMPv3 polling, PRTG for WAN, 5 severity levels, GLPI webhooks</dd></div><div><dt>Result</dt><dd>Every alert becomes a tracked ticket, opened and closed automatically</dd></div></dl>
+          <div class="ft-cta"><a class="btn primary" href="projects/monitoring-stack.html">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div></div>
+      </article></div>
+    </div>
   </div>
 </section>
 <section class="xb alt-bg" id="experience">
@@ -174,66 +215,6 @@
       <p>Three years of hands-on work on multisite networks, a Master’s in Networks &amp; Telecommunications and an MBA in Project Management.</p>
       <div class="xp2-cta"><a class="btn primary" href="assets/CV_Tarek_MEDJOUB_EN.pdf" download>Download CV (PDF)</a><a class="btn" href="cv.html">Web CV</a></div></div>
     <ol class="tl"><li class="reveal now"><span class="tl-d">Aug 2026 – present</span><h3>Network &amp; Security Engineer</h3><span class="tl-o">Independent · 98K Solutions · France</span><ul><li>Network and security configuration audits</li><li>Firewall policy and VPN architecture reviews</li><li>SD-WAN and cloud connectivity assessments, documented</li></ul></li><li class="reveal"><span class="tl-d">Mar – Sep 2026</span><h3>Assistant Network &amp; Security Project Manager</h3><span class="tl-o">SGHP · France</span><ul><li>Supported the migration of on-premises infrastructure to the cloud</li></ul></li><li class="reveal"><span class="tl-d">Oct 2023 – Sep 2025</span><h3>Team Leader &amp; Network Security Project Lead</h3><span class="tl-o">Condor Electronics · Algeria</span><ul><li>Led four technicians and two engineers on a multisite industrial network</li><li>Led the migration of intersite links to Fortinet SD-WAN with Ubiquiti backup</li><li>Audited VLAN, ACL and OSPF; handled Zabbix/PRTG alerts and GLPI tickets</li></ul></li><li class="reveal"><span class="tl-d">Feb – Jun 2023</span><h3>Network Engineering Intern</h3><span class="tl-o">3K Solutions · Algeria</span><ul><li>Cisco configuration: IP addressing, VLANs, static routing, testing</li></ul></li></ol>
-  </div>
-</section>
-<section class="xb" id="work">
-  <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">Selected projects</span><h2 class="xh">More engineering work</h2></div>
-      <p>Each project is labelled: deployed in a company, built in a lab, or an architecture design.</p></div>
-    <div class="cx-grid cx-4">
-      <a class="card-x reveal" href="projects/hybrid-cloud.html">
-        <div class="cx-art cx-shot"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>FG-HQ · CLI</span></div><div class="shot-b"><span class="p">FG-HQ #</span> get router info bgp summary
-<span class="m">BGP router identifier 10.1.255.1, local AS 65001</span>
-<span class="h">Neighbor        AS     Up/Down   State/Pfx</span>
-10.100.255.30   65515  02:14:37  <span class="g">1</span>   <span class="c"># Azure</span>
-169.254.10.1    64512  02:13:52  <span class="g">1</span>   <span class="c"># AWS t1</span>
-169.254.11.1    64512  02:13:49  <span class="g">1</span>   <span class="c"># AWS t2</span>
-<span class="m">Total number of neighbors 3</span></div></div></div>
-        <span class="cls cls-lab">Lab project</span>
-        <h3>Hybrid Cloud Architecture</h3><p>An on-premises FortiGate connected to Azure VPN Gateway and AWS Transit Gateway with route-based IPsec, BGP route exchange, strict prefix filtering and centralised PRTG monitoring.</p>
-        <span class="cx-tags">FortiGate · Azure · AWS</span>
-        <span class="link-arrow">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></span>
-      </a>
-      <a class="card-x reveal" href="projects/mpls-l3vpn.html">
-        <div class="cx-art cx-shot"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>PE1 · CLI</span></div><div class="shot-b"><span class="p">PE1#</span> show ip route vrf CUST-A bgp
-<span class="g">B</span>  192.168.20.0/24 [200/0] via 10.0.0.2
-<span class="g">B</span>  10.90.0.0/24 [200/0] via 10.0.0.2  <span class="c"># shared</span>
-<span class="p">PE1#</span> show mpls ldp neighbor | i Ident|State
-  Peer LDP Ident: 10.0.0.11:0; Local: 10.0.0.1:0
-    State: <span class="g">Oper</span>; Msgs sent/rcvd: 412/409
-  Peer LDP Ident: 10.0.0.12:0; Local: 10.0.0.1:0
-    State: <span class="g">Oper</span>; Msgs sent/rcvd: 405/407</div></div></div>
-        <span class="cls cls-design">Lab + architecture design</span>
-        <h3>MPLS L3VPN Multi-site Design</h3><p>A provider-style MPLS core (OSPF + LDP) carrying two customers in separate VRFs, MP-BGP VPNv4 through a route reflector, and a shared-services VRF reachable by both through route-target import/export.</p>
-        <span class="cx-tags">MPLS · L3VPN · MP-BGP</span>
-        <span class="link-arrow">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></span>
-      </a>
-      <a class="card-x reveal" href="projects/lan-optimization.html">
-        <div class="cx-art cx-shot"><div class="shot term"><div class="shot-bar"><i></i><i></i><i></i><span>DIST-A · CLI</span></div><div class="shot-b"><span class="p">DIST-A#</span> show standby brief
-<span class="h">Interface  Grp  Pri P State    Standby</span>
-Vl10       10   110 P <span class="g">Active</span>   10.10.10.3
-Vl20       20   110 P <span class="g">Active</span>   10.20.10.3
-Vl30       30    90 P <span class="y">Standby</span>  local
-Vl40       40   110 P <span class="g">Active</span>   10.40.10.3
-Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
-<span class="p">DIST-A#</span> <span class="cur"></span></div></div></div>
-        <span class="cls cls-design">Architecture design</span>
-        <h3>LAN Architecture Optimisation</h3><p>Replaced a flat /16 network (800+ hosts in one broadcast domain) with a 3-tier core/distribution/access design: VLAN segmentation, OSPF, HSRP gateways, ACLs and SNMPv3.</p>
-        <span class="cx-tags">VLAN · OSPF · HSRP · ACL</span>
-        <span class="link-arrow">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></span>
-      </a>
-      <a class="card-x reveal" href="projects/monitoring-stack.html">
-        <div class="cx-art cx-shot"><div class="shot ui"><div class="shot-bar"><i></i><i></i><i></i><span>Zabbix · Problems</span></div><div class="shot-b"><div class="zx"><div class="zx-h"><span>Severity</span><span>Host</span><span>Problem</span><span>Ticket</span></div>
-<div class="zx-r"><span class="sev dis">Disaster</span><span>SITE-B-FG</span><span>ISP-1 SLA down</span><span>GLPI #4821</span></div>
-<div class="zx-r"><span class="sev hi">High</span><span>CORE-SW-01</span><span>Gi1/0/48 CRC errors</span><span>GLPI #4819</span></div>
-<div class="zx-r"><span class="sev wa">Warning</span><span>FG-HQ</span><span>CPU &gt; 80 % (5 min)</span><span>GLPI #4817</span></div>
-<div class="zx-r ok"><span class="sev ok">Resolved</span><span>DIST-B</span><span>BGP peer 10.0.0.9 up</span><span>auto-closed</span></div></div></div></div></div>
-        <span class="cls cls-ops">Operational case study</span>
-        <h3>Monitoring & Alerting Stack</h3><p>Zabbix SNMPv3 polling, severity-based triggers and automatic GLPI tickets, with NOC dashboards. Every alert becomes a tracked incident instead of an email nobody reads.</p>
-        <span class="cx-tags">Zabbix · PRTG · GLPI</span>
-        <span class="link-arrow">Read the case study <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></span>
-      </a>
-    </div>
   </div>
 </section>
 <section class="xb alt-bg" id="expertise">
@@ -335,8 +316,8 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/js/search-index.js?v=202612221131" defer></script>
-<script src="assets/js/main.js?v=202612221131" defer></script>
-<script src="assets/js/home.js?v=202612221131" defer></script>
+<script src="assets/js/search-index.js?v=202612221137" defer></script>
+<script src="assets/js/main.js?v=202612221137" defer></script>
+<script src="assets/js/home.js?v=202612221137" defer></script>
 </body>
 </html>
