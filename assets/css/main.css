@@ -1993,3 +1993,37 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 .fo-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;color:#7dd3fc;font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:1px solid rgba(125,211,252,.4);padding-bottom:2px}
 @media (max-width:1000px){.fo{grid-template-columns:minmax(0,1fr)}.fo-in{border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}}
 @media (max-width:560px){.fo-in,.fo-out{padding:22px}.fo-kpi{grid-template-columns:1fr 1fr}.fo-sc{grid-template-columns:1fr}}
+
+/* ── demo topology v2 (pro) ── */
+#topo{background:radial-gradient(ellipse at 50% 45%,#f8fbff,#eef3fb 70%)!important}
+[data-theme="dark"] #topo{background:radial-gradient(ellipse at 50% 45%,#13213b,#0c1527 70%)!important}
+#topo .hit{stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
+#topo .lnk{fill:none;stroke:#1558e8;stroke-width:2.6;stroke-linecap:round;opacity:1;stroke-dasharray:none;transition:stroke .3s,opacity .3s}
+#topo .lnk.standby{stroke:#94a3b8;stroke-width:2;stroke-dasharray:6 6;opacity:.9}
+#topo .lnk.deg{stroke:#f59e0b;stroke-dasharray:none}
+#topo .lnk.down{stroke:#ef4444!important;stroke-dasharray:3 7;opacity:.9;stroke-width:2.2}
+#topo .lnk.tun{stroke:#7c3aed;stroke-dasharray:2 7;stroke-width:3;animation:tunFlow 1.2s linear infinite}
+#topo .lnk.tun.down{animation:none}
+@keyframes tunFlow{to{stroke-dashoffset:-18}}
+#topo .lnk.hover{stroke-width:4}
+#topo .node .card{fill:#fff;stroke:#dbe3ef;stroke-width:1.2;filter:drop-shadow(0 6px 12px rgba(15,40,90,.10));transition:stroke .3s}
+#topo .node .ict{fill:#eef4ff}
+#topo .node .icp{fill:none;stroke:#1558e8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#topo .node.hub .card{stroke:#1558e8;stroke-width:1.8}
+#topo .node.hub .ict{fill:#1558e8}#topo .node.hub .icp{stroke:#fff}
+#topo .node.az .ict{fill:#e6f2fb}#topo .node.az .icp{stroke:#0078d4;fill:rgba(0,120,212,.15)}
+#topo .node.aws .ict{fill:#fff4e5}#topo .node.aws .icp{stroke:#ff9900;fill:rgba(255,153,0,.15)}
+#topo .node.degraded .card{stroke:#f59e0b;stroke-width:1.8}
+#topo .node.isolated .card{stroke:#ef4444;stroke-width:1.8}
+#topo .node .lbl{font:700 13px var(--ui);fill:#0f172a}
+#topo .node .sub{font:500 10.5px var(--ui);fill:#64748b}
+#topo .isp-cloud{fill:#fff;stroke:#cbd5e1;stroke-width:1.4;filter:drop-shadow(0 6px 12px rgba(15,40,90,.08))}
+#topo .node.isp.isolated .isp-cloud{stroke:#ef4444;stroke-dasharray:4 4}
+#topo .isp-l{text-anchor:middle;font:800 12px var(--ui);fill:#0f172a;letter-spacing:.04em}
+#topo .isp-s{text-anchor:middle;font:600 10px var(--ui);fill:#64748b}
+#topo .pkt.pb{fill:#1558e8;filter:drop-shadow(0 0 4px rgba(21,88,232,.7))}
+#topo .pkt.pv{fill:#7c3aed;filter:drop-shadow(0 0 4px rgba(124,58,237,.7))}
+[data-theme="dark"] #topo .node .card,[data-theme="dark"] #topo .isp-cloud{fill:#16233d;stroke:#2a3a5a}
+[data-theme="dark"] #topo .node .lbl,[data-theme="dark"] #topo .isp-l{fill:#e2e8f0}
+[data-theme="dark"] #topo .node .ict{fill:rgba(59,130,246,.18)}[data-theme="dark"] #topo .node .icp{stroke:#93c5fd}
+.legend i.d{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 9px)!important}
