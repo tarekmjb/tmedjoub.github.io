@@ -1862,3 +1862,21 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 @media (max-width:640px){.sx-tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px;padding:0 24px 4px;scrollbar-width:none}.sx-tab{flex:none}.sx-p{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.sx-p.in li{animation:none}}
 .sx-p[hidden]{display:none}
+
+/* ── tech marquee (3 rows, opposite directions) ── */
+.mqs{padding:34px 0 38px;overflow:hidden}
+.mqs .vs-h{margin:0 0 20px}
+.mq-rows{display:grid;gap:12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq{display:flex;width:max-content}
+.mq-t{list-style:none;margin:0;padding:0 6px;display:flex;gap:12px}
+.mq-t li{flex:none;display:flex;align-items:baseline;gap:10px;padding:11px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap}
+.mq-t b{font-size:15px;font-weight:700;letter-spacing:-.005em}
+.mq-t small{font:600 12px var(--ui);color:var(--muted)}
+.mq-l .mq-t small{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--royal)}
+[data-theme="dark"] .mq-l .mq-t small{color:#7aa7ff}
+.mq-r{animation:mqR 70s linear infinite}
+.mq-l{animation:mqL 60s linear infinite}
+@keyframes mqL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes mqR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (max-width:640px){.mq-r{animation-duration:55s}.mq-l{animation-duration:48s}.mq-t li{padding:9px 14px}.mq-t b{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.mq{animation:none;width:auto;flex-wrap:wrap}.mq-t[aria-hidden]{display:none}.mq-t{flex-wrap:wrap;padding:0 24px}.mq-rows{mask-image:none;-webkit-mask-image:none}}
