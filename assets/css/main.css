@@ -1914,3 +1914,16 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 #work .zx{font-size:11px}#work .zx-h{font-size:9.5px}#work .zx-h,#work .zx-r{grid-template-columns:70px 1fr 1.4fr 80px}
 @media (max-width:760px){#work .cx-grid.cx-4{grid-template-columns:minmax(0,1fr)}#work .cx-shot .shot-b{font-size:10px}}
 #work .shot.ui .shot-b{height:150px;overflow:hidden}#work .zx-r{padding:5px 4px}
+
+/* ── Tabler icons + tiles ── */
+.ti{display:block;flex:none}
+.dm-i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;color:var(--royal);
+  background:linear-gradient(145deg,#eef4ff,#dbe7ff);box-shadow:inset 0 0 0 1px rgba(21,88,232,.12);transition:transform .25s,background .25s,color .25s}
+.dm:hover .dm-i{background:linear-gradient(145deg,var(--royal),var(--royal2));color:#fff;transform:translateY(-2px)}
+.dm{transition:border-color .25s,box-shadow .25s,transform .25s}
+.dm:hover{border-color:rgba(21,88,232,.35);box-shadow:0 14px 30px rgba(15,40,90,.08);transform:translateY(-3px)}
+[data-theme="dark"] .dm-i{background:linear-gradient(145deg,rgba(59,130,246,.18),rgba(59,130,246,.08));color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.15)}
+.sv-i,.cs-list .sv-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#eef4ff,#dbe7ff);color:var(--royal);padding:0!important}
+[data-theme="dark"] .sv-i{background:rgba(59,130,246,.15);color:#93c5fd}
+.sv-fi{width:60px;height:60px;border-radius:16px;place-items:center;background:rgba(255,255,255,.16)}
+.ex-ico{background:linear-gradient(145deg,#eef4ff,#dbe7ff)}
