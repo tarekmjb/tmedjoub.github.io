@@ -1754,3 +1754,6 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 .page-band+.demo-band .demo-grid{grid-template-columns:minmax(0,1fr);gap:28px}
 .page-band+.demo-band .demo-copy p{max-width:760px}
 .page-band+.demo-band .topo{max-width:1040px;width:100%;justify-self:center}
+/* white header everywhere; subtle line between header and blue hero */
+.bh{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.links a.mm-btn.mm-cv{font:600 15px/1 var(--ui);color:var(--text);padding:12px 14px}.links a.mm-btn.mm-cv:hover{background:var(--bg2)}
