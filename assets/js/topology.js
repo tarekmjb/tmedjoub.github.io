@@ -10,50 +10,68 @@
   const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent && parent.appendChild(el); return el; };
 
   const N = {
-    A: { x: 80, y: 70, label: 'SITE-A', sub: 'FG-100F · spoke' },
-    B: { x: 80, y: 200, label: 'SITE-B', sub: 'FG-100F · spoke' },
-    C: { x: 80, y: 330, label: 'SITE-C', sub: 'FG-60F · spoke' },
-    HUB: { x: 268, y: 200, label: 'HQ-HUB', sub: 'FG-200E · AS65001', cls: 'hub' },
-    AZ: { x: 452, y: 110, label: 'AZURE', sub: 'VPN Gateway', cls: 'cloud' },
-    AWS: { x: 452, y: 290, label: 'AWS', sub: 'Transit Gateway', cls: 'cloud' }
+    A: { x: 95, y: 70, label: 'SITE-A', sub: 'FG-100F · spoke', ic: 'fw' },
+    B: { x: 95, y: 210, label: 'SITE-B', sub: 'FG-100F · spoke', ic: 'fw' },
+    C: { x: 95, y: 350, label: 'SITE-C', sub: 'FG-60F · spoke', ic: 'fw' },
+    I1: { x: 285, y: 110, label: 'ISP-1', sub: t('Primary · 100 Mb/s', 'Principal · 100 Mb/s'), cls: 'isp' },
+    I2: { x: 285, y: 310, label: 'ISP-2', sub: t('Backup · 20 Mb/s', 'Secours · 20 Mb/s'), cls: 'isp' },
+    HUB: { x: 465, y: 210, label: 'HQ-HUB', sub: 'FG-200E · AS65001', cls: 'hub', ic: 'fw', w: 170 },
+    AZ: { x: 702, y: 105, label: 'Azure', sub: 'VPN Gateway', cls: 'cloud az', ic: 'cl' },
+    AWS: { x: 702, y: 315, label: 'AWS', sub: 'Transit Gateway', cls: 'cloud aws', ic: 'cl' }
   };
   const spokes = ['A', 'B', 'C'], clouds = ['AZ', 'AWS'];
   const L = [];
   spokes.forEach(s => {
-    L.push({ id: s + '1', a: s, b: 'HUB', kind: 'isp1', off: -7, up: true, site: s, name: 'ISP-1' });
-    L.push({ id: s + '2', a: s, b: 'HUB', kind: 'isp2', off: 7, up: true, site: s, name: 'ISP-2' });
+    L.push({ id: s + '1', a: s, b: 'HUB', via: 'I1', kind: 'isp1', up: true, site: s, name: 'ISP-1' });
+    L.push({ id: s + '2', a: s, b: 'HUB', via: 'I2', kind: 'isp2', up: true, site: s, name: 'ISP-2' });
   });
-  clouds.forEach(c => L.push({ id: c, a: 'HUB', b: c, kind: 'tun', off: 0, up: true, site: c, name: 'IPsec/BGP' }));
+  clouds.forEach(c => L.push({ id: c, a: 'HUB', b: c, kind: 'tun', up: true, site: c, name: 'IPsec/BGP' }));
 
   const gL = $('#links'), gP = $('#pkts'), gN = $('#nodes');
-  const geo = l => {
-    const A = N[l.a], B = N[l.b], dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
-    const nx = -dy / len, ny = dx / len;
-    return { x1: A.x + nx * l.off, y1: A.y + ny * l.off, x2: B.x + nx * l.off, y2: B.y + ny * l.off };
+  const NW = n => n.w || 150;
+  const pathD = l => {
+    const A = N[l.a], B = N[l.b];
+    if (l.via) {
+      const I = N[l.via], si = spokes.indexOf(l.site), off = (si - 1) * 9, hy = B.y + (l.kind === 'isp1' ? -12 : 12) + off * .5;
+      const ax = A.x + NW(A) / 2, ix1 = I.x - 46, ix2 = I.x + 46, bx = B.x - NW(B) / 2, iy = I.y + off;
+      return `M${ax},${A.y} C${ax + 60},${A.y} ${ix1 - 50},${iy} ${ix1},${iy} L${ix2},${iy} C${ix2 + 50},${iy} ${bx - 50},${hy} ${bx},${hy}`;
+    }
+    const ax = A.x + NW(A) / 2, bx = B.x - NW(B) / 2;
+    return `M${ax},${A.y} C${ax + 50},${A.y} ${bx - 50},${B.y} ${bx},${B.y}`;
   };
   L.forEach(l => {
-    const g = geo(l); l.g = g;
-    const hit = mk('line', { ...g, class: 'hit', tabindex: 0, role: 'button' }, gL);
-    l.el = mk('line', { ...g, class: 'lnk ' + l.kind }, gL);
+    const d = pathD(l);
+    const hit = mk('path', { d, class: 'hit', tabindex: 0, role: 'button' }, gL);
+    l.el = mk('path', { d, class: 'lnk ' + l.kind }, gL);
+    l.len = l.el.getTotalLength();
     const act = () => toggle(l);
     hit.addEventListener('click', act);
     hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
     hit.addEventListener('mouseenter', () => l.el.classList.add('hover'));
     hit.addEventListener('mouseleave', () => l.el.classList.remove('hover'));
-    mk('title', {}, hit).textContent = `${N[l.a].label} ↔ ${N[l.b].label} (${l.name}): ${t('click to cut / restore', 'cliquer pour couper / rétablir')}`;
+    mk('title', {}, hit).textContent = `${N[l.a].label} → ${l.name} → ${N[l.b].label}: ${t('click to cut / restore', 'cliquer pour couper / rétablir')}`;
   });
-  spokes.forEach(s => {
-    L.filter(l => l.site === s).forEach(l => {
-      mk('text', { x: l.g.x1 + (l.g.x2 - l.g.x1) * .34, y: l.g.y1 + (l.g.y2 - l.g.y1) * .34 + (l.off < 0 ? -6 : 13), class: 'isp-tag' }, gL).textContent = l.kind;
-    });
-  });
+  const ICON = {
+    fw: 'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19',
+    cl: 'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z'
+  };
   Object.entries(N).forEach(([k, n]) => {
-    const w = k === 'HUB' ? 128 : 112, h = 38;
+    if (n.cls === 'isp') {
+      const g = mk('g', { class: 'node isp', transform: `translate(${n.x},${n.y})` }, gN);
+      mk('path', { d: 'M-40,14 h80 a16,16 0 0 0 2,-31.8 a24,24 0 0 0 -45,-8 a17,17 0 0 0 -30,11 a14.5,14.5 0 0 0 -7,28.8z', class: 'isp-cloud' }, g);
+      mk('text', { x: 0, y: 2, class: 'isp-l' }, g).textContent = n.label;
+      mk('text', { x: 0, y: 32, class: 'isp-s' }, g).textContent = n.sub;
+      n.el = g; n.st = mk('circle', { cx: 34, cy: -14, r: 4, class: 'st', fill: '#10b981' }, g);
+      return;
+    }
+    const w = NW(n), h = 52;
     const g = mk('g', { class: 'node ' + (n.cls || ''), transform: `translate(${n.x - w / 2},${n.y - h / 2})` }, gN);
-    mk('rect', { width: w, height: h, rx: n.cls === 'cloud' ? 19 : 7 }, g);
-    n.st = mk('circle', { cx: 12, cy: 13, r: 3.5, class: 'st', fill: n.cls === 'cloud' ? 'var(--violet)' : 'var(--green)' }, g);
-    mk('text', { x: 21, y: 17, class: 'lbl' }, g).textContent = n.label;
-    mk('text', { x: 12, y: 30, class: 'sub' }, g).textContent = n.sub;
+    mk('rect', { width: w, height: h, rx: 12, class: 'card' }, g);
+    mk('rect', { x: 9, y: 9, width: 34, height: 34, rx: 9, class: 'ict' }, g);
+    mk('path', { d: ICON[n.ic], transform: 'translate(14,14) scale(1)', class: 'icp' }, g);
+    mk('text', { x: 52, y: 23, class: 'lbl' }, g).textContent = n.label;
+    mk('text', { x: 52, y: 39, class: 'sub' }, g).textContent = n.sub;
+    n.st = mk('circle', { cx: w - 13, cy: 13, r: 4, class: 'st', fill: n.cls && n.cls.includes('cloud') ? '#7c3aed' : '#10b981' }, g);
     n.el = g;
   });
 
@@ -61,7 +79,7 @@
   [...spokes, ...clouds].forEach((s, i) => {
     for (let j = 0; j < 2; j++) flows.push({
       site: s, t: (i * .23 + j * .5) % 1, dir: j ? -1 : 1, speed: .28 + (i % 3) * .04,
-      el: mk('circle', { r: 3.2, class: 'pkt', fill: clouds.includes(s) ? 'var(--violet)' : 'var(--amber)' }, gP)
+      el: mk('circle', { r: 3.6, class: 'pkt ' + (clouds.includes(s) ? 'pv' : 'pb') }, gP)
     });
   });
   const activeLink = site => { const ls = L.filter(l => l.site === site && l.up); return ls.find(l => l.kind === 'isp1' && !l.deg) || ls.find(l => l.kind === 'isp2') || ls[0] || null; };
@@ -82,17 +100,23 @@
     L.forEach(l => {
       l.el.classList.toggle('down', !l.up);
       l.el.classList.toggle('standby', l.up && l.kind !== 'tun' && activeLink(l.site) !== l);
+      l.el.classList.toggle('deg', l.up && !!l.deg);
     });
     spokes.forEach(s => {
       const up = L.filter(l => l.site === s && l.up), n = N[s];
       n.el.classList.toggle('isolated', up.length === 0);
       n.el.classList.toggle('degraded', up.length === 1);
-      n.st.setAttribute('fill', up.length === 2 ? 'var(--green)' : up.length ? 'var(--amber)' : 'var(--red)');
+      n.st.setAttribute('fill', up.length === 2 ? '#10b981' : up.length ? '#f59e0b' : '#ef4444');
       if (up.length < 2) issues++;
+    });
+    ['I1', 'I2'].forEach(k => {
+      const ls = L.filter(l => l.via === k), dn = ls.filter(l => !l.up).length, dg = ls.filter(l => l.up && l.deg).length;
+      N[k].st.setAttribute('fill', dn === ls.length ? '#ef4444' : dn || dg ? '#f59e0b' : '#10b981');
+      N[k].el.classList.toggle('isolated', dn === ls.length);
     });
     clouds.forEach(c => {
       const up = L.find(l => l.site === c).up;
-      N[c].st.setAttribute('fill', up ? 'var(--violet)' : 'var(--red)');
+      N[c].st.setAttribute('fill', up ? '#7c3aed' : '#ef4444');
       N[c].el.classList.toggle('isolated', !up);
       if (!up) issues++;
     });
@@ -106,7 +130,7 @@
     const lt = $('#liveTxt');
     const dg = L.filter(l => l.up && l.deg).length;
     lt.textContent = issues ? `${issues} ${t('degraded', 'dégradé(s)')}` : dg ? `${dg} ${t('out of SLA', 'hors SLA')}` : t('all paths up', 'tous les chemins actifs');
-    lt.parentElement.style.color = issues || dg ? 'var(--amber)' : 'var(--green)';
+    lt.parentElement.style.color = issues || dg ? '#f59e0b' : '#10b981';
   };
 
   const toggle = (l, quiet) => {
@@ -180,9 +204,8 @@
     const l = activeLink(f.site);
     if (!l) { f.el.style.opacity = 0; return; }
     f.el.style.opacity = 1;
-    const p = f.dir > 0 ? f.t : 1 - f.t, g = l.g;
-    f.el.setAttribute('cx', g.x1 + (g.x2 - g.x1) * p);
-    f.el.setAttribute('cy', g.y1 + (g.y2 - g.y1) * p);
+    const p = f.dir > 0 ? f.t : 1 - f.t, pt = l.el.getPointAtLength(p * l.len);
+    f.el.setAttribute('cx', pt.x); f.el.setAttribute('cy', pt.y);
   };
   let onScreen = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }).observe(svg);
