@@ -73,6 +73,252 @@ def sdwan(x):
   </div>
 </div>"""
 
+    # ───────────── extra engineering detail ─────────────
+    X = {}
+    X["scope"] = (t("Scope", "Périmètre"), f"""
+<h2>{t('Scope, stakeholders &amp; constraints', 'Périmètre, parties prenantes &amp; contraintes')}</h2>
+{table([t('Item', 'Élément'), t('Detail', 'Détail')],
+       [[t('Sites', 'Sites'), t('HQ (hub) + 3 branches (spokes) on a multisite industrial network', 'Siège (hub) + 3 agences (spokes) sur un réseau industriel multisite')],
+        [t('Devices', 'Équipements'), 'FG-200E (HQ) · 2 × FG-100F · 1 × FG-60F · FortiManager · FortiAnalyzer'],
+        [t('Underlay', 'Underlay'), t('Two internet links per site (ISP-1 primary, ISP-2 backup) replacing MPLS + static routes', 'Deux liens internet par site (ISP-1 principal, ISP-2 secours) en remplacement du MPLS + routes statiques')],
+        [t('Team', 'Équipe'), t('4 technicians + 2 engineers, led by me as network security project lead', '4 techniciens + 2 ingénieurs, encadrés par moi en tant que chef de projet sécurité réseau')],
+        [t('Out of scope', 'Hors périmètre'), t('LAN redesign, Wi-Fi, server migration, telephony platform changes', 'Refonte LAN, Wi-Fi, migration serveurs, changement de plateforme téléphonique')]])}
+<h3>{t('Constraints', 'Contraintes')}</h3>
+{bullets([t('<strong>Production lines must not stop:</strong> every change in night or weekend windows, with a tested rollback.', '<strong>Les lignes de production ne doivent pas s’arrêter :</strong> chaque changement en fenêtre de nuit ou de week-end, avec retour arrière testé.'),
+          t('<strong>Mixed link quality:</strong> ISP-2 at the smallest site is only 20 Mb/s, so probes and BGP timers had to be gentle.', '<strong>Qualité de liens hétérogène :</strong> ISP-2 sur le plus petit site ne fait que 20 Mb/s, il fallait donc des sondes et des timers BGP mesurés.'),
+          t('<strong>Existing hardware:</strong> reuse the FortiGates already in place, no new appliance budget.', '<strong>Matériel existant :</strong> réutiliser les FortiGate déjà en place, sans budget pour de nouveaux boîtiers.'),
+          t('<strong>Operations handover:</strong> the NOC team had to run it without me afterwards, so documentation was part of the deliverable.', '<strong>Passation à l’exploitation :</strong> l’équipe NOC devait l’exploiter sans moi ensuite, la documentation faisait donc partie du livrable.')])}
+<h3>{t('Who was involved (RACI)', 'Qui était impliqué (RACI)')}</h3>
+{table([t('Activity', 'Activité'), t('Project lead (me)', 'Chef de projet (moi)'), t('Network engineers', 'Ingénieurs réseau'), t('Technicians', 'Techniciens'), t('IT manager', 'Responsable IT'), t('ISPs', 'Opérateurs')],
+       [[t('Design (HLD / LLD)', 'Conception (HLD / LLD)'), 'A / R', 'C', 'I', 'C', '—'],
+        [t('Lab build &amp; tests', 'Maquette &amp; tests'), 'A', 'R', 'C', 'I', '—'],
+        [t('Change approval', 'Validation du changement'), 'R', 'I', 'I', 'A', 'I'],
+        [t('Cutover execution', 'Exécution de la bascule'), 'A', 'R', 'R', 'I', 'C'],
+        [t('Link delivery &amp; tests', 'Livraison &amp; tests des liens'), 'A', 'C', 'R', 'I', 'R'],
+        [t('Runbooks &amp; handover', 'Procédures &amp; passation'), 'A / R', 'C', 'C', 'I', '—']])}
+<p class="mono" style="font-size:12.5px;color:var(--muted)">R = {t('responsible', 'réalise')} · A = {t('accountable', 'approuve / responsable final')} · C = {t('consulted', 'consulté')} · I = {t('informed', 'informé')}</p>""")
+
+    X["asis"] = (t("As-is audit", "Audit de l’existant"), f"""
+<h2>{t('As-is audit: what was wrong', 'Audit de l’existant : ce qui n’allait pas')}</h2>
+<p>{t('Before designing anything, I audited the existing WAN: routing tables, firewall policies, link usage and incident history. Each finding was ranked by business impact.', 'Avant toute conception, j’ai audité le WAN existant : tables de routage, politiques de pare-feu, usage des liens et historique des incidents. Chaque constat a été classé par impact métier.')}</p>
+{table(['#', t('Finding', 'Constat'), t('Impact', 'Impact'), t('Severity', 'Sévérité')],
+       [['F-01', t('Failover relied on static routes changed by hand or by slow tracking', 'La bascule reposait sur des routes statiques modifiées à la main ou par un tracking lent'), t('3–5 min outage per link failure', '3 à 5 min de coupure par panne de lien'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-02', t('One active path per site; the second link was idle', 'Un seul chemin actif par site ; le second lien restait inutilisé'), t('Paid bandwidth wasted, no load sharing', 'Bande passante payée et inutilisée, aucun partage de charge'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-03', t('Part of the intersite traffic crossed MPLS unencrypted', 'Une partie du trafic inter-sites traversait le MPLS en clair'), t('Confidentiality risk', 'Risque de confidentialité'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-04', t('No application visibility on the WAN', 'Aucune visibilité applicative sur le WAN'), t('VoIP issues impossible to explain', 'Problèmes VoIP impossibles à expliquer'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-05', t('Broad intersite rules (any service between sites)', 'Règles inter-sites trop larges (tout service entre sites)'), t('Lateral movement possible', 'Mouvement latéral possible'), '<span style="color:var(--red)">' + t('High', 'Haute') + '</span>'],
+        ['F-06', t('Configs edited device by device, no central template', 'Configs modifiées équipement par équipement, sans modèle central'), t('Drift and inconsistent sites', 'Dérive et sites incohérents'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>'],
+        ['F-07', t('Monitoring only checked up/down', 'La supervision ne vérifiait que up/down'), t('Degraded links went unnoticed', 'Les liens dégradés passaient inaperçus'), '<span style="color:var(--amber)">' + t('Medium', 'Moyenne') + '</span>']])}""")
+
+    X["requirements"] = (t("Requirements", "Exigences"), f"""
+<h2>{t('Requirements &amp; acceptance criteria', 'Exigences &amp; critères d’acceptation')}</h2>
+<p>{t('Each requirement maps to at least one test in the validation plan, so "done" was measurable, not a feeling.', 'Chaque exigence est reliée à au moins un test du plan de validation : « terminé » était mesurable, pas une impression.')}</p>
+{table(['ID', t('Requirement', 'Exigence'), t('Acceptance criterion', 'Critère d’acceptation'), t('Test', 'Test')],
+       [['REQ-01', t('Automatic failover on link loss', 'Bascule automatique en cas de perte de lien'), t('Traffic on the backup path in under 3 s', 'Trafic sur le chemin de secours en moins de 3 s'), 'TC-01, TC-02'],
+        ['REQ-02', t('Failover on link degradation, not only loss', 'Bascule sur dégradation, pas seulement sur perte'), t('Steering when latency &gt; 100 ms or loss &gt; 2 %', 'Bascule si latence &gt; 100 ms ou pertes &gt; 2 %'), 'TC-03'],
+        ['REQ-03', t('VoIP keeps working during failover', 'La VoIP fonctionne pendant la bascule'), t('Active call survives with a short glitch only', 'Un appel en cours survit avec seulement une micro-coupure'), 'TC-04'],
+        ['REQ-04', t('All intersite traffic encrypted', 'Tout le trafic inter-sites chiffré'), t('No clear-text flow between sites (packet capture)', 'Aucun flux en clair entre sites (capture de paquets)'), 'TC-07'],
+        ['REQ-05', t('Bulk traffic off the primary link', 'Gros volumes hors du lien principal'), t('Backups and updates use ISP-2 when it is healthy', 'Sauvegardes et mises à jour sur ISP-2 quand il est sain'), 'TC-05'],
+        ['REQ-06', t('Automatic, stable fail-back', 'Retour automatique et stable'), t('Back to ISP-1 after 5 good probes, no flapping', 'Retour sur ISP-1 après 5 sondes OK, sans oscillation'), 'TC-06'],
+        ['REQ-07', t('Least-privilege intersite policy', 'Politique inter-sites au moindre privilège'), t('Only listed services allowed; others logged and denied', 'Seuls les services listés passent ; le reste est journalisé et refusé'), 'TC-08'],
+        ['REQ-08', t('Central management and 90-day logs', 'Gestion centralisée et logs sur 90 jours'), t('All sites from FortiManager; logs in FortiAnalyzer', 'Tous les sites via FortiManager ; logs dans FortiAnalyzer'), 'TC-09'],
+        ['REQ-09', t('A new branch can be added quickly', 'Ajout rapide d’une nouvelle agence'), t('One template + one BGP neighbor on the hub', 'Un modèle + un voisin BGP sur le hub'), 'TC-10']])}""")
+
+    tun = []
+    for n, (site, sh) in enumerate([("Site A", "SITEA"), ("Site B", "SITEB"), ("Site C", "SITEC")]):
+        for k, isp in enumerate(["ISP1", "ISP2"]):
+            net = 2 * n + k + 1
+            tun.append([f'{sh}-{isp}', f'HQ-{isp}', f'10.255.{net}.0/30', f'10.255.{net}.1', f'10.255.{net}.2', '200' if k == 0 else '100'])
+    X["lld"] = (t("Low-level design", "Conception détaillée"), f"""
+<h2>{t('Low-level design', 'Conception détaillée (LLD)')}</h2>
+<h3>{t('Interface plan (every FortiGate)', 'Plan d’interfaces (chaque FortiGate)')}</h3>
+{table([t('Interface', 'Interface'), t('Role', 'Rôle'), t('Addressing', 'Adressage'), t('Notes', 'Remarques')],
+       [['wan1', 'ISP-1 ' + t('(primary)', '(principal)'), t('Public IP from ISP-1', 'IP publique ISP-1'), t('PPPoE on two sites in production', 'PPPoE sur deux sites en production')],
+        ['wan2', 'ISP-2 ' + t('(backup)', '(secours)'), t('Public IP from ISP-2', 'IP publique ISP-2'), t('Ubiquiti radio / xDSL depending on site', 'Radio Ubiquiti / xDSL selon le site')],
+        ['internal', 'LAN', '10.&lt;site&gt;.0.0/16', t('OSPF area 0 towards the core switch', 'OSPF area 0 vers le cœur de réseau')],
+        ['mgmt', t('Management', 'Administration'), '10.&lt;site&gt;.254.0/24', t('FortiManager / FortiAnalyzer reachability', 'Joignabilité FortiManager / FortiAnalyzer')],
+        ['loopback0', t('Router ID / probes source', 'Router ID / source des sondes'), '10.&lt;site&gt;.255.1/32', t('Stable ID, independent of links', 'Identifiant stable, indépendant des liens')]])}
+<h3>{t('Overlay tunnels (all sites)', 'Tunnels overlay (tous les sites)')}</h3>
+{table([t('Hub tunnel', 'Tunnel hub'), t('Spoke tunnel', 'Tunnel agence'), t('Subnet', 'Sous-réseau'), 'HQ', 'Spoke', 'local-pref'], tun)}
+<h3>{t('Naming conventions', 'Conventions de nommage')}</h3>
+{table([t('Object', 'Objet'), t('Pattern', 'Format'), t('Example', 'Exemple')],
+       [[t('Tunnel (spoke side)', 'Tunnel (côté agence)'), 'HQ-&lt;ISP&gt;', 'HQ-ISP1'], [t('Tunnel (hub side)', 'Tunnel (côté hub)'), '&lt;SITE&gt;-&lt;ISP&gt;', 'SITEB-ISP2'],
+        [t('Health check', 'Sonde SLA'), 'SLA-&lt;CLASS&gt;', 'SLA-VOIP'], [t('SD-WAN rule', 'Règle SD-WAN'), '&lt;APP&gt;-&lt;BEHAVIOUR&gt;', 'VoIP-Preferred-ISP1'],
+        [t('Address group', 'Groupe d’adresses'), 'GRP-&lt;ROLE&gt;', 'GRP-VOIP-SERVERS'], [t('Route map', 'Route-map'), 'RM-&lt;PEER&gt;-&lt;DIR&gt;', 'RM-ISP1-IN']])}""")
+
+    X["ipsec"] = (t("IPsec parameters", "Paramètres IPsec"), f"""
+<h2>{t('IPsec parameters and why', 'Paramètres IPsec et justification')}</h2>
+{table([t('Parameter', 'Paramètre'), t('Value', 'Valeur'), t('Why', 'Pourquoi')],
+       [['IKE', 'v2', t('Fewer messages, built-in DPD and NAT-T, better rekey behaviour', 'Moins d’échanges, DPD et NAT-T intégrés, meilleur renouvellement des clés')],
+        [t('Phase 1 proposal', 'Proposition phase 1'), 'AES-256 / SHA-256', t('Strong and hardware-accelerated on FortiGate', 'Robuste et accéléré matériellement sur FortiGate')],
+        [t('DH group', 'Groupe DH'), '14 (2048-bit)', t('Minimum acceptable today; supported by every model in the estate', 'Minimum acceptable aujourd’hui ; supporté par tous les modèles du parc')],
+        [t('Phase 2', 'Phase 2'), t('AES-256 / SHA-256, PFS group 14', 'AES-256 / SHA-256, PFS groupe 14'), t('A compromised key does not expose earlier sessions', 'Une clé compromise n’expose pas les sessions passées')],
+        [t('Lifetimes', 'Durées de vie'), 'P1 86 400 s · P2 3 600 s', t('Frequent data-key rotation without constant renegotiation', 'Rotation fréquente des clés sans renégociation permanente')],
+        ['DPD', t('on-idle, 3 × 5 s', 'on-idle, 3 × 5 s'), t('Backup detection if probes and BFD both miss a failure', 'Détection de secours si sondes et BFD ratent une panne')],
+        [t('Mode', 'Mode'), 'route-based', t('BGP, SD-WAN and policies sit on top of the tunnel interfaces', 'BGP, SD-WAN et politiques s’appuient sur les interfaces tunnel')],
+        [t('Authentication', 'Authentification'), t('PSK per tunnel (32+ chars)', 'PSK par tunnel (32+ caractères)'), t('Simple to run; certificates planned as a next step', 'Simple à exploiter ; certificats prévus en étape suivante')]])}""")
+
+    X["rules"] = (t("SD-WAN rules", "Règles SD-WAN"), f"""
+<h2>{t('SD-WAN health checks and rules', 'Sondes SLA et règles SD-WAN')}</h2>
+<h3>{t('Health checks', 'Sondes SLA')}</h3>
+{table([t('Name', 'Nom'), t('Target', 'Cible'), t('Protocol', 'Protocole'), t('Interval × fail / recover', 'Intervalle × échec / retour'), t('SLA thresholds', 'Seuils SLA')],
+       [['SLA-VOIP', t('HQ voice gateway', 'Passerelle voix du siège'), 'ping', '500 ms × 3 / 5', t('latency 100 ms · jitter 20 ms · loss 2 %', 'latence 100 ms · gigue 20 ms · pertes 2 %')],
+        ['SLA-APPS', t('HQ application server', 'Serveur applicatif du siège'), 'http', '1 s × 3 / 5', t('latency 150 ms · loss 3 %', 'latence 150 ms · pertes 3 %')],
+        ['SLA-INET', t('Two public resolvers', 'Deux résolveurs publics'), 'dns', '1 s × 5 / 5', t('loss 5 %', 'pertes 5 %')]])}
+<h3>{t('Rules (evaluated top to bottom)', 'Règles (évaluées de haut en bas)')}</h3>
+{table(['#', t('Traffic', 'Trafic'), t('Strategy', 'Stratégie'), t('Preferred → fallback', 'Préféré → secours'), t('Health check', 'Sonde')],
+       [['1', 'VoIP (SIP/RTP)', t('SLA (manual priority)', 'SLA (priorité manuelle)'), 'ISP-1 → ISP-2', 'SLA-VOIP'],
+        ['2', t('Business apps (ERP, RDP, file shares)', 'Applications métier (ERP, RDP, partages)'), t('Best quality: latency', 'Meilleure qualité : latence'), t('lowest latency member', 'membre à plus faible latence'), 'SLA-APPS'],
+        ['3', t('Backups, updates, bulk transfers', 'Sauvegardes, mises à jour, transferts'), t('SLA (manual priority)', 'SLA (priorité manuelle)'), 'ISP-2 → ISP-1', 'SLA-INET'],
+        ['4', t('Internet (backhauled to HQ)', 'Internet (via le siège)'), t('Lowest cost (SLA)', 'Coût le plus bas (SLA)'), 'ISP-1 → ISP-2', 'SLA-INET'],
+        ['—', t('Anything else', 'Tout le reste'), t('Implicit rule: ECMP by source IP', 'Règle implicite : ECMP par IP source'), t('both members', 'les deux membres'), '—']])}
+{note(t('Why VoIP uses a manual priority instead of "best quality": best-quality mode can move a call between links when latency changes by a few milliseconds. Pinning VoIP to ISP-1 while it meets the SLA keeps calls stable.', 'Pourquoi la VoIP utilise une priorité manuelle plutôt que « meilleure qualité » : ce mode peut déplacer un appel d’un lien à l’autre pour quelques millisecondes d’écart. Garder la VoIP sur ISP-1 tant qu’il respecte la SLA stabilise les appels.'))}""")
+
+    X["routing"] = (t("Routing design", "Conception du routage"), f"""
+<h2>{t('Routing design', 'Conception du routage')}</h2>
+{table([t('Element', 'Élément'), t('Design', 'Conception')],
+       [['BGP', t('eBGP over each tunnel: hub AS65001, one private AS per site (65002–65004)', 'eBGP dans chaque tunnel : hub AS65001, un AS privé par site (65002–65004)')],
+        [t('Timers', 'Timers'), t('keepalive 10 s / hold 30 s, BFD 300 ms × 3', 'keepalive 10 s / hold 30 s, BFD 300 ms × 3')],
+        [t('Spoke advertises', 'L’agence annonce'), t('Its own /16 only (prefix list out)', 'Uniquement son /16 (prefix-list en sortie)')],
+        [t('Hub advertises', 'Le hub annonce'), t('Default route (internet backhaul) + 10.0.0.0/8 summary', 'Route par défaut (internet via siège) + agrégat 10.0.0.0/8')],
+        [t('Path preference', 'Préférence de chemin'), t('local-pref 200 on ISP-1 tunnels, 100 on ISP-2 (inbound, spoke side)', 'local-pref 200 sur les tunnels ISP-1, 100 sur ISP-2 (en entrée, côté agence)')],
+        [t('Return path', 'Chemin retour'), t('Hub prepends its AS once on ISP-2 sessions so returns also prefer ISP-1', 'Le hub ajoute son AS une fois sur les sessions ISP-2 pour que le retour préfère aussi ISP-1')],
+        [t('Into the LAN', 'Vers le LAN'), t('BGP redistributed into OSPF as E2, metric 20, tag 65000', 'BGP redistribué dans OSPF en E2, métrique 20, tag 65000')],
+        [t('Loop prevention', 'Prévention des boucles'), t('Routes tagged 65000 are denied when redistributing OSPF back into BGP', 'Les routes taguées 65000 sont refusées lors de la redistribution d’OSPF vers BGP')]])}
+<h3>{t('Hub: neighbors and outbound filtering', 'Hub : voisins et filtrage en sortie')}</h3>
+{code('FortiOS 7.4 · FG-HQ', '''
+config router prefix-list
+    edit "PL-TO-SPOKES"
+        config rule
+            edit 1
+                set prefix 0.0.0.0 0.0.0.0
+            next
+            edit 2
+                set prefix 10.0.0.0 255.0.0.0
+            next
+        end
+    next
+end
+config router route-map
+    edit "RM-ISP2-OUT"
+        config rule
+            edit 1
+                set set-aspath "65001"
+            next
+        end
+    next
+end
+config router bgp
+    set as 65001
+    set router-id 10.1.255.1
+    set keepalive-timer 10
+    set holdtime-timer 30
+    config neighbor
+        edit "10.255.1.2"
+            set remote-as 65002
+            set prefix-list-out "PL-TO-SPOKES"
+            set bfd enable
+        next
+        edit "10.255.2.2"
+            set remote-as 65002
+            set prefix-list-out "PL-TO-SPOKES"
+            set route-map-out "RM-ISP2-OUT"
+            set bfd enable
+        next
+    end
+end''')}""")
+
+    X["qos"] = (t("QoS", "QoS"), f"""
+<h2>{t('Traffic shaping (QoS)', 'Mise en forme du trafic (QoS)')}</h2>
+<p>{t('SD-WAN picks the path; shaping protects voice once traffic is on it, especially on the 20 Mb/s backup links.', 'Le SD-WAN choisit le chemin ; la mise en forme protège la voix une fois le trafic dessus, surtout sur les liens de secours à 20 Mb/s.')}</p>
+{table([t('Class', 'Classe'), t('Traffic', 'Trafic'), t('Priority', 'Priorité'), t('Guaranteed', 'Garanti'), t('Maximum', 'Maximum'), 'DSCP'],
+       [['Voice', 'SIP / RTP', t('High', 'Haute'), '2 Mb/s', '—', 'EF (46)'],
+        ['Business', 'ERP, RDP, SMB', t('Medium', 'Moyenne'), '30 %', '—', 'AF31 (26)'],
+        ['Default', t('Web, other', 'Web, autres'), t('Medium', 'Moyenne'), '—', '—', '0'],
+        ['Bulk', t('Backups, updates', 'Sauvegardes, mises à jour'), t('Low', 'Basse'), '—', t('60 % of the link', '60 % du lien'), 'CS1 (8)']])}""")
+
+    X["migration"] = (t("Migration plan", "Plan de migration"), f"""
+<h2>{t('Migration plan &amp; cutover runbook', 'Plan de migration &amp; procédure de bascule')}</h2>
+<h3>{t('Phases', 'Phases')}</h3>
+{table([t('Phase', 'Phase'), t('Content', 'Contenu'), t('Exit criterion', 'Critère de sortie')],
+       [['0', t('Lab: full replica in EVE-NG, all tests run', 'Lab : maquette complète sous EVE-NG, tous les tests passés'), t('Test plan 100 % green', 'Plan de tests 100 % vert')],
+        ['1', t('Second ISP links delivered and tested at every site', 'Seconds liens FAI livrés et testés sur chaque site'), t('Throughput and latency baseline recorded', 'Débit et latence de référence relevés')],
+        ['2', t('HQ hub: tunnels, BGP, policies (MPLS still in place)', 'Hub du siège : tunnels, BGP, politiques (MPLS toujours en place)'), t('Hub stable 48 h', 'Hub stable 48 h')],
+        ['3', t('Pilot: smallest branch (Site C) moved to SD-WAN', 'Pilote : la plus petite agence (site C) passée en SD-WAN'), t('One week without incident', 'Une semaine sans incident')],
+        ['4', t('Sites A and B, one per night', 'Sites A et B, un par nuit'), t('Same post-checks as the pilot', 'Mêmes vérifications que le pilote')],
+        ['5', t('Remove old static routes and MPLS policies', 'Suppression des anciennes routes statiques et politiques MPLS'), t('As-built documentation signed off', 'Documentation finale validée')]])}
+<h3>{t('Cutover runbook (one branch)', 'Procédure de bascule (une agence)')}</h3>
+{table(['T', t('Step', 'Étape'), t('Check', 'Vérification')],
+       [['D-7', t('Change request approved, users informed', 'Demande de changement approuvée, utilisateurs informés'), t('Approval reference', 'Référence d’approbation')],
+        ['D-1', t('Config backup + FortiManager revision; policy package installed in preview', 'Sauvegarde config + révision FortiManager ; package de politiques en prévisualisation'), t('Preview shows only expected changes', 'La prévisualisation ne montre que les changements attendus')],
+        ['T+0', t('Push the template from FortiManager', 'Déploiement du modèle depuis FortiManager'), t('Install log without errors', 'Journal d’installation sans erreur')],
+        ['T+5', t('Tunnels and BGP', 'Tunnels et BGP'), '<code>diagnose vpn tunnel list</code> · <code>get router info bgp summary</code>'],
+        ['T+10', t('SD-WAN members and SLA', 'Membres SD-WAN et SLA'), '<code>diagnose sys sdwan health-check</code>'],
+        ['T+15', t('Move the default route from static to SD-WAN', 'Passage de la route par défaut du statique au SD-WAN'), t('Traceroute to HQ goes through the tunnel', 'Le traceroute vers le siège passe par le tunnel')],
+        ['T+20', t('User tests: call HQ, open ERP, copy a file', 'Tests utilisateurs : appel vers le siège, ouverture ERP, copie de fichier'), t('All pass', 'Tous réussis')],
+        ['T+30', t('Failover test: unplug wan1, then plug it back', 'Test de bascule : débrancher wan1 puis le rebrancher'), t('Call stays up; fail-back after 5 probes', 'L’appel tient ; retour après 5 sondes')],
+        ['T+45', t('Go / no-go and close the change', 'Go / no-go et clôture du changement'), t('Monitoring green in PRTG', 'Supervision verte dans PRTG')]])}
+<h3>{t('Rollback (under 10 minutes)', 'Retour arrière (moins de 10 minutes)')}</h3>
+{steps([(t('Trigger', 'Déclencheur'), t('Any post-check fails and cannot be fixed within 15 minutes.', 'Une vérification échoue et ne peut pas être corrigée en 15 minutes.')),
+        (t('Restore', 'Restauration'), t('Re-install the previous FortiManager revision; the static default route returns with it.', 'Réinstallation de la révision FortiManager précédente ; la route statique par défaut revient avec elle.')),
+        (t('Verify', 'Vérification'), t('Traffic back on the old path, users confirm, incident written up for the next attempt.', 'Trafic revenu sur l’ancien chemin, confirmation des utilisateurs, incident documenté pour la tentative suivante.'))])}""")
+
+    X["risks"] = (t("Risk register", "Registre des risques"), f"""
+<h2>{t('Risk register', 'Registre des risques')}</h2>
+{table([t('Risk', 'Risque'), t('Likelihood', 'Probabilité'), t('Impact', 'Impact'), t('Mitigation', 'Mitigation')],
+       [[t('Second ISP delivered late', 'Second FAI livré en retard'), t('Medium', 'Moyenne'), t('High', 'Haut'), t('Ordered first; pilot on the site whose link arrived first', 'Commandé en premier ; pilote sur le site dont le lien est arrivé d’abord')],
+        [t('Lab differs from production (PPPoE, NAT)', 'Lab différent de la production (PPPoE, NAT)'), t('High', 'Haute'), t('Medium', 'Moyen'), t('Production-specific layer in FortiManager; pilot site first', 'Couche propre à la production dans FortiManager ; site pilote d’abord')],
+        [t('BGP flapping on small links', 'Flaps BGP sur les petits liens'), t('Medium', 'Moyenne'), t('High', 'Haut'), t('Conservative timers + BFD; shaping keeps headroom for control traffic', 'Timers prudents + BFD ; la mise en forme réserve de la place au trafic de contrôle')],
+        [t('Routing loop at redistribution', 'Boucle de routage à la redistribution'), t('Low', 'Faible'), t('High', 'Haut'), t('Route tagging, tested in the lab', 'Marquage des routes, testé en lab')],
+        [t('Cutover overruns the window', 'La bascule dépasse la fenêtre'), t('Low', 'Faible'), t('High', 'Haut'), t('Timed runbook, go/no-go at T+45, 10-minute rollback', 'Procédure chronométrée, go/no-go à T+45, retour arrière en 10 minutes')],
+        [t('Knowledge stays with one person', 'Le savoir reste chez une seule personne'), t('Medium', 'Moyenne'), t('Medium', 'Moyen'), t('Technicians ran the pilot steps; runbooks and training before handover', 'Les techniciens ont exécuté les étapes du pilote ; procédures et formation avant passation')]])}""")
+
+    X["tests"] = (t("Test plan", "Plan de tests"), f"""
+<h2>{t('Test plan (EVE-NG, then pilot site)', 'Plan de tests (EVE-NG, puis site pilote)')}</h2>
+{table(['ID', t('Test', 'Test'), t('Method', 'Méthode'), t('Expected', 'Attendu'), t('Result', 'Résultat')],
+       [['TC-01', t('ISP-1 hard failure', 'Panne franche ISP-1'), t('Shut wan1', 'Shutdown de wan1'), t('Traffic on ISP-2 &lt; 3 s', 'Trafic sur ISP-2 &lt; 3 s'), '<span style="color:var(--green)">≈1.5 s</span>'],
+        ['TC-02', t('ISP-1 tunnel down only', 'Seul le tunnel ISP-1 tombe'), t('Block UDP 500/4500 upstream', 'Blocage UDP 500/4500 en amont'), t('BGP withdraw, BFD &lt; 1 s', 'Retrait BGP, BFD &lt; 1 s'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-03', t('ISP-1 degraded', 'ISP-1 dégradé'), t('Add 150 ms + 5 % loss (netem)', 'Ajout de 150 ms + 5 % de pertes (netem)'), t('VoIP moves to ISP-2', 'La VoIP passe sur ISP-2'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-04', t('Call during failover', 'Appel pendant la bascule'), t('SIP call, then TC-01', 'Appel SIP, puis TC-01'), t('Call stays up', 'L’appel tient'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-05', t('Bulk traffic placement', 'Placement des gros volumes'), t('Start a backup job', 'Lancement d’une sauvegarde'), t('Runs on ISP-2', 'Passe par ISP-2'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-06', t('Fail-back and flapping', 'Retour et oscillation'), t('Restore wan1, toggle it 3 times', 'Rétablir wan1, le basculer 3 fois'), t('Back after 5 probes, no flap', 'Retour après 5 sondes, sans oscillation'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-07', t('Encryption', 'Chiffrement'), t('Capture on wan1/wan2', 'Capture sur wan1/wan2'), t('Only ESP / IKE visible', 'Seuls ESP / IKE visibles'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-08', t('Policy enforcement', 'Application de la politique'), t('Try a non-listed port between sites', 'Essai d’un port non listé entre sites'), t('Denied and logged', 'Refusé et journalisé'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-09', t('Central logs', 'Logs centralisés'), t('Generate traffic, search FortiAnalyzer', 'Génération de trafic, recherche dans FortiAnalyzer'), t('Sessions visible from every site', 'Sessions visibles depuis chaque site'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
+        ['TC-10', t('Add a branch', 'Ajout d’une agence'), t('Deploy a 4th spoke from the template', 'Déploiement d’une 4ᵉ agence depuis le modèle'), t('Up with one hub neighbor added', 'Opérationnelle avec un seul voisin ajouté au hub'), '<span style="color:var(--green)">' + t('pass (lab)', 'OK (lab)') + '</span>']])}""")
+
+    X["monitoring"] = (t("Monitoring", "Supervision"), f"""
+<h2>{t('Monitoring &amp; alerting', 'Supervision &amp; alertes')}</h2>
+{table([t('What', 'Quoi'), t('Tool', 'Outil'), t('Alert when', 'Alerte si'), t('Severity', 'Sévérité')],
+       [[t('SLA status per member', 'État SLA par membre'), 'FortiAnalyzer · SD-WAN events', t('member out of SLA &gt; 2 min', 'membre hors SLA &gt; 2 min'), t('Warning', 'Avertissement')],
+        [t('Member dead', 'Membre mort'), t('SNMP trap + FortiAnalyzer', 'Trap SNMP + FortiAnalyzer'), t('immediately', 'immédiatement'), t('High', 'Haute')],
+        [t('BGP neighbor down', 'Voisin BGP tombé'), t('PRTG SNMP sensor', 'Capteur SNMP PRTG'), t('&gt; 60 s', '&gt; 60 s'), t('High', 'Haute')],
+        [t('Both members down (site isolated)', 'Les deux membres tombés (site isolé)'), 'PRTG + GLPI', t('immediately', 'immédiatement'), t('Disaster', 'Critique')],
+        [t('Link usage', 'Utilisation des liens'), t('PRTG traffic sensors', 'Capteurs de trafic PRTG'), t('&gt; 85 % for 15 min', '&gt; 85 % pendant 15 min'), t('Warning', 'Avertissement')],
+        [t('Latency / loss trend', 'Tendance latence / pertes'), t('FortiAnalyzer weekly report', 'Rapport hebdomadaire FortiAnalyzer'), t('reviewed every Monday', 'revu chaque lundi'), '—']])}""")
+
+    X["troubleshooting"] = (t("Troubleshooting", "Dépannage"), f"""
+<h2>{t('Troubleshooting guide for the NOC', 'Guide de dépannage pour le NOC')}</h2>
+{table([t('Symptom', 'Symptôme'), t('First check', 'Première vérification'), t('Likely cause → fix', 'Cause probable → correction')],
+       [[t('Site on ISP-2 although ISP-1 is up', 'Site sur ISP-2 alors qu’ISP-1 est actif'), '<code>diagnose sys sdwan health-check</code>', t('ISP-1 out of SLA (latency/loss) → open a ticket with ISP-1', 'ISP-1 hors SLA (latence/pertes) → ticket auprès d’ISP-1')],
+        [t('Tunnel up, no traffic', 'Tunnel actif, pas de trafic'), '<code>get router info bgp summary</code>', t('BGP not established or no prefixes → check prefix lists and route maps', 'BGP non établi ou aucun préfixe → vérifier prefix-lists et route-maps')],
+        [t('Tunnel does not come up', 'Le tunnel ne monte pas'), '<code>diagnose debug application ike -1</code>', t('Proposal or PSK mismatch, or UDP 500/4500 blocked → align phase 1, check the ISP', 'Proposition ou PSK différente, ou UDP 500/4500 bloqué → aligner la phase 1, vérifier le FAI')],
+        [t('Calls choppy, links up', 'Appels hachés, liens actifs'), t('SLA jitter graph', 'Graphe de gigue SLA'), t('Jitter just below threshold → lower jitter threshold or check shaping', 'Gigue juste sous le seuil → baisser le seuil de gigue ou vérifier la mise en forme')],
+        [t('Traffic flaps between links', 'Le trafic oscille entre les liens'), '<code>diagnose sys sdwan service</code>', t('Recovery too fast → raise recoverytime', 'Retour trop rapide → augmenter recoverytime')],
+        [t('Large transfers fail, pings work', 'Gros transferts en échec, pings OK'), t('ping with DF bit and size 1400', 'ping avec DF et taille 1400'), t('MTU over IPsec → set tcp-mss on the tunnel', 'MTU sur IPsec → régler tcp-mss sur le tunnel')]])}""")
+
+    X["deliverables"] = (t("Deliverables", "Livrables"), f"""
+<h2>{t('Documentation delivered', 'Documentation livrée')}</h2>
+{table([t('Document', 'Document'), t('Content', 'Contenu'), t('Audience', 'Public')],
+       [['HLD', t('Target architecture, design choices, requirements', 'Architecture cible, choix de conception, exigences'), t('IT manager, engineers', 'Responsable IT, ingénieurs')],
+        ['LLD', t('Interfaces, IP plan, tunnels, BGP, SD-WAN rules, policies', 'Interfaces, plan IP, tunnels, BGP, règles SD-WAN, politiques'), t('Engineers', 'Ingénieurs')],
+        [t('Test report', 'Rapport de tests'), t('TC-01 to TC-10 with evidence (captures, outputs)', 'TC-01 à TC-10 avec preuves (captures, sorties)'), t('IT manager', 'Responsable IT')],
+        [t('Cutover runbook', 'Procédure de bascule'), t('Timed steps, checks, rollback', 'Étapes chronométrées, vérifications, retour arrière'), t('Engineers, technicians', 'Ingénieurs, techniciens')],
+        [t('Operations guide', 'Guide d’exploitation'), t('Daily checks, alerts, troubleshooting table', 'Contrôles quotidiens, alertes, tableau de dépannage'), 'NOC'],
+        [t('As-built', 'Dossier final'), t('Final configs from FortiManager, diagrams', 'Configs finales depuis FortiManager, schémas'), t('All', 'Tous')]])}""")
+
+    ORDER = ["overview", "scope", "asis", "requirements", "architecture", "lld", "design", "ipsec", "rules", "routing", "qos", "security", "config",
+             "implementation", "migration", "risks", "tests", "validation", "monitoring", "lessons", "operations", "troubleshooting", "deliverables"]
     sections = [
         ("overview", t("Context", "Contexte"), f"""
 <h2>{t('Context &amp; objectives', 'Contexte &amp; objectifs')}</h2>
@@ -286,7 +532,10 @@ end''')}
         ['<code>get router info bgp summary</code>', t('BGP neighbor state and prefixes received', 'État des voisins BGP et préfixes reçus')],
         ['<code>diagnose vpn tunnel list</code>', t('IPsec SAs, counters and DPD state', 'SA IPsec, compteurs et état DPD')]])}"""),
     ]
-    return sections
+    have = {sid: (sid, lbl, html) for sid, lbl, html in sections}
+    for k, (lbl, html) in X.items():
+        have[k] = (k, lbl, html)
+    return [have[k] for k in ORDER if k in have]
 
 
 # ═════════════════════════ HYBRID CLOUD ═════════════════════════

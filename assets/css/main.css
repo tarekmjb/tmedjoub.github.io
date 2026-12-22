@@ -2088,3 +2088,9 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 .cq-s.prep::before{background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.6);animation:avail 2s infinite}
 @media (max-width:1000px){.cq-row{grid-template-columns:minmax(0,1fr);gap:16px}.cq-lbl{position:static}.cq-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cq-cards{grid-template-columns:minmax(0,1fr)}}
+/* long case studies: the side TOC scrolls on its own */
+.toc-wrap{max-height:calc(100vh - 116px);display:flex;flex-direction:column}
+.toc-wrap .toc{overflow-y:auto;min-height:0;padding-right:6px;scrollbar-width:thin;overscroll-behavior:contain}
+.toc-wrap .toc b{position:sticky;top:0;background:var(--bg);padding-bottom:6px;margin-bottom:4px}
+.toc a{padding-top:4px;padding-bottom:4px}
+.toc-wrap .toc-cta{flex:none}
