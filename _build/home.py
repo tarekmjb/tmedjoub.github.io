@@ -457,15 +457,40 @@ def home(lang, page="index"):
 </section>"""
 
     # ───────── homepage (recruiter-first order) ─────────
-    PLAT = [("Fortinet", t('FortiGate · SD-WAN · HA', 'FortiGate · SD-WAN · HA')), ("Cisco", t('IOS / IOS-XE · routing &amp; switching', 'IOS / IOS-XE · routage &amp; commutation')),
+    STACK = [
+        ("platforms", t('Platforms', 'Plateformes'), [
+            ("FortiGate", t('Firewall · SD-WAN · HA', 'Pare-feu · SD-WAN · HA')), ("FortiManager", t('Central policy &amp; config', 'Politiques &amp; config centralisées')),
+            ("FortiAnalyzer", t('Logs &amp; reporting', 'Logs &amp; rapports')), ("Cisco IOS / IOS-XE", t('Routing &amp; switching', 'Routage &amp; commutation')),
             ("Huawei", t('Routing &amp; switching', 'Routage &amp; commutation')), ("Ubiquiti", t('Backup WAN links', 'Liens WAN de secours')),
-            ("Azure", t('VPN Gateway · BGP', 'VPN Gateway · BGP')), ("AWS", t('Transit Gateway · BGP', 'Transit Gateway · BGP')),
-            ("Zabbix · PRTG", t('Monitoring &amp; alerting', 'Supervision &amp; alertes')), ("EVE-NG", t('Validation before production', 'Validation avant production'))]
+            ("Windows Server", "AD · DNS · DHCP · GPO"), ("Linux", t('Servers &amp; tooling', 'Serveurs &amp; outillage'))]),
+        ("protocols", t('Protocols', 'Protocoles'), [
+            ("OSPF", "L3 · IGP"), ("BGP", "L3 · EGP"), ("EIGRP", "L3 · IGP"), ("MPLS · LDP", "L2.5"), ("MP-BGP VPNv4", "L3VPN"),
+            ("IPsec IKEv1/v2", "VPN"), ("GRE", t('Tunnel', 'Tunnel')), ("BFD", t('Fast detection', 'Détection rapide')),
+            ("HSRP / VRRP", t('Gateway HA', 'Passerelle HA')), ("802.1Q", "L2 · VLAN"), ("STP / RSTP / MSTP", "L2"), ("LACP", "L2 · EtherChannel"),
+            ("PBR", t('Policy routing', 'Routage par politique')), ("IPv6", "L3"), ("SNMPv3", t('Monitoring', 'Supervision'))]),
+        ("security", t('Security', 'Sécurité'), [
+            (t('Zone policies &amp; DMZ', 'Politiques par zone &amp; DMZ'), "FortiGate"), ("IDS / IPS", t('Threat prevention', 'Prévention des menaces')),
+            (t('App control', 'Contrôle applicatif'), "FortiGate"), ("ACL", t('Filtering', 'Filtrage')), ("SSL VPN", t('Remote access', 'Accès distant')),
+            ("DHCP snooping", "L2"), ("DAI", t('ARP inspection', 'Inspection ARP')), (t('Segmentation', 'Segmentation'), t('Least privilege', 'Moindre privilège')),
+            (t('Hardening', 'Durcissement'), t('Devices &amp; management plane', 'Équipements &amp; plan de gestion'))]),
+        ("cloud", "Cloud", [
+            ("Azure VPN Gateway", t('Route-based · BGP', 'Route-based · BGP')), ("AWS Transit Gateway", t('VPN attachments · BGP', 'Attaches VPN · BGP')),
+            ("Aviatrix", t('Multicloud networking', 'Réseau multicloud')), (t('BGP route filtering', 'Filtrage BGP'), t('Prefix lists in &amp; out', 'Prefix-lists entrée &amp; sortie')),
+            (t('MSS clamping', 'Ajustement du MSS'), t('IPsec MTU issues', 'Problèmes de MTU IPsec'))]),
+        ("tools", t('Tools &amp; automation', 'Outils &amp; automatisation'), [
+            ("Zabbix", t('SNMPv3 monitoring', 'Supervision SNMPv3')), ("PRTG", t('WAN &amp; latency sensors', 'Capteurs WAN &amp; latence')),
+            ("ManageEngine OpManager", t('Network monitoring', 'Supervision réseau')), ("GLPI", t('ITSM · tickets', 'ITSM · tickets')),
+            ("Ansible", t('Backups &amp; standard changes', 'Sauvegardes &amp; changements standard')), ("Bash", t('Scripting', 'Scripts')),
+            ("EVE-NG", t('Validation before production', 'Validation avant production')), ("Wireshark", t('Packet analysis', 'Analyse de paquets'))]),
+    ]
+    tabs_html = ''.join(f'<button type="button" role="tab" class="sx-tab{" on" if n == 0 else ""}" id="sxt-{k}" aria-controls="sxp-{k}" aria-selected="{"true" if n == 0 else "false"}"{"" if n == 0 else " tabindex=\"-1\""}>{lbl}<i>{len(items)}</i><span class="sx-bar"></span></button>' for n, (k, lbl, items) in enumerate(STACK))
+    panels_html = ''.join(f'<ul class="sx-p" role="tabpanel" id="sxp-{k}" aria-labelledby="sxt-{k}"{"" if n == 0 else " hidden"}>' + ''.join(f'<li style="--d:{m * 40}ms"><b>{a}</b><small>{b}</small></li>' for m, (a, b) in enumerate(items)) + '</ul>' for n, (k, lbl, items) in enumerate(STACK))
     platforms = f"""
-<section class="vs" aria-label="{t('Platforms', 'Plateformes')}">
-  <div class="wrap vs-in">
-    <p class="vs-h">{t('Platforms I design, configure and troubleshoot', 'Les plateformes que je conçois, configure et dépanne')}</p>
-    <ul class="vs-list">{''.join(f'<li><b>{n}</b><small>{d}</small></li>' for n, d in PLAT)}</ul>
+<section class="vs sx" aria-label="{t('Technical stack', 'Stack technique')}">
+  <div class="wrap">
+    <div class="sx-head"><p class="vs-h">{t('What I design, configure and troubleshoot', 'Ce que je conçois, configure et dépanne')}</p>
+      <div class="sx-tabs" role="tablist" aria-label="{t('Technical stack', 'Stack technique')}">{tabs_html}</div></div>
+    <div class="sx-body">{panels_html}</div>
   </div>
 </section>"""
 
