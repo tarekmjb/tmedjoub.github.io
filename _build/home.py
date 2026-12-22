@@ -97,14 +97,6 @@ def home(lang, page="index"):
       <figcaption><b>{t('Networks that stay up.', 'Des réseaux fiables et sécurisés.')}</b><a href="demo.html">{t('Simulate a network failure', 'Simuler une panne réseau')} {ico('arrow', 15)}</a></figcaption>
     </figure>
   </div>
-  <div class="wrap">
-    <dl class="bh-stats">
-      <div><dt>4</dt><dd>{t('enterprise sites migrated to SD-WAN', 'sites d’entreprise migrés en SD-WAN')}</dd></div>
-      <div><dt>6</dt><dd>{t('engineers &amp; technicians led', 'ingénieurs &amp; techniciens encadrés')}</dd></div>
-      <div><dt>{t('≈1.5 s', '≈1,5 s')}</dt><dd>{t('SD-WAN failover measured in EVE-NG', 'temps de bascule SD-WAN mesuré en laboratoire')}</dd></div>
-      <div><dt>2</dt><dd>{t('cloud platforms interconnected in lab', 'environnements cloud interconnectés en laboratoire')}</dd></div>
-    </dl>
-  </div>
 </section>"""
 
     # ───────── sticky section nav + technology strip ─────────
@@ -465,6 +457,19 @@ def home(lang, page="index"):
 </section>"""
 
     # ───────── homepage (recruiter-first order) ─────────
+    PLAT = [("Fortinet", t('FortiGate · SD-WAN · HA', 'FortiGate · SD-WAN · HA')), ("Cisco", t('IOS / IOS-XE · routing &amp; switching', 'IOS / IOS-XE · routage &amp; commutation')),
+            ("Huawei", t('Routing &amp; switching', 'Routage &amp; commutation')), ("Ubiquiti", t('Backup WAN links', 'Liens WAN de secours')),
+            ("Azure", t('VPN Gateway · BGP', 'VPN Gateway · BGP')), ("AWS", t('Transit Gateway · BGP', 'Transit Gateway · BGP')),
+            ("Zabbix · PRTG", t('Monitoring &amp; alerting', 'Supervision &amp; alertes')), ("EVE-NG", t('Validation before production', 'Validation avant production'))]
+    platforms = f"""
+<section class="vs" aria-label="{t('Platforms', 'Plateformes')}">
+  <div class="wrap vs-in">
+    <p class="vs-h">{t('Platforms I design, configure and troubleshoot', 'Les plateformes que je conçois, configure et dépanne')}</p>
+    <ul class="vs-list">{''.join(f'<li><b>{n}</b><small>{d}</small></li>' for n, d in PLAT)}</ul>
+  </div>
+</section>"""
+
+
     BADGE = {"sdwan": ("prod", t('Enterprise project', 'Projet en entreprise')), "hybrid-cloud": ("lab", t('Lab project', 'Projet de lab')),
              "mpls-l3vpn": ("design", t('Lab + architecture design', 'Lab + conception')), "lan-optimization": ("design", t('Architecture design', 'Conception d’architecture')),
              "monitoring-stack": ("ops", t('Operational case study', 'Cas d’exploitation'))}
@@ -662,7 +667,7 @@ def home(lang, page="index"):
                     t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
         return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Network and security consulting in Île-de-France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en Île-de-France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
-    body = hero + featured + experience + projects + expert + creds_h + demo_h + consult + contact_h
+    body = hero + platforms + featured + experience + projects + expert + creds_h + demo_h + consult + contact_h
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
 "email":"mailto:%s","url":"%s","address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},
