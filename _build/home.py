@@ -604,15 +604,15 @@ Vl99       99   110 P <span class="g">Active</span>   10.99.10.3
            ("sdwan", t('WAN &amp; connectivity', 'WAN &amp; connectivité'), t('Fortinet SD-WAN · IPsec · GRE · SLA probes · dual ISP · MPLS VPN', 'SD-WAN Fortinet · IPsec · GRE · sondes SLA · double FAI · VPN MPLS'), ("projects/sdwan.html", t('SD-WAN migration', 'Migration SD-WAN'))),
            ("cloud", t('Hybrid cloud', 'Cloud hybride'), "Azure VPN Gateway · AWS Transit Gateway · Aviatrix", ("projects/hybrid-cloud.html", t('Hybrid cloud lab', 'Lab cloud hybride'))),
            ("ops", t('Monitoring &amp; operations', 'Supervision &amp; exploitation'), "Zabbix · PRTG · GLPI · OpManager · SNMPv3", ("projects/monitoring-stack.html", t('Monitoring stack', 'Chaîne de supervision'))),
-           ("tool", t('Automation', 'Automatisation'), "Ansible · Bash · Linux · Windows Server", ("labs/ansible-network.html", t('Ansible lab', 'Lab Ansible'))),
-           ("case", t('Architecture &amp; project management', 'Architecture &amp; gestion de projet'), t('Migration planning · documentation · team leadership · MBA', 'Planification de migration · documentation · management d’équipe · MBA'), ("about.html#experience", t('Experience', 'Expérience'))),
-           ("lab", t('Virtual labs', 'Labs virtuels'), t('EVE-NG · 10 published lab guides', 'EVE-NG · 10 guides de lab publiés'), ("resources.html", t('Lab guides', 'Guides de lab')))]
+           ("auto", t('Automation', 'Automatisation'), "Ansible · Bash · Linux · Windows Server", ("labs/ansible-network.html", t('Ansible lab', 'Lab Ansible'))),
+           ("arch", t('Architecture &amp; project management', 'Architecture &amp; gestion de projet'), t('Migration planning · documentation · team leadership · MBA', 'Planification de migration · documentation · management d’équipe · MBA'), ("about.html#experience", t('Experience', 'Expérience'))),
+           ("vlab", t('Virtual labs', 'Labs virtuels'), t('EVE-NG · 10 published lab guides', 'EVE-NG · 10 guides de lab publiés'), ("resources.html", t('Lab guides', 'Guides de lab')))]
     expert = f"""
 <section class="xb alt-bg" id="expertise">
   <div class="wrap">
     <div class="xhead reveal"><div><span class="xk">{t('Technical expertise', 'Expertise technique')}</span><h2 class="xh">{t('Eight domains, each backed by evidence', 'Huit domaines, chacun appuyé par une preuve')}</h2></div>
       <p>{t('No skill bars: every domain links to a project, a lab or my experience.', 'Pas de barres de compétences : chaque domaine renvoie à un projet, un lab ou mon expérience.')}</p></div>
-    <div class="dm-grid">{''.join(f'<div class="dm reveal"><span class="dm-i">{ico(k, 22)}</span><h3>{ti}</h3><p>{tech}</p><a href="{h}">{lbl} {ico("arrow", 14)}</a></div>' for k, ti, tech, (h, lbl) in DOM)}</div>
+    <div class="dm-grid">{''.join(f'<div class="dm reveal"><span class="dm-i">{ico(k, 26)}</span><h3>{ti}</h3><p>{tech}</p><a href="{h}">{lbl} {ico("arrow", 14)}</a></div>' for k, ti, tech, (h, lbl) in DOM)}</div>
   </div>
 </section>"""
 
