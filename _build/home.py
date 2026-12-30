@@ -311,7 +311,7 @@ def home(lang, page="index"):
       <dl class="glance-row">
         <div><dt>{t('Based in', 'Basé à')}</dt><dd>Paris, France</dd></div>
         <div><dt>{t('Languages', 'Langues')}</dt><dd>{t('French · English', 'Français · Anglais')}</dd></div>
-        <div><dt>{t('Looking for', 'Recherche')}</dt><dd>{t('Network, Security or Cloud role', 'Poste Réseaux, Sécurité ou Cloud')}</dd></div>
+        <div><dt>{t('Available for', 'Disponible pour')}</dt><dd>{t('Freelance assignments in France', 'Missions freelance en France')}</dd></div>
       </dl>
     </div>
     <div id="experience">
@@ -378,7 +378,7 @@ def home(lang, page="index"):
     cta = f"""
 <section class="cta-band">
   <div class="wrap cta-inner reveal">
-    <div><h2>{t('Let’s build a network that stays up.', 'Construisons un réseau qui tient.')}</h2><p>{t('Hiring, planning an audit or migrating to SD-WAN or the cloud? Let’s talk.', 'Un recrutement, un audit ou une migration SD-WAN ou cloud ? Parlons-en.')}</p></div>
+    <div><h2>{t('Let’s build a network that stays up.', 'Construisons un réseau qui tient.')}</h2><p>{t('Planning an audit or migrating to SD-WAN or the cloud? Let’s talk.', 'Un audit ou une migration SD-WAN ou cloud ? Parlons-en.')}</p></div>
     <div class="cta"><a class="btn white lg" href="contact.html">{t('Contact me', 'Me contacter')}</a><a class="btn ghost lg" href="{cv_main}" download>{t('Download CV', 'Télécharger le CV')}</a><a class="btn ghost lg" href="cv.html">{t('Web CV', 'CV web')}</a></div>
   </div>
 </section>"""
@@ -388,7 +388,7 @@ def home(lang, page="index"):
     <div class="reveal">
       <span class="kicker">Contact</span>
       <h2>{t('Let’s talk infrastructure', 'Parlons infrastructure')}</h2>
-      <p class="lead">{t('A role, an audit or a network that needs fixing? I usually reply within one business day.', 'Un poste, un audit ou un réseau à remettre d’aplomb ? Je réponds généralement sous un jour ouvré.')}</p>
+      <p class="lead">{t('An assignment, an audit or a network that needs fixing? I usually reply within one business day.', 'Une mission, un audit ou un réseau à remettre d’aplomb ? Je réponds généralement sous un jour ouvré.')}</p>
       <div class="clinks">
         <a class="clink" href="mailto:{EMAIL}"><span class="ico">{ico('mail')}</span><div><small>EMAIL</small><span>{EMAIL}</span></div><button class="copy" type="button" data-copy="{EMAIL}">{t('copy', 'copier')}</button></a>
         <a class="clink" href="{LINKEDIN}" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg></span><div><small>LINKEDIN</small><span>in/tarek-medjoub</span></div></a>
@@ -404,7 +404,7 @@ def home(lang, page="index"):
         </div>
         <div class="grid2">
           <div><label for="cfOrg">{t('Company', 'Entreprise')}</label><input id="cfOrg" autocomplete="organization"></div>
-          <div><label for="cfTopic">{t('Topic', 'Sujet')}</label><select id="cfTopic"><option>{t('Job opportunity', 'Opportunité de poste')}</option><option>{t('Network / security audit', 'Audit réseau / sécurité')}</option><option>{t('SD-WAN or VPN project', 'Projet SD-WAN ou VPN')}</option><option>{t('Cloud connectivity', 'Connectivité cloud')}</option><option>{t('Something else', 'Autre')}</option></select></div>
+          <div><label for="cfTopic">{t('Topic', 'Sujet')}</label><select id="cfTopic"><option>{t('Freelance assignment', 'Mission freelance')}</option><option>{t('Network / security audit', 'Audit réseau / sécurité')}</option><option>{t('SD-WAN or VPN project', 'Projet SD-WAN ou VPN')}</option><option>{t('Cloud connectivity', 'Connectivité cloud')}</option><option>{t('Something else', 'Autre')}</option></select></div>
         </div>
         <div><label for="cfMsg">Message <span class="req" aria-hidden="true">*</span></label><textarea id="cfMsg" required></textarea></div>
         <button class="btn primary" type="submit" style="justify-self:start">{t('Send message', 'Envoyer le message')} {ico('arrow', 15)}</button>
@@ -718,8 +718,8 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
     contact_h = f"""
 <section class="cta-band" id="contact-cta">
   <div class="wrap cta-inner reveal">
-    <div><h2>{t('Have an opportunity or infrastructure project in mind?', 'Une opportunité ou un projet d’infrastructure ?')}</h2>
-      <p>{t('Open to network engineering roles, security projects and consulting assignments across France. I usually reply within one business day.', 'Ouvert aux postes en ingénierie réseau, aux projets sécurité et aux missions de conseil en France. Réponse en général sous un jour ouvré.')}</p>
+    <div><h2>{t('Have an assignment or infrastructure project in mind?', 'Une mission ou un projet d’infrastructure ?')}</h2>
+      <p>{t('Available for freelance network, security and cloud assignments across France. I usually reply within one business day.', 'Disponible pour des missions freelance en réseau, sécurité et cloud, partout en France. Réponse en général sous un jour ouvré.')}</p>
       <p class="cta-mail"><a href="mailto:{EMAIL}">{EMAIL}</a> · Paris, France</p></div>
     <div class="cta"><a class="btn white lg" href="contact.html">{t('Send a message', 'Envoyer un message')}</a><a class="btn ghost lg" href="{LINKEDIN}" target="_blank" rel="noopener">{t('Connect on LinkedIn', 'Me suivre sur LinkedIn')}</a></div>
   </div>
@@ -748,7 +748,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
 </section>"""
 
     def strip_head(sec):   # drop a section's own heading block when the page header already says it
-        return re.sub(r'<div class="band-head reveal">.*?</div>\n    </div>', '', sec, count=1, flags=re.S)
+        return re.sub(r'<div class="band-head reveal">.*?</p>\n    </div>', '', sec, count=1, flags=re.S)
 
     js_home = f'<script src="{root}assets/js/home.js?v={VER}" defer></script>'
     js_topo = f'<script src="{root}assets/js/topology.js?v={VER}" defer></script>'
@@ -757,14 +757,14 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
         creds_p = creds
         exp_p = expertise.replace('class="band alt" id="expertise"', 'class="band" id="expertise"').replace('    </div>\n  </div>\n</section>', '    </div>\n    ' + PROCESS + '\n  </div>\n</section>', 1)
         body = head(t('About', 'À propos'), t('About &amp; experience', 'Parcours &amp; expérience'),
-                    t('Career path, expertise by domain, certifications and education.', 'Parcours, expertise par domaine, certifications et diplômes.')) + about_p + marquee + exp_p + expert + creds_p + cta
+                    t('Career path, expertise by domain, certifications and education.', 'Parcours, expertise par domaine, certifications et diplômes.')) + about_p + marquee + exp_p + expert + creds_p
         return layout(lang, "about.html", t("About · Tarek Medjoub | Network & Security Engineer", "À propos · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Experience, expertise, certifications and education of Tarek Medjoub, Network & Security Engineer.", "Expérience, expertise, certifications et formation de Tarek Medjoub, ingénieur Réseaux & Sécurité."),
                       body, extra_js=js_home)
     if page == "resources":
         res_p = strip_head(resources).replace('class="band alt" id="resources"', 'class="band" id="resources" style="padding-top:48px"').replace('<div class="res-grid" id="resGrid">', '<div class="res-grid" id="resGrid" data-all>')
         body = head(t('Resource center', 'Centre de ressources'), t('Guides, case studies and tools', 'Guides, études de cas et outils'),
-                    t('Everything I publish, in one place. Lab guides cover topology, configs, verification and break/fix exercises.', 'Tout ce que je publie, au même endroit. Les guides de lab couvrent topologie, configurations, vérifications et exercices de panne.')) + res_p + cta
+                    t('Everything I publish, in one place. Lab guides cover topology, configs, verification and break/fix exercises.', 'Tout ce que je publie, au même endroit. Les guides de lab couvrent topologie, configurations, vérifications et exercices de panne.')) + res_p
         return layout(lang, "resources.html", t("Resources · Tarek MEDJOUB", "Ressources · Tarek MEDJOUB"),
                       t("Case studies, EVE-NG lab guides and free network tools.", "Études de cas, guides de lab EVE-NG et outils réseau gratuits."), body, extra_js=js_home)
     if page == "demo":
@@ -773,18 +773,18 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
         d = re.sub(r'<button class="demo-teaser.*?</button>', '', d, count=1, flags=re.S)
         d = re.sub(r'<button class="btn primary lg" type="button" id="demoLaunch".*?</button>', '', d, count=1, flags=re.S)
         body = head(t('Live demo', 'Démo interactive'), t('SD-WAN failover in action', 'Bascule SD-WAN en direct'),
-                    t('A simulated network you can break: cut a link and watch traffic move to the backup path.', 'Un réseau simulé que vous pouvez casser : coupez un lien et regardez le trafic basculer.')) + d + cta
+                    t('A simulated network you can break: cut a link and watch traffic move to the backup path.', 'Un réseau simulé que vous pouvez casser : coupez un lien et regardez le trafic basculer.')) + d
         return layout(lang, "demo.html", t("Live SD-WAN demo · Tarek MEDJOUB", "Démo SD-WAN · Tarek MEDJOUB"),
                       t("Interactive SD-WAN and hybrid cloud failover simulation.", "Simulation interactive de bascule SD-WAN et cloud hybride."), body, extra_js=js_topo + js_home)
     if page == "contact":
-        body = head("Contact", t('Have an opportunity or a project in mind?', 'Une opportunité ou un projet en tête ?'),
-                    t('Network engineering roles, security projects or consulting assignments across France. I usually reply within one business day.', 'Postes en ingénierie réseau, projets sécurité ou missions de conseil en France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
+        body = head("Contact", t('Have an assignment or a project in mind?', 'Une mission ou un projet en tête ?'),
+                    t('Freelance network, security and cloud assignments across France. I usually reply within one business day.', 'Missions freelance en réseau, sécurité et cloud, partout en France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
         return layout(lang, "contact.html", t("Contact · Tarek MEDJOUB", "Contact · Tarek MEDJOUB"),
                       t("Contact Tarek Medjoub: email, LinkedIn or the contact form.", "Contacter Tarek Medjoub : email, LinkedIn ou formulaire."), body, extra_js=js_home)
 
     if page == "services":
         body = head(t('Consulting', 'Conseil'), t('Engineering services &amp; method', 'Services &amp; méthode'),
-                    t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
+                    t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method
         return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Network and security consulting in France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
     body = hero + platforms + projects + consult + demo_h + experience + creds_h + contact_h

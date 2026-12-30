@@ -1,4 +1,4 @@
-/* Tarek Medjoub portfolio: site-wide behaviour (theme, nav, console, code blocks, TOC) */
+/* Tarek Medjoub portfolio: site-wide behaviour (nav, console, code blocks, TOC) */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -11,38 +11,18 @@
   const t = (en, fr) => (LANG === 'fr' ? fr : en);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ── theme ── */
-  const setTheme = th => { root.dataset.theme = th; try { sessionStorage.setItem('tm-theme', th); } catch (e) {} };
-  $('#themeBtn') && ($('#themeBtn').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
-
   /* ── language memory ── */
   $$('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('tm-lang', a.dataset.lang); } catch (e) {} }));
 
   /* ── mobile menu ── */
   const nav = $('#nav'), mb = $('#menuBtn');
   if (nav && mb) {
-    mb.onclick = () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
-    nav.addEventListener('click', e => { if (e.target.tagName === 'A') { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+    const menu = o => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); mb.textContent = o ? t('Close', 'Fermer') : 'Menu'; };
+    mb.onclick = () => menu(!nav.classList.contains('open'));
+    nav.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); mb.focus(); } });
   }
 
-
-  /* ── mega menu: click / hover on desktop, accordion on mobile ── */
-  const mmBtns = $$('button.mm-btn');
-  const desk = () => matchMedia('(min-width: 1061px)').matches;
-  const closeAll = except => mmBtns.forEach(b => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.parentElement.classList.remove('open'); } });
-  const openMM = (b, on) => { b.setAttribute('aria-expanded', on); b.parentElement.classList.toggle('open', on); };
-  mmBtns.forEach(b => {
-    const li = b.parentElement; let tmr;
-    b.addEventListener('click', e => { e.stopPropagation(); const on = b.getAttribute('aria-expanded') !== 'true'; closeAll(b); openMM(b, on); });
-    li.addEventListener('mouseenter', () => { if (!desk()) return; clearTimeout(tmr); tmr = setTimeout(() => { closeAll(b); openMM(b, true); }, 90); });
-    li.addEventListener('mouseleave', () => { if (!desk()) return; clearTimeout(tmr); tmr = setTimeout(() => openMM(b, false), 160); });
-    li.querySelector('.mm-panel').addEventListener('click', e => { if (e.target.closest('a')) { closeAll(); nav && nav.classList.remove('open'); mb && mb.setAttribute('aria-expanded', false); } });
-  });
-  document.addEventListener('click', e => { if (!e.target.closest('.mm')) closeAll(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && mmBtns.some(b => b.getAttribute('aria-expanded') === 'true')) { const b = mmBtns.find(b => b.getAttribute('aria-expanded') === 'true'); closeAll(); b.focus(); } });
-  /* header shadow once scrolled */
-  const bar = $('.bar');
-  if (bar) { const sc = () => bar.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', sc, { passive: true }); sc(); }
 
   /* ── toast + copy ── */
   const toast = msg => {
@@ -217,7 +197,6 @@
     const actions = () => [
       { y: t('Action', 'Action'), t: t('Contact Tarek', 'Contacter Tarek'), d: 'tarek.medjoub@outlook.fr', u: LP + 'contact.html', a: 'go' },
       { y: t('Action', 'Action'), t: t('Download CV (PDF)', 'Télécharger le CV (PDF)'), d: t('One page', 'Une page'), u: LANG === 'fr' ? 'assets/CV_Tarek_MEDJOUB.pdf' : 'assets/CV_Tarek_MEDJOUB_EN.pdf', a: 'go' },
-      { y: t('Action', 'Action'), t: t('Switch light / dark theme', 'Basculer thème clair / sombre'), d: '', a: 'theme' },
       { y: t('Action', 'Action'), t: t('Open the network console', 'Ouvrir la console réseau'), d: t('Type commands like “show version”', 'Tapez des commandes comme « show version »'), a: 'console' }
     ];
     const featured = () => {
@@ -259,7 +238,6 @@
     const mark = () => { $$('.sd-item', sr).forEach((a, i) => a.setAttribute('aria-selected', i === sel)); const c = $('#sdo' + sel); if (c) { c.scrollIntoView({ block: 'nearest' }); si.setAttribute('aria-activedescendant', c.id); } };
     const act = (i, ev) => {
       const it = items[i]; if (!it) return;
-      if (it.a === 'theme') { ev && ev.preventDefault(); setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); closeS(); return; }
       if (it.a === 'console') { ev && ev.preventDefault(); closeS(); setTimeout(() => $('#fab') && $('#fab').click(), 50); return; }
       if (!ev) location.href = BASE + it.u;
       closeS(true);
@@ -332,7 +310,7 @@
   <span class="p">ping tarek</span>         check availability
   <span class="p">tools</span>              network toolkit (subnet, VLSM, MSS…)
   <span class="p">goto</span> &lt;section&gt;     jump to a homepage section
-  <span class="p">theme</span> · <span class="p">fr</span> · <span class="p">en</span> · <span class="p">home</span> · <span class="p">clear</span> · <span class="p">exit</span>`,
+  <span class="p">fr</span> · <span class="p">en</span> · <span class="p">home</span> · <span class="p">clear</span> · <span class="p">exit</span>`,
 `<span class="k">commandes disponibles</span>
   <span class="p">whoami</span>             qui est Tarek
   <span class="p">skills</span>             show ip route skills
@@ -346,16 +324,16 @@
   <span class="p">ping tarek</span>         vérifier la disponibilité
   <span class="p">tools</span>              outils réseau (sous-réseau, VLSM, MSS…)
   <span class="p">goto</span> &lt;section&gt;     aller à une section
-  <span class="p">theme</span> · <span class="p">fr</span> · <span class="p">en</span> · <span class="p">home</span> · <span class="p">clear</span> · <span class="p">exit</span>`)),
+  <span class="p">fr</span> · <span class="p">en</span> · <span class="p">home</span> · <span class="p">clear</span> · <span class="p">exit</span>`)),
     whoami: () => print(t(
 `<span class="g">Tarek MEDJOUB</span>, Network & Security Engineer, Paris.
 Multisite networks · Fortinet security · Hybrid cloud (Azure / AWS).
 Former team leader (4 technicians + 2 engineers). MBA in project management.
-Now: independent Network & Security Engineer, <span class="g">open to roles</span>.`,
+Now: independent Network & Security Engineer, <span class="g">available for freelance assignments</span>.`,
 `<span class="g">Tarek MEDJOUB</span>, Ingénieur Réseaux & Sécurité, Paris.
 Réseaux multisites · Sécurité Fortinet · Cloud hybride (Azure / AWS).
 Ancien chef d’équipe (4 techniciens + 2 ingénieurs). MBA en management de projet.
-Aujourd’hui : ingénieur réseaux & sécurité indépendant, <span class="g">ouvert aux opportunités</span>.`)),
+Aujourd’hui : ingénieur réseaux & sécurité indépendant, <span class="g">disponible pour des missions freelance</span>.`)),
     skills: () => print(
 `<span class="k">Codes: C core, W WAN, V VPN, S security, K cloud, M monitoring</span>
 <span class="p">C</span>  Routing      OSPF, BGP, EIGRP, PBR, IPv6
@@ -398,7 +376,7 @@ ${t('location', 'lieu    ')}  Paris, France`),
       print(`PING ${host} (paris.fr): 56 data bytes`);
       let i = 0; const iv = setInterval(() => {
         print(`64 bytes from ${host}: icmp_seq=${i} ttl=64 time=${(8 + Math.random() * 4).toFixed(1)} ms`);
-        if (++i === 3) { clearInterval(iv); print(`--- ${host} ping statistics ---\n3 packets transmitted, 3 received, <span class="g">0% packet loss</span>\nstatus: <span class="g">${t('available for new opportunities', 'disponible pour de nouvelles opportunités')}</span>`); }
+        if (++i === 3) { clearInterval(iv); print(`--- ${host} ping statistics ---\n3 packets transmitted, 3 received, <span class="g">0% packet loss</span>\nstatus: <span class="g">${t('available for freelance assignments', 'disponible pour des missions freelance')}</span>`); }
       }, 350);
     },
     goto: a => {
@@ -406,7 +384,6 @@ ${t('location', 'lieu    ')}  Paris, France`),
       const id = m[(a[0] || '').toLowerCase()];
       id ? section(id) : print(`goto: ${Object.keys(m).join(', ')}`, 'r');
     },
-    theme: () => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); print('theme → ' + root.dataset.theme, 'g'); },
     fr: () => { const a = $('[data-lang="fr"]'); a && nav2(a.getAttribute('href')); },
     en: () => { const a = $('[data-lang="en"]'); a && nav2(a.getAttribute('href')); },
     home: () => nav2(url('index.html')),
@@ -414,7 +391,7 @@ ${t('location', 'lieu    ')}  Paris, France`),
     subnet: () => nav2(url('tools.html#subnet')),
     clear: () => { out.innerHTML = ''; },
     exit: () => close(),
-    sudo: () => print(t('Permission denied 😉. Hire me and we can talk about privileges.', 'Permission refusée 😉. Recrutez-moi et on parlera de privilèges.'), 'r'),
+    sudo: () => print(t('Permission denied 😉. Give me an assignment and we can talk about privileges.', 'Permission refusée 😉. Confiez-moi une mission et on parlera de privilèges.'), 'r'),
     show: a => {
       const m = { version: 'whoami', ip: 'skills', interfaces: 'labs', running: 'whoami' };
       const c = m[(a[0] || '').toLowerCase()];

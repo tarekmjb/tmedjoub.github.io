@@ -1,0 +1,74 @@
+/* Inner pages in the homepage style. Loaded after main.css, which keeps the behaviour of each component. */
+:root,[data-theme="light"]{--max:1240px;--text:#0f1b2d;--muted:#4b5a70;--dim:#5b6a82;--amber:#1558e8;--amber-soft:#e3edff;--bg2:#f3f7ff;--line:#e1e9f7;--line2:#cbd8ef;--navy:#0a1c4a;--r:22px;--shadow-sm:none;--shadow:none}
+html{scroll-padding-top:96px}
+.wrap{padding:0 28px}
+:focus-visible{outline:3px solid #ffb800;outline-offset:3px}
+
+/* blue block at the top */
+.doc-band{position:relative;padding:26px 0 84px;background:linear-gradient(120deg,#0a3fd4,#1558e8 48%,#2467ee)}
+.doc-band::before{content:"";position:absolute;inset:0;width:min(1184px,calc(100% - 56px));margin:auto;pointer-events:none;border:solid rgba(255,255,255,.14);border-width:0 1px;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 66.66% 0/1px 100% no-repeat}
+.doc-band>.wrap{position:relative}
+.doc-band .crumbs{padding-top:0;font-size:15px}.doc-band .crumbs,.doc-band .crumbs a{color:#eaf1ff}
+.back-btn{border-radius:99px;padding:9px 17px;font-size:15px}
+.doc-band .back-btn{background:rgba(255,255,255,.14);border-color:transparent}.doc-band .back-btn:hover{background:#fff;color:#0a3fd4!important}
+.doc-band .doc-hero{padding:46px 0 0}
+.doc-band .doc-hero h1{font-size:clamp(42px,6.6vw,92px);line-height:.96;letter-spacing:-.048em;font-weight:800;margin:0 0 22px;text-wrap:balance}
+.doc-band .doc-hero .kicker{color:#fff;margin-bottom:16px}.page-band .doc-hero .kicker{display:none}
+.doc-band .sum{font-size:20px;line-height:1.5;color:#fff;max-width:37em}
+.doc-band .meta{background:rgba(255,255,255,.14);border:0;border-radius:99px;padding:8px 15px;font-size:14px;color:#eaf1ff}
+
+/* titles: same voice as the homepage, no small capitals */
+.kicker,.xk,.glance-row dt,.cred-v,.tk-h,.res-type,.rl-type,.rel-type,.toc b,.t th,.xp-rel-h,.tech-h,.cvs .h{text-transform:none!important;letter-spacing:0!important}
+.kicker,.xk{font-size:16px;font-weight:600}.doc-hero .kicker{display:block}.doc-hero .kicker::first-letter{text-transform:uppercase}
+.clink *,.cvs *{text-transform:none!important;letter-spacing:normal}
+.nb{white-space:nowrap}
+.xh,.xh.xl,.band-head h2,.about-v h2,.related h2,.proc-wrap h2{font-size:clamp(36px,4.6vw,62px);line-height:1;letter-spacing:-.042em;font-weight:800;text-wrap:balance}
+.about-v h2{font-size:clamp(34px,3.7vw,50px)}
+.doc-body h2{font-size:clamp(28px,2.9vw,38px);letter-spacing:-.036em;line-height:1.08}
+.band.alt,.xb.alt-bg,.related{background:#fff;border:0}
+.xb-line{border-top:0}
+
+/* buttons */
+.btn,.btn.btn-sm,.btn.lg{border-radius:99px;font-weight:700;box-shadow:none}
+.btn{min-height:50px;padding:12px 24px;font-size:16px;border-color:transparent;background:var(--amber-soft)}.btn.btn-sm{min-height:44px;padding:9px 20px;font-size:15px}
+.btn:hover{border-color:transparent;background:#cfe0ff;transform:translateY(-2px)}.btn.primary:hover{background:#0a3fd4}
+
+/* blocks: flat colour instead of bordered cards */
+.jr-card,.dm,.cred,.rel-card,.res,.clink,.explorer,.glance-row div,.toc-cta,.tk-note{border:0;border-radius:24px;background:var(--bg2)}
+.jr-card,.dm,.rel-card,.res{transition:background .15s,transform .15s}
+.dm:hover,.rel-card:hover,.res:hover,a.clink:hover{background:var(--amber-soft);box-shadow:none;transform:translateY(-3px)}
+.jr.now .jr-card{background:var(--amber-soft)}
+.jr-card{padding:20px 24px}.jr-card h3{font-size:20px;letter-spacing:-.025em}
+.cred{padding:24px 26px}.dm{padding:28px}.dm h3,.res b,.rel-card b{font-size:20px;letter-spacing:-.025em;line-height:1.2}
+.dm-grid{gap:18px}
+.dm:nth-child(4n+1){background:#e3edff}.dm:nth-child(4n+2){background:#c9f5e2}.dm:nth-child(4n+3){background:#d3f0ff}.dm:nth-child(4n){background:#eef2fb}
+.kpi{border:0;border-radius:24px;padding:22px 26px;box-shadow:0 24px 50px rgba(4,20,80,.14)}.doc-band+.wrap .kpi{box-shadow:0 24px 50px rgba(4,20,80,.14)}.kpi b{font-size:34px;letter-spacing:-.04em;color:var(--amber)}
+.xt.on .xt-ico,.tools-tabbed .tk .tool-tabs a.on .tk-ico{background:var(--amber);box-shadow:none}
+.xp-ico::before,.xp-ico::after{display:none}
+.explorer{overflow:hidden}
+.form-card,.tools-tabbed .tk .tool,.tools-tabbed .tk .tool-wide{border:0;border-radius:30px;background:var(--bg2)}
+.cf input,.cf select,.cf textarea,.tin{border-radius:14px!important;background:#fff}
+.cvpage{border-radius:30px;box-shadow:0 24px 60px rgba(4,20,80,.10)}
+.sv-feat{border-radius:30px;box-shadow:none;background:linear-gradient(120deg,#0a3fd4,#1558e8 60%,#2467ee)}
+.pill{box-shadow:none}
+
+.glance-row{margin-top:26px}.fs-btn{white-space:nowrap}
+.edu{border:0!important;border-radius:24px!important;background:var(--amber-soft)!important;padding:24px 26px!important}
+.cv-actions{margin-bottom:84px}
+
+/* dark sections become the homepage navy or blue */
+.mb{background:#0a1c4a}.mb-c{border:0;border-radius:26px;background:rgba(255,255,255,.08)}
+.demo-band{background:#e3edff;border:0;color:var(--text)}.demo-band::before,.demo-band::after{display:none}
+.demo-copy p{color:var(--text)}.demo-copy .link-arrow.light,.demo-copy .link-arrow{color:#0a3fd4}
+.demo-band .topo{border:0;border-radius:30px;box-shadow:0 30px 70px rgba(4,20,80,.16);overflow:hidden}
+.topo.is-full,.topo:fullscreen{border-radius:0}
+.code{border-radius:20px}
+.nf h1{font-size:clamp(110px,24vw,260px);line-height:.9;letter-spacing:-.06em;font-weight:800;color:var(--amber)}
+.sd{border-radius:26px}
+
+@media(max-width:700px){.wrap{padding:0 20px}.doc-band{padding:18px 0 64px}.doc-band::before{width:calc(100% - 40px)}.doc-band .doc-hero{padding-top:32px}.doc-band .doc-hero h1{font-size:clamp(38px,11.4vw,56px);overflow-wrap:break-word;hyphens:auto}.doc-band .sum{font-size:18px}
+.crumbs .sep,.doc-band .crumbs>a:not(.back-btn){display:none}.doc-band .crumbs{font-size:0}
+.form-card,.tools-tabbed .tk .tool,.tools-tabbed .tk .tool-wide{border-radius:24px;padding:24px 20px}}
+.kpi,.clink>*,.clinks,.grid2>*{min-width:0}.clink{overflow-wrap:anywhere}.ftl{overflow-x:clip}
+@media(max-width:360px){.kpis,.cv-skills{grid-template-columns:minmax(0,1fr)!important}.clink{flex-wrap:wrap}.cvpage{overflow-wrap:anywhere}}
+@media print{:root,[data-theme]{--amber:#0a3fd4}.cvpage{box-shadow:none;border-radius:0}}

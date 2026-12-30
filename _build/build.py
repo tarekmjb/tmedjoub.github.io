@@ -1,8 +1,9 @@
 """Static site generator for tarekmjb.github.io/tmedjoub.github.io.
 Usage:  python3 build.py [output_dir]      (default: ../out)
 Edit content in home.py, projects_data.py, labs_data.py, then rebuild."""
-import os, sys, datetime
+import os, re, sys, datetime
 from common import L, layout, doc_page, SITE, EMAIL, LINKEDIN, esc
+from accueil import accueil
 from home import home
 from projects_data import PROJECTS, BUILDERS, META
 from labs_data import LABS, lab_sections
@@ -175,6 +176,7 @@ def page_404():
     html = html.replace('href="assets/', f'href="{base}assets/').replace('src="assets/', f'src="{base}assets/')
     html = html.replace('href="index.html"', f'href="{base}index.html"').replace('href="fr/404.html"', f'href="{base}fr/index.html"')
     html = html.replace('href="404.html"', f'href="{base}index.html"')
+    html = re.sub(r'href="(?!https?:|/|#|mailto:)([^"]+)"', lambda m: f'href="{base}{m[1]}"', html)
     write("404.html", html)
 
 
@@ -235,7 +237,7 @@ def search_index():
 
 if __name__ == "__main__":
     for lang in ("en", "fr"):
-        write(("fr/" if lang == "fr" else "") + "index.html", home(lang))
+        write(("fr/" if lang == "fr" else "") + "index.html", accueil(lang))
         for pg in ("about", "resources", "demo", "contact", "services"):
             write(("fr/" if lang == "fr" else "") + pg + ".html", home(lang, pg))
         cv_page(lang)
