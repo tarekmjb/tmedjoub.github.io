@@ -15,7 +15,7 @@ written = []
 def write(rel, content):
     p = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
     written.append(rel)
 
@@ -48,7 +48,7 @@ def related_for_lab(x, idx):
         l = LABS[(idx + k) % len(LABS)]
         out.append((t("Lab guide", "Guide de lab"), t(*l["title"]), t(*l["focus"]), l["id"] + ".html"))
     p = next(p for p in PROJECTS if p["id"] == PROJ_FOR_LAB[LABS[idx]["id"]])
-    out.append((t("In production", "En production"), t(*p["title"]), p["tagline"], f"../projects/{p['id']}.html"))
+    out.append((t("Case study", "Étude de cas"), t(*p["title"]), p["tagline"], f"../projects/{p['id']}.html"))
     out.append((t("Tool", "Outil"), t("Network toolkit", "Outils réseau"), t("Subnet, VLSM, wildcard, MSS", "Sous-réseau, VLSM, wildcard, MSS"), "../tools.html"))
     return out
 
@@ -60,14 +60,14 @@ def project_page(lang, idx):
     home_href = "../index.html"
     body = doc_page(
         x,
-        crumbs=[f'<a href="{home_href}">{t("Home", "Accueil")}</a>', f'<a href="{home_href}#projects">{t("Projects", "Projets")}</a>', t(*p["title"])],
+        crumbs=[f'<a href="{home_href}">{t("Home", "Accueil")}</a>', f'<a href="{home_href}#featured">{t("Projects", "Projets")}</a>', t(*p["title"])],
         kicker=f'{t("case study", "étude de cas")} · {p["tagline"]}',
         title=t(*p["title"]), summary=t(*p["card"]),
-        metas=[(t(*k) + ":", t(*v)) for k, v in m["metas"]],
-        kpis=[(a, t(*b)) for a, b in m["kpis"]],
+        metas=[(t(*k) + t(":", " :"), t(*v)) for k, v in m["metas"]],
+        kpis=[(t(*a) if isinstance(a, tuple) else a, t(*b)) for a, b in m["kpis"]],
         sections=BUILDERS[p["id"]](x),
         pn=((t(*prv["title"]), prv["id"] + ".html"), (t(*nxt["title"]), nxt["id"] + ".html")),
-        back=(home_href + "#projects", t("Back to projects", "Retour aux projets")),
+        back=(home_href + "#featured", t("Back to projects", "Retour aux projets")),
         related=related_for_project(x, p["id"]))
     write(("fr/" if lang == "fr" else "") + f"projects/{p['id']}.html",
           layout(lang, f"projects/{p['id']}.html", f"{t(*p['title'])} · Tarek MEDJOUB", t(*p["card"])[:158], body, doc=True))
@@ -138,7 +138,7 @@ def cv_page(lang):
       <div class="cvj"><div class="h"><b>{t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet')}</b><span class="d">2024 – 2026</span></div></div>
       <div class="cvj"><div class="h"><b>{t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications')}</b><span class="d">2021 – 2023</span></div><div class="o">{t('ENIC-NARIC France: comparable to level 7', 'ENIC-NARIC France : comparable au niveau 7')}</div></div>
     </div></section>
-    <section class="cvs"><h2>{t('Certifications', 'Certifications')}</h2><p>Aviatrix Multicloud Network Associate · Huawei HCIA Cloud Computing · Huawei HCIA Routing &amp; Switching<br>{t('Cisco Networking Academy training', 'Formations Cisco Networking Academy')}: CCNP Core Networking, CCNA SRWE, Network Defense, Network Security</p></section>
+    <section class="cvs"><h2>{t('Certifications', 'Certifications')}</h2><p>Aviatrix Multicloud Network Associate · Huawei HCIA Cloud Computing · Huawei HCIA Routing &amp; Switching<br>{t('Cisco Networking Academy training', 'Formations Cisco Networking Academy')}{t(':', ' :')} CCNP Core Networking, CCNA SRWE, Network Defense, Network Security</p></section>
     <section class="cvs"><h2>{t('Languages', 'Langues')}</h2><p>{t('French · English', 'Français · Anglais')}</p></section>
   </article>
   <div class="cv-actions">
@@ -167,7 +167,7 @@ def page_404():
   <div class="cta" style="justify-content:center">
     <a class="btn primary" href="{base}index.html">← Home</a>
     <a class="btn" href="{base}fr/index.html">← Accueil</a>
-    <a class="btn" href="{base}index.html#projects">Projects</a>
+    <a class="btn" href="{base}index.html#featured">Projects</a>
   </div>
 </div></div>
 <script>document.getElementById('nfPath').textContent=location.pathname.replace('{base}','/');</script>""", noindex=True)

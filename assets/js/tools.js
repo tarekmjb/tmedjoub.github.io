@@ -228,7 +228,7 @@
     wcOut.innerHTML = changed + rows([['Prefix', '/' + r.p, 1], [t('Mask', 'Masque'), m, 1], ['Wildcard', w, 1]]) +
       snippet('Cisco IOS · extended ACL', cisco) + snippet('Cisco IOS · OSPF', ospf) + snippet('FortiOS · address object', fgt);
   };
-  const snippet = (title, txt) => `<div class="code"><div class="ch"><span>${title}</span><button type="button" data-c="${esc(txt)}">copy</button></div><pre>${esc(txt)}</pre></div>`;
+  const snippet = (title, txt) => `<div class="code"><div class="ch"><span>${title}</span><button type="button" data-c="${esc(txt)}">${t('copy', 'copier')}</button></div><pre>${esc(txt)}</pre></div>`;
 
   /* ── 4. IPsec MTU / MSS ── */
   const ms = () => {
@@ -284,7 +284,7 @@
   }));
   document.addEventListener('click', e => {
     const b = e.target.closest('button[data-c]'); if (!b) return;
-    navigator.clipboard && navigator.clipboard.writeText(b.dataset.c).then(() => { b.textContent = '✓'; setTimeout(() => (b.textContent = 'copy'), 1200); });
+    navigator.clipboard && navigator.clipboard.writeText(b.dataset.c).then(() => { b.textContent = '✓'; setTimeout(() => (b.textContent = t('copy', 'copier')), 1200); });
   });
   /* tabs: one tool visible at a time, linkable with #subnet, #vlsm, #wildcard, #mss */
   const tabs = [...document.querySelectorAll('.tool-tabs a')];

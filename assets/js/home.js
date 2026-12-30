@@ -209,7 +209,7 @@
     else if (c.det < 1000 && c.f < 3) { cls = 'warn'; msg = t('Very aggressive: one or two lost probes on a busy link can trigger a failover and make paths flap. Keep at least 3 lost probes, or add BFD.', 'Très agressif : une ou deux sondes perdues sur un lien chargé peuvent déclencher une bascule et faire osciller les chemins. Gardez au moins 3 sondes perdues, ou ajoutez BFD.'); }
     else if (c.det > 5000) { cls = 'warn'; msg = t('Slow detection: voice calls and VPN sessions will likely drop before the failover. Aim for 1–3 s.', 'Détection lente : les appels voix et les sessions VPN risquent de tomber avant la bascule. Visez 1 à 3 s.'); }
     else if (c.r < c.f) { cls = 'warn'; msg = t('Fail-back is faster than detection: a flapping ISP-1 could pull traffic back too early. Use more recovery probes than lost probes.', 'Le retour est plus rapide que la détection : un ISP-1 instable pourrait récupérer le trafic trop tôt. Prévoyez plus de sondes de retour que de sondes perdues.'); }
-    else msg = t('Balanced: fast enough for voice, with enough probes to avoid false alarms. This matches the values validated in the EVE-NG lab.', 'Équilibré : assez rapide pour la voix, avec assez de sondes pour éviter les fausses alertes. Ce sont les valeurs validées dans le lab EVE-NG.') + (sc !== 'cut' ? ' (' + c.why + ')' : '');
+    else msg = t('Balanced: fast enough for voice, with enough probes to avoid false alarms.', 'Équilibré : assez rapide pour la voix, avec assez de sondes pour éviter les fausses alertes.') + (c.iv === 500 && c.f === 3 && c.r === 5 && c.lat === 100 && c.loss === 2 ? t(' This matches the values validated in the EVE-NG lab.', ' Ce sont les valeurs validées dans le lab EVE-NG.') : '') + (sc !== 'cut' ? ' (' + c.why + ')' : '');
     const vd = $('foVerdict'); vd.className = 'fo-verdict ' + cls; vd.textContent = msg;
     // timeline events
     const ev = [];
@@ -265,7 +265,7 @@ end`;
   $('foPlay').addEventListener('click', play);
   root.querySelector('.fo-code button').addEventListener('click', e => {
     const b = e.currentTarget, raw = $('foCfg').dataset.raw;
-    (navigator.clipboard ? navigator.clipboard.writeText(raw) : Promise.reject()).then(() => { b.textContent = t('copied ✓', 'copié ✓'); setTimeout(() => (b.textContent = 'copy'), 1600); }).catch(() => {});
+    (navigator.clipboard ? navigator.clipboard.writeText(raw) : Promise.reject()).then(() => { b.textContent = t('copied ✓', 'copié ✓'); setTimeout(() => (b.textContent = t('copy', 'copier')), 1600); }).catch(() => {});
   });
   render();
 })();

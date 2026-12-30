@@ -296,7 +296,7 @@ def home(lang, page="index"):
         ("2023–2025", t('Team Leader &amp; Network Security Project Lead', 'Chef d’équipe &amp; chef de projet sécurité réseau'), "Condor Electronics · " + t('Algeria', 'Algérie'),
          t('Led 4 technicians and 2 engineers on a multisite industrial network; migrated intersite links to Fortinet SD-WAN with Ubiquiti backup; audited VLAN, ACL and OSPF; handled Zabbix/PRTG alerts and GLPI tickets.',
            'Encadrement de 4 techniciens et 2 ingénieurs sur un réseau industriel multisite ; migration vers le SD-WAN Fortinet avec secours Ubiquiti ; audit VLAN, ACL et OSPF ; alertes Zabbix/PRTG et tickets GLPI.'), False),
-        ("2026", t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), "SGHP · France",
+        ("2026", t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France · internship', 'SGHP · France · stage'),
          t('Supported a migration from on-premises infrastructure to the cloud.', 'Accompagnement d’une migration d’infrastructure locale vers le cloud.'), False),
         (t('2026 – now', '2026 – auj.'), t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · France', 'Indépendant · France'),
          t('Audits of network and security configurations, firewall and VPN reviews, SD-WAN and cloud connectivity assessments, with documentation.', 'Audits de configurations réseau et sécurité, revues pare-feu et VPN, évaluations SD-WAN et cloud, avec documentation.'), True),
@@ -525,7 +525,7 @@ def home(lang, page="index"):
 
     XP = [(t('Aug 2026 – present', 'août 2026 – aujourd’hui'), t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · 98K Solutions · France', 'Indépendant · 98K Solutions · France'),
            [t('Network and security configuration audits', 'Audits de configurations réseau et sécurité'), t('Firewall policy and VPN architecture reviews', 'Revues de politiques pare-feu et d’architectures VPN'), t('SD-WAN and cloud connectivity assessments, documented', 'Évaluations SD-WAN et connectivité cloud, documentées')], True),
-          (t('Mar – Sep 2026', 'mars – sept. 2026'), t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France', 'SGHP · France'),
+          (t('Mar – Sep 2026', 'mars – sept. 2026'), t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France · internship', 'SGHP · France · stage'),
            [t('Supported the migration of on-premises infrastructure to the cloud', 'Accompagnement de la migration d’une infrastructure locale vers le cloud')], False),
           (t('Oct 2023 – Sep 2025', 'oct. 2023 – sept. 2025'), t('Team Leader &amp; Network Security Project Lead', 'Chef d’équipe &amp; chef de projet sécurité réseau'), t('Condor Electronics · Algeria', 'Condor Electronics · Algérie'),
            [t('Led four technicians and two engineers on a multisite industrial network', 'Encadrement de quatre techniciens et deux ingénieurs sur un réseau industriel multisite'),
@@ -620,7 +620,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
     projects = f"""
 <section class="xb" id="featured">
   <div class="wrap">
-    <div class="xhead reveal"><div><span class="xk">{t('Projects', 'Projets')}</span><h2 class="xh">{t('Five domains, five real engineering projects', 'Cinq domaines, cinq vrais projets d’ingénierie')}</h2></div>
+    <div class="xhead reveal"><div><span class="xk">{t('Projects', 'Projets')}</span><h2 class="xh">{t('Five domains, five documented projects', 'Cinq domaines, cinq projets documentés')}</h2></div>
       <p>{t('From WAN and MPLS to cloud, campus and operations. Each one is labelled: deployed in a company, built in a lab, or an architecture design.', 'Du WAN et du MPLS au cloud, au campus et à l’exploitation. Chacun est étiqueté : déployé en entreprise, réalisé en lab, ou conception d’architecture.')}</p></div>
     <div class="px reveal" id="px">
       <div class="px-list" role="tablist" aria-label="{t('Projects', 'Projets')}">{px_tabs}</div>
@@ -690,7 +690,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
         {sl('foFail', t('Lost probes before the link is declared dead', 'Sondes perdues avant de déclarer le lien mort'), 1, 10, 1, 3, '')}
         {sl('foRec', t('Good probes before failing back', 'Sondes OK avant le retour'), 1, 10, 1, 5, '')}
         {sl('foLat', t('Latency SLA threshold', 'Seuil de latence SLA'), 50, 300, 10, 100, ' ms')}
-        {sl('foLoss', t('Packet-loss SLA threshold', 'Seuil de pertes SLA'), 1, 20, 1, 5, ' %')}
+        {sl('foLoss', t('Packet-loss SLA threshold', 'Seuil de pertes SLA'), 1, 20, 1, 2, ' %')}
         <h3><span>2</span>{t('Failure scenario', 'Scénario de panne')}</h3>
         <div class="fo-sc" role="radiogroup" aria-label="{t('Failure scenario', 'Scénario de panne')}">
           <button type="button" class="on" data-sc="cut" role="radio" aria-checked="true"><b>{t('Link cut', 'Lien coupé')}</b><small>{t('ISP-1 stops answering', 'ISP-1 ne répond plus')}</small></button>
@@ -700,9 +700,9 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
       </div>
       <div class="fo-out">
         <div class="fo-kpi">
-          <div><small>{t('Detection', 'Détection')}</small><b id="foDet">1.5 s</b></div>
-          <div><small>{t('Users affected', 'Impact utilisateurs')}</small><b id="foImp">≈1.5 s</b></div>
-          <div><small>{t('Fail-back after recovery', 'Retour après rétablissement')}</small><b id="foBack">2.5 s</b></div>
+          <div><small>{t('Detection', 'Détection')}</small><b id="foDet">{t('1.5 s', '1,5 s')}</b></div>
+          <div><small>{t('Users affected', 'Impact utilisateurs')}</small><b id="foImp">{t('≈1.5 s', '≈1,5 s')}</b></div>
+          <div><small>{t('Fail-back after recovery', 'Retour après rétablissement')}</small><b id="foBack">{t('2.5 s', '2,5 s')}</b></div>
         </div>
         <div class="fo-verdict" id="foVerdict"></div>
         <div class="fo-tl"><div class="fo-tl-h"><span>{t('Timeline', 'Chronologie')}</span><button type="button" id="foPlay">{t('▶ Replay', '▶ Rejouer')}</button></div>

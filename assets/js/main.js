@@ -369,7 +369,7 @@ Aujourd’hui : ingénieur réseaux & sécurité indépendant, <span class="g">o
 `traceroute ${t('to', 'vers')} <span class="g">${t('your-team', 'votre-equipe')}</span>, 30 hops max
  1  <span class="p">3K Solutions</span>           2023        ${t('Network Engineer Intern', 'Stagiaire ingénieur réseau')}
  2  <span class="p">Condor Electronics</span>     2023–2025   ${t('Team Leader & Network Security Project Lead', 'Chef d’équipe & chef de projet sécurité réseau')}
- 3  <span class="p">SGHP</span>                   2026        ${t('Assistant Network & Security PM', 'Assistant chef de projet réseaux & sécurité')}
+ 3  <span class="p">SGHP</span>                   2026        ${t('Assistant Network & Security PM (internship)', 'Assistant chef de projet réseaux & sécurité (stage)')}
  4  <span class="p">${t('Independent', 'Indépendant')}</span>            2026–${t('now', 'auj.')}    ${t('Network & Security Engineer', 'Ingénieur réseaux & sécurité')}
  5  * * *  <span class="k">${t('(that could be you, try "contact")', '(ce pourrait être vous, tapez "contact")')}</span>`),
     projects: () => print(SITE.projects.map(p => `<span class="p">${p[0].padEnd(18)}</span>${esc(name(p))}`).join('\n') + `\n<span class="k">${t('→ open <id>', '→ open <id>')}</span>`),

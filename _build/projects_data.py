@@ -57,19 +57,19 @@ def sdwan(x):
   <div class="mono" style="font-size:12px;color:var(--muted)">{t('Failover timeline: ISP-1 failure at Site A (EVE-NG lab)', 'Chronologie de bascule : panne ISP-1 sur le site A (lab EVE-NG)')}</div>
   <div class="ftl-track"><div class="ftl-line"></div>
     <div class="ftl-pt" style="left:0%;--c:var(--red)"><i></i><b>t = 0 s</b></div>
-    <div class="ftl-pt" style="left:33.3%;--c:var(--red)"><i></i><b>0.5 s</b></div>
-    <div class="ftl-pt" style="left:66.6%;--c:var(--amber)"><i></i><b>1.0 s</b></div>
-    <div class="ftl-pt" style="left:100%;--c:var(--green)"><i></i><b>1.5 s</b></div>
+    <div class="ftl-pt" style="left:33.3%;--c:var(--red)"><i></i><b>{t('0.5 s', '0,5 s')}</b></div>
+    <div class="ftl-pt" style="left:66.6%;--c:var(--amber)"><i></i><b>{t('1.0 s', '1,0 s')}</b></div>
+    <div class="ftl-pt" style="left:100%;--c:var(--green)"><i></i><b>{t('1.5 s', '1,5 s')}</b></div>
   </div>
   <div class="ftl-legend">
     <div style="--c:var(--red)"><b>0 s</b>{t('ISP-1 link fails', 'Le lien ISP-1 tombe')}</div>
-    <div style="--c:var(--red)"><b>0.5 s</b>{t('First probe lost', 'Première sonde perdue')}</div>
-    <div style="--c:var(--amber)"><b>1.0 s</b>{t('Packet loss over the SLA threshold', 'Perte au-dessus du seuil SLA')}</div>
-    <div style="--c:var(--green)"><b>1.5 s</b>{t('3rd failed probe: member marked dead, traffic on ISP-2', '3ᵉ sonde perdue : membre déclaré mort, trafic sur ISP-2')}</div>
+    <div style="--c:var(--red)"><b>{t('0.5 s', '0,5 s')}</b>{t('First probe lost', 'Première sonde perdue')}</div>
+    <div style="--c:var(--amber)"><b>{t('1.0 s', '1,0 s')}</b>{t('Packet loss over the SLA threshold', 'Perte au-dessus du seuil SLA')}</div>
+    <div style="--c:var(--green)"><b>{t('1.5 s', '1,5 s')}</b>{t('3rd failed probe: member marked dead, traffic on ISP-2', '3ᵉ sonde perdue : membre déclaré mort, trafic sur ISP-2')}</div>
   </div>
   <div class="ftl-cmp">
     <div style="--c:var(--red)"><span>{t('Before: static routes', 'Avant : routes statiques')}</span><b>3–5 min</b><div class="ftl-bar"><i style="width:100%"></i></div></div>
-    <div style="--c:var(--green)"><span>{t('After: SD-WAN SLA steering', 'Après : orientation SLA SD-WAN')}</span><b>≈1.5 s</b><div class="ftl-bar"><i style="width:1.5%"></i></div></div>
+    <div style="--c:var(--green)"><span>{t('After: SD-WAN SLA steering (lab)', 'Après : orientation SLA SD-WAN (lab)')}</span><b>{t('≈1.5 s', '≈1,5 s')}</b><div class="ftl-bar"><i style="width:1.5%"></i></div></div>
   </div>
 </div>"""
 
@@ -249,8 +249,8 @@ end''')}""")
         ['5', t('Remove old static routes and MPLS policies', 'Suppression des anciennes routes statiques et politiques MPLS'), t('As-built documentation signed off', 'Documentation finale validée')]])}
 <h3>{t('Cutover runbook (one branch)', 'Procédure de bascule (une agence)')}</h3>
 {table(['T', t('Step', 'Étape'), t('Check', 'Vérification')],
-       [['D-7', t('Change request approved, users informed', 'Demande de changement approuvée, utilisateurs informés'), t('Approval reference', 'Référence d’approbation')],
-        ['D-1', t('Config backup + FortiManager revision; policy package installed in preview', 'Sauvegarde config + révision FortiManager ; package de politiques en prévisualisation'), t('Preview shows only expected changes', 'La prévisualisation ne montre que les changements attendus')],
+       [[t('D-7', 'J-7'), t('Change request approved, users informed', 'Demande de changement approuvée, utilisateurs informés'), t('Approval reference', 'Référence d’approbation')],
+        [t('D-1', 'J-1'), t('Config backup + FortiManager revision; policy package installed in preview', 'Sauvegarde config + révision FortiManager ; package de politiques en prévisualisation'), t('Preview shows only expected changes', 'La prévisualisation ne montre que les changements attendus')],
         ['T+0', t('Push the template from FortiManager', 'Déploiement du modèle depuis FortiManager'), t('Install log without errors', 'Journal d’installation sans erreur')],
         ['T+5', t('Tunnels and BGP', 'Tunnels et BGP'), '<code>diagnose vpn tunnel list</code> · <code>get router info bgp summary</code>'],
         ['T+10', t('SD-WAN members and SLA', 'Membres SD-WAN et SLA'), '<code>diagnose sys sdwan health-check</code>'],
@@ -276,7 +276,7 @@ end''')}""")
     X["tests"] = (t("Test plan", "Plan de tests"), f"""
 <h2>{t('Test plan (EVE-NG, then pilot site)', 'Plan de tests (EVE-NG, puis site pilote)')}</h2>
 {table(['ID', t('Test', 'Test'), t('Method', 'Méthode'), t('Expected', 'Attendu'), t('Result', 'Résultat')],
-       [['TC-01', t('ISP-1 hard failure', 'Panne franche ISP-1'), t('Shut wan1', 'Shutdown de wan1'), t('Traffic on ISP-2 &lt; 3 s', 'Trafic sur ISP-2 &lt; 3 s'), '<span style="color:var(--green)">≈1.5 s</span>'],
+       [['TC-01', t('ISP-1 hard failure', 'Panne franche ISP-1'), t('Shut wan1', 'Shutdown de wan1'), t('Traffic on ISP-2 &lt; 3 s', 'Trafic sur ISP-2 &lt; 3 s'), '<span style="color:var(--green)">' + t('≈1.5 s', '≈1,5 s') + '</span>'],
         ['TC-02', t('ISP-1 tunnel down only', 'Seul le tunnel ISP-1 tombe'), t('Block UDP 500/4500 upstream', 'Blocage UDP 500/4500 en amont'), t('BGP withdraw, BFD &lt; 1 s', 'Retrait BGP, BFD &lt; 1 s'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
         ['TC-03', t('ISP-1 degraded', 'ISP-1 dégradé'), t('Add 150 ms + 5 % loss (netem)', 'Ajout de 150 ms + 5 % de pertes (netem)'), t('VoIP moves to ISP-2', 'La VoIP passe sur ISP-2'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
         ['TC-04', t('Call during failover', 'Appel pendant la bascule'), t('SIP call, then TC-01', 'Appel SIP, puis TC-01'), t('Call stays up', 'L’appel tient'), '<span style="color:var(--green)">' + t('pass', 'OK') + '</span>'],
@@ -1832,7 +1832,7 @@ BUILDERS = {"sdwan": sdwan, "mpls-l3vpn": mpls, "hybrid-cloud": hybrid, "lan-opt
 META = {
     "mpls-l3vpn": dict(kpis=[("2", ("isolated customer VRFs", "VRF clients isolées")), ("1", ("route reflector", "route reflector")), ("3", ("RT policies", "politiques RT")), ("0", ("customer routes in the core", "route client dans le cœur"))],
                        metas=[(("Type", "Type"), ("Lab + design", "Lab + conception")), (("Stack", "Stack"), ("Cisco IOS · OSPF · LDP · MP-BGP VPNv4", "Cisco IOS · OSPF · LDP · MP-BGP VPNv4")), (("Validation", "Validation"), ("EVE-NG", "EVE-NG"))]),
-    "sdwan": dict(kpis=[("4", ("sites", "sites")), ("≈1.5 s", ("lab failover", "bascule en lab")), ("3–5 min", ("before (static routes)", "avant (routes statiques)")), ("90 d", ("log retention", "rétention des logs"))],
+    "sdwan": dict(kpis=[("4", ("sites", "sites")), (("≈1.5 s", "≈1,5 s"), ("lab failover", "bascule en lab")), ("3–5 min", ("before (static routes)", "avant (routes statiques)")), (("90 d", "90 j"), ("log retention", "rétention des logs"))],
                   metas=[(("Role", "Rôle"), ("Network security project lead", "Chef de projet sécurité réseau")), (("Stack", "Stack"), ("FortiGate 7.4 · FortiManager · FortiAnalyzer", "FortiGate 7.4 · FortiManager · FortiAnalyzer")), (("Validation", "Validation"), ("EVE-NG", "EVE-NG"))]),
     "hybrid-cloud": dict(kpis=[("2", ("clouds", "clouds")), ("3", ("BGP peers", "pairs BGP")), ("IKEv2", ("route-based IPsec", "IPsec route-based")), ("1", ("monitoring view", "vue de supervision"))],
                          metas=[(("Type", "Type"), ("Lab project", "Projet de lab")), (("Stack", "Stack"), ("FortiGate · Azure VPN GW · AWS TGW · PRTG", "FortiGate · Azure VPN GW · AWS TGW · PRTG"))]),

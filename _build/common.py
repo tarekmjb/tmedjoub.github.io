@@ -73,6 +73,8 @@ def layout(lang, path, title, desc, body, *, home=False, doc=False, extra_js="",
     nav = "\n".join(f'      <a href="{a(i)}">{lbl}</a>' for i, lbl in nav_items)
     nav += f'\n      <a href="{root + lp}tools.html" class="nav-tools">{t("Toolkit", "Outils")}</a>'
     og_img = SITE + "assets/img/og-image.png"
+    if lang == "fr":
+        body = body.replace('<button type="button">copy</button>', '<button type="button">copier</button>')
     robots = '<meta name="robots" content="noindex">' if noindex else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}" data-theme="light" data-root="{root}">

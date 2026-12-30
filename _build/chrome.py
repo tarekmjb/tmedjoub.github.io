@@ -116,7 +116,7 @@ def header(x, root, lp, home):
         for p in PROJECTS)
     work = panel("work", t("Projects", "Projets"),
                  f'<div class="mm-col mm-col-2"><span class="mm-h">{t("Featured work", "Réalisations")}</span><div class="mm-items">{work_items}</div></div>',
-                 f'<a class="mm-feature dark" href="{root + lp}projects/sdwan.html"><span class="mm-h">{t("Spotlight", "À la une")}</span><b>{t("From 3–5 minutes to ≈1.5 s failover", "De 3–5 minutes à ≈1,5 s de bascule")}</b><small>{t("Four-site Fortinet SD-WAN migration", "Migration SD-WAN Fortinet sur quatre sites")}</small><span class="mm-cta">{t("Read the case study", "Lire l’étude de cas")} {ico("arrow", 14)}</span></a>')
+                 f'<a class="mm-feature dark" href="{root + lp}projects/sdwan.html"><span class="mm-h">{t("Spotlight", "À la une")}</span><b>{t("From 3–5 minutes to ≈1.5 s failover (lab)", "De 3–5 minutes à ≈1,5 s de bascule (lab)")}</b><small>{t("Four-site Fortinet SD-WAN migration", "Migration SD-WAN Fortinet sur quatre sites")}</small><span class="mm-cta">{t("Read the case study", "Lire l’étude de cas")} {ico("arrow", 14)}</span></a>')
 
     lab_items = "".join(
         f'<a class="mm-link" href="{root + lp}labs/{l["id"]}.html"><span>{i + 1:02d}</span>{t(*l["title"])}</a>' for i, l in enumerate(LABS))
