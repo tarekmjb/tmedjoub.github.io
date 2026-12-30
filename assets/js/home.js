@@ -296,3 +296,51 @@ end`;
   };
   show(0); if (!manual) requestAnimationFrame(tick); else root.classList.add('manual');
 })();
+
+/* ── hero SD-WAN simulation: cut provider 1, traffic moves to provider 2 after 1.5 s ── */
+(() => {
+  const live = document.getElementById('live'); if (!live) return;
+  const FR = document.documentElement.lang === 'fr', t = (en, fr) => (FR ? fr : en), $ = id => document.getElementById(id);
+  const rows = [...live.querySelectorAll('.dh-r')], base = { A: [28, 41], B: [33, 47], C: [46, 58] };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let state = 'ok', timer, vis = true;
+  const pts = Array.from({ length: 40 }, () => 28 + Math.random() * 5);
+  const status = (cls, pill, btn, say) => {
+    $('lvPill').className = 'dh-pill ' + cls; $('lvPill').lastElementChild.textContent = pill;
+    $('lvCut').textContent = btn; $('lvSay').textContent = say;
+  };
+  const draw = () => {
+    const d = pts.map((v, i) => (i ? 'L' : 'M') + (i * 300 / 39).toFixed(1) + ' ' + (60 - Math.min(v, 130) / 130 * 60).toFixed(1)).join('');
+    $('lvLine').setAttribute('d', d); $('lvArea').setAttribute('d', d + 'L300 60L0 60Z');
+  };
+  const paint = () => rows.forEach(r => {
+    const [a, b] = base[r.dataset.site], s = r.querySelector('.dh-sla'), down = state === 'down';
+    r.querySelector('[data-i="1"]').className = 'dh-m ' + (state === 'ok' ? 'act' : 'down');
+    r.querySelector('[data-i="2"]').className = 'dh-m' + (state === 'moved' ? ' act' : '');
+    r.querySelector('.dh-l').textContent = down ? '—' : Math.round((state === 'ok' ? a : b) + Math.random() * 4 - 2) + ' ms';
+    s.className = 'dh-sla ' + (down ? 'bad' : 'ok'); s.textContent = down ? t('Lost', 'Perdu') : 'OK';
+  });
+  const tick = () => { pts.push(state === 'down' ? 126 : (state === 'ok' ? 28 : 41) + Math.random() * 6 - 1); pts.shift(); draw(); };
+  const CUT = t('Cut provider 1', 'Couper l’opérateur 1'), FIX = t('Restore provider 1', 'Rétablir l’opérateur 1');
+  $('lvCut').addEventListener('click', () => {
+    clearTimeout(timer);
+    if (state !== 'ok') {
+      state = 'ok'; live.classList.remove('failed');
+      status('ok', t('Everything is online', 'Tout est en ligne'), CUT, t('Provider 1 is back and carries the traffic again.', 'L’opérateur 1 est rétabli, le trafic y est revenu.'));
+    } else {
+      state = 'down';
+      status('bad', t('Provider 1 down', 'Opérateur 1 coupé'), FIX, t('Detecting the failure…', 'Détection de la panne…'));
+      timer = setTimeout(() => {
+        state = 'moved'; live.classList.add('failed');
+        status('warn', t('Traffic on backup', 'Trafic sur le secours'), FIX, t('Switched in 1.5 s (measured in the lab), versus 3 to 5 min before.', 'Basculé en 1,5 s (mesuré en lab), contre 3 à 5 min avant.'));
+        paint();
+      }, 1500);
+    }
+    paint();
+  });
+  paint(); draw();
+  if (still) return;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(live);
+  setInterval(() => { if (vis) tick(); }, 300);
+  setInterval(() => { if (vis && state !== 'down') paint(); }, 1500);
+})();

@@ -90,7 +90,6 @@ def header(x, root, lp, home):
     from projects_data import PROJECTS
     from labs_data import LABS
     t = x.t
-    H = "" if home else root + lp + "index.html"
 
     def panel(pid, label, cols, feature):
         return f"""
@@ -103,13 +102,6 @@ def header(x, root, lp, home):
           </div>
         </div>
       </li>"""
-
-    exp_items = "".join(
-        f'<a class="mm-item" href="{root + lp}about.html#expertise-{k}"><span class="mm-ico">{ico(k)}</span><span><b>{t(*n)}</b><small>{t(*d)}</small></span></a>'
-        for k, n, d in EXPERTISE)
-    exp = panel("expertise", t("Expertise", "Expertise"),
-                f'<div class="mm-col mm-col-2"><span class="mm-h">{t("Domains", "Domaines")}</span><div class="mm-items">{exp_items}</div></div>',
-                f'<a class="mm-feature" href="{H}#services"><span class="mm-h">{t("Services", "Services")}</span><b>{t("Audit, firewall review, SD-WAN &amp; cloud assessments", "Audit, revue pare-feu, évaluation SD-WAN &amp; cloud")}</b><span class="mm-cta">{t("See how I can help", "Voir comment je peux aider")} {ico("arrow", 14)}</span></a>')
 
     work_items = "".join(
         f'<a class="mm-item" href="{root + lp}projects/{p["id"]}.html"><span class="mm-ico">{ico("case")}</span><span><b>{t(*p["title"])}</b><small>{p["tagline"]}</small></span></a>'
@@ -146,7 +138,7 @@ def header(x, root, lp, home):
                 f'<a class="mm-feature" href="{root + lp}resources.html"><span class="mm-h">{t("Resource center", "Centre de ressources")}</span><b>{t("Every guide, case study and tool in one place", "Tous les guides, études de cas et outils au même endroit")}</b><span class="mm-cta">{t("Open the resource center", "Ouvrir le centre de ressources")} {ico("arrow", 14)}</span></a>')
     cv_pdf = f'{root}{"assets/CV_Tarek_MEDJOUB.pdf" if lp else "assets/CV_Tarek_MEDJOUB_EN.pdf"}'
     cv = f'<li class="mm"><a class="mm-btn mm-cv" href="{cv_pdf}" download>CV<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6"/></svg></a></li>'
-    return about + work + exp + res + cv
+    return about + work + res + cv
 
 
 def utility_bar(x, en_href, fr_href, lang):

@@ -2094,3 +2094,21 @@ details.form-toggle .cf{padding:22px 26px 26px;animation:toolIn .3s ease}
 .toc-wrap .toc b{position:sticky;top:0;background:var(--bg);padding-bottom:6px;margin-bottom:4px}
 .toc a{padding-top:4px;padding-bottom:4px}
 .toc-wrap .toc-cta{flex:none}
+/* homepage hero: animated mesh + live SD-WAN simulation; credentials in four cards */
+#mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.75;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 45%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 45%,#000 62%)}
+.live .dh-ln{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.live .dh-chart svg{height:74px}
+.live .dh-m,.live .dh-sla,.live .dh-pill{transition:background-color .3s,color .3s}
+.live .dh-sla.bad,.live .dh-pill.bad{background:#fee2e2;color:#b91c1c}
+.live .dh-pill.warn i{background:#f59e0b}.live .dh-pill.bad i{background:#ef4444}
+.live.failed{box-shadow:0 30px 70px rgba(3,16,60,.35),0 0 0 3px #fbbf24}
+.bh-art .lv-ctl{margin-top:18px;flex-wrap:nowrap;justify-content:flex-start}
+.lv-ctl .pill{flex:none;font-size:15px;padding:12px 20px;border:0;cursor:pointer}
+.lv-ctl span{font-size:14.5px;line-height:1.45;min-height:4.35em;display:flex;align-items:center}
+.cq-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cq-4 .cq-s{margin-top:auto}
+.cq-4 b{margin-top:10px}
+@media(max-width:1000px){.cq-4{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){#mesh{opacity:.22;-webkit-mask-image:none;mask-image:none}}
+[data-theme="dark"] .live .dh-sla.bad,[data-theme="dark"] .live .dh-pill.bad{background:#7f1d1d;color:#fecaca}
+@media(max-width:640px){.cq-4{grid-template-columns:1fr}.bh-art .lv-ctl{flex-direction:column;align-items:stretch}.lv-ctl .pill{justify-content:center}.mq-rows .mq:nth-child(3){display:none}}

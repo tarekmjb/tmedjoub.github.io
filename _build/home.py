@@ -30,19 +30,17 @@ def home(lang, page="index"):
     # ───────── 1. hero (bold blue, grid lines) ─────────
 
 
-    def health():
-        ok = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
-        rows = [("WAN · SD-WAN", t('3 branches · 6 members', '3 agences · 6 membres'), t('SLA met', 'SLA OK'), "28 ms"),
-                ("MPLS core", t('LDP 4/4 · VPNv4 via RR', 'LDP 4/4 · VPNv4 via RR'), t('Oper', 'Oper'), "2 VRF"),
-                ("FortiGate HA", t('Active-passive · 2 heartbeats', 'Actif-passif · 2 heartbeats'), t('In sync', 'Synchro'), "FGCP"),
-                ("Cloud · BGP", "Azure VPN GW · AWS TGW", t('3/3 up', '3/3 actifs'), "IKEv2"),
-                ("Campus LAN", t('HSRP · 12 VLANs', 'HSRP · 12 VLAN'), t('Active', 'Actif'), "&lt;1 s")]
-        trs = ''.join(f'<div class="nh-r"><span class="nh-d"><b>{a}</b><small>{b}</small></span><span class="nh-m">{d}</span><span class="dh-sla ok">{ok}{c}</span></div>' for a, b, c, d in rows)
-        return f"""<div class="dh nh" aria-hidden="true">
-  <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{t('Network health', 'Santé du réseau')}</span><span class="dh-pill ok"><i></i>{t('All services up', 'Tous les services actifs')}</span></div>
-  {trs}
-  <div class="dh-foot"><span><i class="g"></i>Zabbix · {t('0 open P1', '0 P1 ouvert')}</span><span><i class="g"></i>GLPI · {t('auto-ticketing on', 'tickets auto actifs')}</span></div>
-</div>"""
+    def live_board():
+        """Hero board, driven by assets/js/home.js (section "hero SD-WAN simulation")."""
+        rows = "".join(f'<div class="dh-r" data-site="{s}"><span class="dh-s"><b>SITE-{s}</b><small>{m}</small></span><span class="dh-ms"><span class="dh-m act" data-i="1">ISP-1</span><span class="dh-m" data-i="2">ISP-2</span></span><span class="dh-l">–</span><span class="dh-sla ok">OK</span></div>'
+                       for s, m in [("A", "FG-100F"), ("B", "FG-100F"), ("C", "FG-60F")])
+        return f"""<div class="dh live" id="live" aria-hidden="true">
+        <div class="dh-top"><span class="dh-t"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{t('SD-WAN simulation', 'Simulation SD-WAN')}</span><span class="dh-pill ok" id="lvPill"><i></i><span>{t('Everything is online', 'Tout est en ligne')}</span></span></div>
+        <div class="dh-h"><span>{t('Branch', 'Agence')}</span><span>{t('Providers', 'Opérateurs')}</span><span>{t('Latency', 'Latence')}</span><span>SLA</span></div>
+        {rows}
+        <div class="dh-chart"><div class="dh-ch"><span>{t('Live latency, SITE-A', 'Latence en direct, SITE-A')}</span><span class="dh-thr">{t('threshold 100 ms', 'seuil 100 ms')}</span></div>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M0 14H300" class="dh-tl"/><path id="lvArea" class="dh-area"/><path id="lvLine" class="dh-ln"/></svg></div>
+      </div>"""
 
     def dash(failed=False):
         ok_ico = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
@@ -87,16 +85,17 @@ def home(lang, page="index"):
 </svg>"""
     hero = f"""
 <section class="bh" id="top">
+  <canvas id="mesh" aria-hidden="true"></canvas>
   <div class="bh-lines" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="wrap bh-in">
     <div class="bh-copy">
-      <span class="bh-avail"><i></i>{t('Available for opportunities in France', 'Disponible pour de nouvelles opportunités en France')}</span>
+      <span class="bh-avail"><i></i>{t('Available for freelance assignments in France', 'Disponible pour des missions freelance en France')}</span>
       <h1 class="bh-name">Tarek Medjoub</h1>
       <p class="bh-role">{t('Network &amp; Security Engineer', 'Ingénieur Réseaux &amp; Sécurité')}<span>{t('Infrastructure Project Lead', 'Chef de projet Infrastructure')}</span></p>
-      <p class="bh-lede">{t('I design, secure and operate multisite enterprise networks, from Fortinet SD-WAN migrations to MPLS VPNs and hybrid cloud connectivity. I have led a six-person infrastructure team and run network projects from design to handover.',
-                             'J’accompagne les entreprises dans la conception, la sécurisation et l’exploitation de leurs réseaux multisites : SD-WAN Fortinet, VPN MPLS, routage IP et interconnexion cloud. J’ai encadré une équipe infrastructure de six personnes et piloté des projets réseau de la conception à la passation.')}</p>
+      <p class="bh-lede">{t('I design, secure and upgrade multisite enterprise networks: Fortinet SD-WAN, firewalls, VPNs and cloud connectivity.',
+                             'Je conçois, je sécurise et je fais évoluer les réseaux d’entreprises multisites : SD-WAN Fortinet, pare-feu, VPN et interconnexion cloud.')}</p>
       <div class="bh-cta">
-        <a class="pill" href="#featured">{t('Explore my projects', 'Découvrir mes projets')}</a>
+        <a class="pill" href="contact.html">{t('Discuss your project', 'Parler de votre projet')}</a>
         <a class="pill ghost" href="{cv_main}" download>{t('Download CV', 'Télécharger mon CV')} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a>
       </div>
       <ul class="bh-meta">
@@ -106,10 +105,8 @@ def home(lang, page="index"):
       </ul>
     </div>
     <figure class="bh-art">
-      <div class="dh-wrap">{health()}
-        <div class="dh-float"><span class="dh-fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><span><small>{t('Validated before production', 'Validé avant la production')}</small><b>{t('10 EVE-NG lab guides', '10 guides de lab EVE-NG')}</b></span></div>
-      </div>
-      <figcaption><b>{t('Networks that stay up.', 'Des réseaux fiables et sécurisés.')}</b><a href="demo.html">{t('Simulate a network failure', 'Simuler une panne réseau')} {ico('arrow', 15)}</a></figcaption>
+      {live_board()}
+      <figcaption class="lv-ctl"><button type="button" class="pill" id="lvCut">{t('Cut provider 1', 'Couper l’opérateur 1')}</button><span id="lvSay" aria-live="polite">{t('Try it: what happens when a provider goes down?', 'Testez : que se passe-t-il quand un opérateur tombe ?')}</span></figcaption>
     </figure>
   </div>
 </section>"""
@@ -534,7 +531,7 @@ def home(lang, page="index"):
           (t('Feb – Jun 2023', 'févr. – juin 2023'), t('Network Engineering Intern', 'Stagiaire ingénieur réseau'), t('3K Solutions · Algeria', '3K Solutions · Algérie'),
            [t('Cisco configuration: IP addressing, VLANs, static routing, testing', 'Configuration Cisco : adressage IP, VLAN, routage statique, tests')], False)]
     experience = f"""
-<section class="xb alt-bg" id="experience">
+<section class="xb" id="experience">
   <div class="wrap xp2">
     <div class="xp2-h reveal"><span class="xk">{t('Experience', 'Expérience')}</span><h2 class="xh">{t('From network operations to project leadership', 'De l’exploitation réseau au pilotage de projets')}</h2>
       <p>{t('Three years of hands-on work on multisite networks, a Master’s in Networks &amp; Telecommunications and an MBA in Project Management.', 'Trois ans d’expérience terrain sur des réseaux multisites, un Master Réseaux &amp; Télécommunications et un MBA en management de projet.')}</p>
@@ -639,7 +636,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
            ("vlab", t('Virtual labs', 'Labs virtuels'), t('EVE-NG · 10 published lab guides', 'EVE-NG · 10 guides de lab publiés'), ("resources.html", t('Lab guides', 'Guides de lab')))]
     CM = {"routing": "org", "security": "shield_checkmark", "sdwan": "globe_shield", "cloud": "cloud", "ops": "data_trending", "auto": "arrow_clockwise_dashes_settings", "arch": "clipboard", "vlab": "laptop"}
     expert = f"""
-<section class="xb alt-bg" id="expertise">
+<section class="xb alt-bg" id="domains">
   <div class="wrap">
     <div class="xhead reveal"><div><span class="xk">{t('Technical expertise', 'Expertise technique')}</span><h2 class="xh">{t('Eight domains, each backed by evidence', 'Huit domaines, chacun appuyé par une preuve')}</h2></div>
       <p>{t('No skill bars: every domain links to a project, a lab or my experience.', 'Pas de barres de compétences : chaque domaine renvoie à un projet, un lab ou mon expérience.')}</p></div>
@@ -647,32 +644,23 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
   </div>
 </section>"""
 
-    CROWS = [
-        (t('Degrees', 'Diplômes'), "book_open", [
-            (t('2021 – 2023', '2021 – 2023'), t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), t('ENIC-NARIC France: comparable to level 7', 'ENIC-NARIC France : comparable au niveau 7'), "deg"),
-            (t('2024 – 2026', '2024 – 2026'), t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), t('Project management, leadership', 'Management de projet, leadership'), "deg")]),
-        (t('Certifications', 'Certifications'), "trophy", [
-            ("Aviatrix", "Multicloud Network Associate", t('Multicloud networking', 'Réseau multicloud'), "cert"),
-            ("Huawei", "HCIA Cloud Computing", t('Cloud infrastructure', 'Infrastructure cloud'), "cert"),
-            ("Huawei", "HCIA Routing &amp; Switching", t('Routing &amp; switching', 'Routage &amp; commutation'), "cert")]),
-        (t('Training', 'Formations'), "checkmark_circle", [
-            ("Cisco Networking Academy", "CCNP: Core Networking", t('Enterprise core', 'Cœur d’entreprise'), "done"),
-            ("Cisco Networking Academy", "CCNA: SRWE", t('Switching, routing, wireless', 'Commutation, routage, sans-fil'), "done"),
-            ("Cisco Networking Academy", "Network Defense · Network Security", t('Security fundamentals', 'Fondamentaux sécurité'), "done")]),
-        (t('In preparation', 'En préparation'), "clock", [
-            ("Cisco", "CCNP ENCOR (350-401)", t('Professional exam', 'Examen professionnel'), "prep"),
-            ("Fortinet", "FCP · FortiGate", t('Professional exam', 'Examen professionnel'), "prep")]),
+    CCARDS = [
+        (t('Degrees', 'Diplômes'), "deg", t('Degree', 'Diplôme'), [
+            (t('MBA, Management &amp; Project Management', 'MBA Management &amp; Gestion de projet'), "2024 – 2026"),
+            (t('Master’s in Networks &amp; Telecommunications', 'Master Réseaux &amp; Télécommunications'), "2021 – 2023")]),
+        (t('Certifications', 'Certifications'), "cert", t('Certified', 'Certifié'), [
+            ("Multicloud Network Associate", "Aviatrix"), ("HCIA Cloud Computing", "Huawei"), ("HCIA Routing &amp; Switching", "Huawei")]),
+        (t('Cisco training', 'Formations Cisco'), "done", t('Completed', 'Terminée'), [
+            ("CCNP: Core Networking", "Networking Academy"), ("CCNA: SRWE", "Networking Academy"), ("Network Defense · Network Security", "Networking Academy")]),
+        (t('In preparation', 'En préparation'), "prep", t('In progress', 'En cours'), [
+            ("CCNP ENCOR (350-401)", "Cisco"), ("FCP · FortiGate", "Fortinet")]),
     ]
-    STL = {"deg": t('Degree', 'Diplôme'), "cert": t('Certified', 'Certifié'), "done": t('Completed', 'Terminée'), "prep": t('In progress', 'En cours')}
     creds_h = f"""
 <section class="xb alt-bg" id="certs">
   <div class="wrap">
     <div class="xhead reveal"><div><span class="xk">{t('Certifications &amp; education', 'Certifications &amp; formation')}</span><h2 class="xh">{t('A technical foundation, a project mindset', 'Un socle technique, un esprit projet')}</h2></div>
       <p>{t('Two degrees, three vendor certifications, Cisco academy training and two professional exams in progress.', 'Deux diplômes, trois certifications constructeur, des formations Cisco et deux examens professionnels en cours.')}</p></div>
-    <div class="cq">{''.join(f"""
-      <div class="cq-row reveal"><div class="cq-lbl"><span class="cq-ic">{cico(ic, 28)}</span><span><b>{g}</b><small>{len(items)}</small></span></div>
-        <ul class="cq-cards">{''.join(f'<li class="cq-c"><span class="cq-k">{k}</span><b>{nm}</b><small>{sub}</small><span class="cq-s {st}">{STL[st]}</span></li>' for k, nm, sub, st in items)}</ul></div>""" for g, ic, items in CROWS)}
-    </div>
+    <ul class="cq-cards cq-4 reveal">{''.join(f'<li class="cq-c"><span class="cq-k">{k}</span>' + ''.join(f'<b>{a}</b><small>{b}</small>' for a, b in items) + f'<span class="cq-s {st}">{lbl}</span></li>' for k, st, lbl, items in CCARDS)}</ul>
   </div>
 </section>"""
 
@@ -718,7 +706,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
 
     SVM = {"routing": "shield_checkmark", "security": "lock_shield", "sdwan": "globe_shield", "cloud": "cloud", "ops": "data_trending"}
     consult = f"""
-<section class="xb" id="services">
+<section class="xb alt-bg" id="services">
   <div class="wrap cs">
     <div class="reveal"><span class="xk">{t('Consulting', 'Conseil')}</span><h2 class="xh">{t('Engineering services', 'Mes domaines d’intervention')}</h2>
       <p class="cs-p">{t('Through my company <b>98K Solutions</b>, I take on network and security assignments across France.', 'Via ma structure <b>98K Solutions</b>, j’interviens sur des missions réseau et sécurité en France.')}</p>
@@ -766,10 +754,10 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
     js_topo = f'<script src="{root}assets/js/topology.js?v={VER}" defer></script>'
     if page == "about":
         about_p = about.replace('<section class="band" id="about">', '<section class="band" id="about" style="padding-top:56px">')
-        creds_p = creds.replace('class="band" id="certs"', 'class="band alt" id="certs"')
+        creds_p = creds
         exp_p = expertise.replace('class="band alt" id="expertise"', 'class="band" id="expertise"').replace('    </div>\n  </div>\n</section>', '    </div>\n    ' + PROCESS + '\n  </div>\n</section>', 1)
         body = head(t('About', 'À propos'), t('About &amp; experience', 'Parcours &amp; expérience'),
-                    t('Career path, expertise by domain, certifications and education.', 'Parcours, expertise par domaine, certifications et diplômes.')) + about_p + marquee + exp_p + creds_p + cta
+                    t('Career path, expertise by domain, certifications and education.', 'Parcours, expertise par domaine, certifications et diplômes.')) + about_p + marquee + exp_p + expert + creds_p + cta
         return layout(lang, "about.html", t("About · Tarek Medjoub | Network & Security Engineer", "À propos · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Experience, expertise, certifications and education of Tarek Medjoub, Network & Security Engineer.", "Expérience, expertise, certifications et formation de Tarek Medjoub, ingénieur Réseaux & Sécurité."),
                       body, extra_js=js_home)
@@ -799,7 +787,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
                     t('Independent network and security assignments through 98K Solutions: audits, firewall reviews, SD-WAN, MPLS and cloud connectivity.', 'Missions réseau et sécurité en indépendant via 98K Solutions : audits, revues de pare-feu, SD-WAN, MPLS et connectivité cloud.')) + problem + svc2 + method + contact_h
         return layout(lang, "services.html", t("Services · Tarek Medjoub | Network & Security Engineer", "Services · Tarek Medjoub | Ingénieur Réseaux & Sécurité"),
                       t("Network and security consulting in France: audits, firewall reviews, SD-WAN, MPLS and hybrid cloud connectivity.", "Conseil réseau et sécurité en France : audits, revues pare-feu, SD-WAN, MPLS et connectivité cloud hybride."), body, extra_js=js_home)
-    body = hero + platforms + projects + experience + expert + creds_h + demo_h + consult + contact_h
+    body = hero + platforms + projects + consult + demo_h + experience + creds_h + contact_h
     jsonld = """<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Tarek Medjoub","jobTitle":"%s",
 "email":"mailto:%s","url":"%s","address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},
