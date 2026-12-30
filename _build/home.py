@@ -388,7 +388,7 @@ def home(lang, page="index"):
     <div class="reveal">
       <span class="kicker">Contact</span>
       <h2>{t('Let’s talk infrastructure', 'Parlons infrastructure')}</h2>
-      <p class="lead">{t('An assignment, an audit or a network that needs fixing? I usually reply within one business day.', 'Une mission, un audit ou un réseau à remettre d’aplomb ? Je réponds généralement sous un jour ouvré.')}</p>
+      <p class="lead">{t('An assignment, an audit or a network that needs fixing?', 'Une mission, un audit ou un réseau à remettre d’aplomb ?')}</p>
       <div class="clinks">
         <a class="clink" href="mailto:{EMAIL}"><span class="ico">{ico('mail')}</span><div><small>EMAIL</small><span>{EMAIL}</span></div><button class="copy" type="button" data-copy="{EMAIL}">{t('copy', 'copier')}</button></a>
         <a class="clink" href="{LINKEDIN}" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg></span><div><small>LINKEDIN</small><span>in/tarek-medjoub</span></div></a>
@@ -719,7 +719,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
 <section class="cta-band" id="contact-cta">
   <div class="wrap cta-inner reveal">
     <div><h2>{t('Have an assignment or infrastructure project in mind?', 'Une mission ou un projet d’infrastructure ?')}</h2>
-      <p>{t('Available for freelance network, security and cloud assignments across France. I usually reply within one business day.', 'Disponible pour des missions freelance en réseau, sécurité et cloud, partout en France. Réponse en général sous un jour ouvré.')}</p>
+      <p>{t('Available for freelance network, security and cloud assignments across France.', 'Disponible pour des missions freelance en réseau, sécurité et cloud, partout en France.')}</p>
       <p class="cta-mail"><a href="mailto:{EMAIL}">{EMAIL}</a> · Paris, France</p></div>
     <div class="cta"><a class="btn white lg" href="contact.html">{t('Send a message', 'Envoyer un message')}</a><a class="btn ghost lg" href="{LINKEDIN}" target="_blank" rel="noopener">{t('Connect on LinkedIn', 'Me suivre sur LinkedIn')}</a></div>
   </div>
@@ -778,7 +778,7 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
                       t("Interactive SD-WAN and hybrid cloud failover simulation.", "Simulation interactive de bascule SD-WAN et cloud hybride."), body, extra_js=js_topo + js_home)
     if page == "contact":
         body = head("Contact", t('Have an assignment or a project in mind?', 'Une mission ou un projet en tête ?'),
-                    t('Freelance network, security and cloud assignments across France. I usually reply within one business day.', 'Missions freelance en réseau, sécurité et cloud, partout en France. Réponse en général sous un jour ouvré.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
+                    t('Freelance network, security and cloud assignments across France.', 'Missions freelance en réseau, sécurité et cloud, partout en France.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
         return layout(lang, "contact.html", t("Contact · Tarek MEDJOUB", "Contact · Tarek MEDJOUB"),
                       t("Contact Tarek Medjoub: email, LinkedIn or the contact form.", "Contacter Tarek Medjoub : email, LinkedIn ou formulaire."), body, extra_js=js_home)
 
