@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Démo SD-WAN · Tarek MEDJOUB</title>
-<meta name="description" content="Simulation interactive de bascule SD-WAN et cloud hybride.">
+<title>Coupez la connexion · Démo SD-WAN · Tarek Medjoub</title>
+<meta name="description" content="Le même appel vidéo sur deux réseaux : coupez la connexion et voyez lequel survit. Démo interactive de bascule SD-WAN.">
 <meta name="author" content="Tarek Medjoub">
 
 <meta name="theme-color" content="#0a3fd4">
@@ -14,8 +14,8 @@
 <link rel="alternate" hreflang="x-default" href="https://tarekmjb.github.io/tmedjoub.github.io/demo.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Démo SD-WAN · Tarek MEDJOUB">
-<meta property="og:description" content="Simulation interactive de bascule SD-WAN et cloud hybride.">
+<meta property="og:title" content="Coupez la connexion · Démo SD-WAN · Tarek Medjoub">
+<meta property="og:description" content="Le même appel vidéo sur deux réseaux : coupez la connexion et voyez lequel survit. Démo interactive de bascule SD-WAN.">
 <meta property="og:url" content="https://tarekmjb.github.io/tmedjoub.github.io/fr/demo.html">
 <meta property="og:image" content="https://tarekmjb.github.io/tmedjoub.github.io/assets/img/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -26,10 +26,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/main.css?v=202701011442">
-<link rel="stylesheet" href="../assets/css/site.css?v=202701011442">
-<link rel="stylesheet" href="../assets/css/pages.css?v=202701011442">
-
+<link rel="stylesheet" href="../assets/css/main.css?v=202701011502">
+<link rel="stylesheet" href="../assets/css/site.css?v=202701011502">
+<link rel="stylesheet" href="../assets/css/pages.css?v=202701011502">
+<link rel="stylesheet" href="../assets/css/demo.css?v=202701011502">
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -52,31 +52,51 @@
 
 <main id="main">
 
-<section class="doc-band page-band" id="top">
-  <div class="wrap">
-    <div class="crumbs"><a class="back-btn" href="index.html">← Retour à l’accueil</a><a href="index.html">Accueil</a><span class="sep">/</span>Bascule SD-WAN en direct</div>
-    <div class="doc-hero"><div class="kicker">Démo interactive</div><h1>Bascule <span class="nb">SD-WAN</span> en direct</h1><p class="sum">Un réseau simulé que vous pouvez casser : coupez un lien et regardez le trafic basculer.</p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="px" x="0" y="0" width="100%" height="100%"><feFlood x="12" y="12" width="2" height="2"/><feComposite width="26" height="26"/><feTile result="g"/><feComposite in="SourceGraphic" in2="g" operator="in"/><feMorphology operator="dilate" radius="13"/></filter></svg>
+<section class="doc-band cut" id="top"><div class="wrap">
+  <div class="crumbs"><a class="back-btn" href="index.html">← Retour à l’accueil</a></div>
+  <div class="cut-h"><div><h1>Coupez la connexion</h1>
+    <p class="msg" id="msg" aria-live="polite">Le même appel vidéo, sur deux réseaux. Coupez la connexion et voyez quel appel survit.</p></div>
+    <div class="ctl"><button type="button" class="go" id="cut">Couper la connexion</button><button type="button" class="alt" id="slow">La ralentir seulement</button><button type="button" class="go re" id="again" hidden>Recommencer</button></div></div>
+  <div class="calls">
+    <article class="call" id="callA" data-s="ok">
+      <div class="hd"><div><h2>Avant</h2><p class="sub">La deuxième connexion existe, mais rien ne l’utilise</p></div>
+      <p class="ck"><strong class="clk">0 s</strong><span class="why">de coupure</span></p></div>
+      <div class="scr"><svg class="who" viewBox="0 0 560 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="pic"><rect width="560" height="340" fill="#d3f0ff"/><path d="M40 340v-96a46 46 0 0 1 92 0v96z" fill="#8fd8ff"/>
+<path d="M430 92h96M430 168h96" stroke="#8fd8ff" stroke-width="10" stroke-linecap="round"/><path d="M442 86V48h15v38zM461 86V38h17v48zM482 86V54h13v32z" fill="#1558e8"/><path d="M452 162v-26h34v26z" fill="#ff6f61"/><path d="M469 136c-22-8-22-30-16-36 10 4 16 16 16 36zm0 0c20-6 24-26 18-34-12 4-18 16-18 34z" fill="#1fc98b"/>
+<g class="bodyy"><path d="M138 340c0-76 58-106 142-106s142 30 142 106z" fill="#1558e8"/><path d="M243 206h74v36c0 20-16 32-37 32s-37-12-37-32z" fill="#c98560"/><path d="M232 240l48 40 48-40 14 8-38 52-24-20-24 20-38-52z" fill="#fff"/>
+<g class="head"><path d="M194 146c-10-70 34-108 88-108s96 36 84 108l-10 26H204z" fill="#0a1c4a"/><ellipse cx="206" cy="162" rx="13" ry="18" fill="#c98560"/><ellipse cx="354" cy="162" rx="13" ry="18" fill="#c98560"/><path d="M210 128c0-22 22-34 70-34s70 12 70 34v42c0 42-32 68-70 68s-70-26-70-68z" fill="#e0a07a"/><path d="M204 136c-2-40 30-60 76-60s80 20 76 60c-36 2-64-8-82-24-16 16-40 24-70 24z" fill="#0a1c4a"/>
+<path d="M235 149q13-10 26-3M299 146q13-7 26 3" fill="none" stroke="#0a1c4a" stroke-width="6" stroke-linecap="round"/><g class="eyes" fill="#0a1c4a"><circle cx="248" cy="164" r="7"/><circle cx="312" cy="164" r="7"/></g><path d="M281 168l-6 22h11" fill="none" stroke="#c98560" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="mouth" d="M256 202q24 7 48 0c0 18-10 27-24 27s-24-9-24-27z" fill="#7c2f2b"/></g></g></g></svg><span class="st">Appel en cours</span><span class="spin"></span><p class="cap" aria-hidden="true"></p></div>
+      <svg class="lks" viewBox="0 0 560 130" aria-hidden="true"><g fill="none" stroke-linecap="round">
+<path class="l1" d="M84 58C170 14 390 14 476 58"/><path class="l2" d="M84 76C170 122 390 122 476 76"/><path class="f1" d="M84 58C170 14 390 14 476 58"/><path class="f2" d="M84 76C170 122 390 122 476 76"/></g>
+<g class="snip"><circle cx="280" cy="25" r="20" fill="#fff"/><path d="M272 17l16 16M288 17l-16 16" stroke="#ff6f61" stroke-width="6" stroke-linecap="round"/></g>
+<rect x="26" y="32" width="70" height="70" rx="20" fill="#fff"/><path d="M43 86V62l18-14 18 14v24z" fill="#0a3fd4"/><rect x="464" y="32" width="70" height="70" rx="20" fill="#fff"/><path d="M482 88V46h34v42z" fill="#0a3fd4"/><path d="M491 56h5M502 56h5M491 68h5M502 68h5" stroke="#fff" stroke-width="5"/></svg>
+    </article>
+    <article class="call" id="callB" data-s="ok">
+      <div class="hd"><div><h2>Après</h2><p class="sub">Le SD-WAN surveille les deux connexions</p></div>
+      <p class="ck"><strong class="clk">0 s</strong><span class="why">de coupure</span></p></div>
+      <div class="scr"><svg class="who" viewBox="0 0 560 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="pic"><rect width="560" height="340" fill="#d3f0ff"/><path d="M40 340v-96a46 46 0 0 1 92 0v96z" fill="#8fd8ff"/>
+<path d="M430 92h96M430 168h96" stroke="#8fd8ff" stroke-width="10" stroke-linecap="round"/><path d="M442 86V48h15v38zM461 86V38h17v48zM482 86V54h13v32z" fill="#1558e8"/><path d="M452 162v-26h34v26z" fill="#ff6f61"/><path d="M469 136c-22-8-22-30-16-36 10 4 16 16 16 36zm0 0c20-6 24-26 18-34-12 4-18 16-18 34z" fill="#1fc98b"/>
+<g class="bodyy"><path d="M138 340c0-76 58-106 142-106s142 30 142 106z" fill="#1558e8"/><path d="M243 206h74v36c0 20-16 32-37 32s-37-12-37-32z" fill="#c98560"/><path d="M232 240l48 40 48-40 14 8-38 52-24-20-24 20-38-52z" fill="#fff"/>
+<g class="head"><path d="M194 146c-10-70 34-108 88-108s96 36 84 108l-10 26H204z" fill="#0a1c4a"/><ellipse cx="206" cy="162" rx="13" ry="18" fill="#c98560"/><ellipse cx="354" cy="162" rx="13" ry="18" fill="#c98560"/><path d="M210 128c0-22 22-34 70-34s70 12 70 34v42c0 42-32 68-70 68s-70-26-70-68z" fill="#e0a07a"/><path d="M204 136c-2-40 30-60 76-60s80 20 76 60c-36 2-64-8-82-24-16 16-40 24-70 24z" fill="#0a1c4a"/>
+<path d="M235 149q13-10 26-3M299 146q13-7 26 3" fill="none" stroke="#0a1c4a" stroke-width="6" stroke-linecap="round"/><g class="eyes" fill="#0a1c4a"><circle cx="248" cy="164" r="7"/><circle cx="312" cy="164" r="7"/></g><path d="M281 168l-6 22h11" fill="none" stroke="#c98560" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="mouth" d="M256 202q24 7 48 0c0 18-10 27-24 27s-24-9-24-27z" fill="#7c2f2b"/></g></g></g></svg><span class="st">Appel en cours</span><span class="spin"></span><p class="cap" aria-hidden="true"></p></div>
+      <svg class="lks" viewBox="0 0 560 130" aria-hidden="true"><g fill="none" stroke-linecap="round">
+<path class="l1" d="M84 58C170 14 390 14 476 58"/><path class="l2" d="M84 76C170 122 390 122 476 76"/><path class="f1" d="M84 58C170 14 390 14 476 58"/><path class="f2" d="M84 76C170 122 390 122 476 76"/></g>
+<g class="snip"><circle cx="280" cy="25" r="20" fill="#fff"/><path d="M272 17l16 16M288 17l-16 16" stroke="#ff6f61" stroke-width="6" stroke-linecap="round"/></g>
+<rect x="26" y="32" width="70" height="70" rx="20" fill="#fff"/><path d="M43 86V62l18-14 18 14v24z" fill="#0a3fd4"/><rect x="464" y="32" width="70" height="70" rx="20" fill="#fff"/><path d="M482 88V46h34v42z" fill="#0a3fd4"/><path d="M491 56h5M502 56h5M491 68h5M502 68h5" stroke="#fff" stroke-width="5"/></svg>
+    </article>
   </div>
-</section>
-<section class="demo-band" id="demo">
-  <div class="wrap demo-grid">
-    <div class="demo-copy reveal">
-      
-      <p>Trois agences avec deux FAI chacune, un hub au siège et des tunnels IPsec/BGP vers Azure et AWS. Coupez un lien : le trafic bascule sur le chemin de secours et le graphe SLA réagit.</p>
-      <div class="cta"><a class="link-arrow light" href="projects/sdwan.html">Comment c’est construit <svg class="ti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></a></div>
-    </div>
-    
-    <figure class="topo" id="topoFig" aria-label="Simulation interactive SD-WAN et cloud hybride">
-      <div class="topo-head"><span class="t">Overlay SD-WAN · étoile + cloud hybride</span><span class="live"><span class="led"></span><span id="liveTxt">…</span></span><button class="fs-btn" id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran"><svg class="i-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Plein écran</span></button></div>
-      <svg id="topo" viewBox="0 0 790 420" role="img" aria-label="Trois agences avec deux liens FAI chacune vers un hub HQ, relié à Azure et AWS en IPsec avec BGP"><g id="links"></g><g id="pkts"></g><g id="nodes"></g></svg>
-      <div class="legend"><span><i style="--c:#1558e8"></i>Chemin actif</span><span><i class="d" style="--c:#94a3b8"></i>Secours</span><span><i class="d" style="--c:#7c3aed"></i>IPsec + BGP</span><span><i class="d" style="--c:#ef4444"></i>Coupé</span><span><i style="--c:#f59e0b"></i>Hors SLA</span></div>
-      <div class="sla"><div class="sla-head"><span>Latence des sondes SLA · <select id="slaSite" aria-label="Agence"><option value="A">SITE-A</option><option value="B">SITE-B</option><option value="C">SITE-C</option></select></span><span class="vals"><span style="color:var(--green)">ISP-1 <b id="slaV1">—</b></span><span style="color:var(--violet)">ISP-2 <b id="slaV2">—</b></span><span style="color:var(--red)">seuil 100 ms</span></span></div><svg id="slaSvg" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      <div class="topo-state" id="topoState" aria-live="polite"></div>
-      <div class="topo-ctl"><button class="warn" id="failIsp1">Couper ISP-1 partout</button><button class="warn soft" id="degIsp1">Dégrader ISP-1 (latence + pertes)</button><button id="restore">Rétablir</button><span class="hint">Les horodatages sont en temps simulé. Le chiffre ≈1,5 s est une mesure EVE-NG distincte.</span></div>
-      <div class="log" id="log" aria-live="polite"></div>
-    </figure>
-  </div>
-</section>
+  <p class="src">Simulation tirée d’un projet que j’ai piloté chez Condor Electronics. Les 1,5 seconde ont été mesurées en laboratoire, avant le déploiement. Les 3 à 5 minutes sont celles de l’ancien réseau.</p>
+</div></section>
+<section class="sec15"><div class="wrap">
+  <h2 class="xh">Ce qui se passe en 1,5 seconde</h2>
+  <ol class="s15" id="s15"><li><time>0 s</time><h3>La connexion tombe</h3><p>Personne n’a encore appelé le support.</p></li><li><time>0,5 s</time><h3>Premier test sans réponse</h3><p>Le pare-feu teste chaque connexion deux fois par seconde.</p></li><li><time>1 s</time><h3>Deuxième test sans réponse</h3><p>Il en attend un dernier, pour éviter une fausse alerte.</p></li><li><time>1,5 s</time><h3>Le trafic change de route</h3><p>Le deuxième opérateur prend le relais. L’appel reprend.</p></li></ol>
+  <div class="eng"><div><h3>Pour les techniciens</h3><p>Les réglages utilisés dans le projet.</p><a class="btn primary" href="projects/sdwan.html">Voir le projet complet</a></div>
+  <dl><div><dt>Sonde</dt><dd>toutes les 500 ms, lien déclaré mort après 3 pertes</dd></div><div><dt>Lien lent</dt><dd>bascule si la latence dépasse 100 ms ou les pertes 2 %</dd></div><div><dt>Retour</dt><dd>après 5 tests réussis, pour éviter les allers-retours</dd></div><div><dt>Liaisons</dt><dd>un tunnel IPsec par opérateur, BGP sur chaque tunnel</dd></div><div><dt>Équipements</dt><dd>FortiGate, FortiManager, FortiAnalyzer</dd></div></dl></div>
+</div></section>
+<script type="application/json" id="cutTxt">{"ok": "Appel en cours", "down": "Connexion perdue", "slow": "Connexion lente", "back": "Appel rétabli", "cut0": "Connexion coupée. Les deux appels se figent.", "cut1": "À droite, l’appel a déjà repris. À gauche, on attend.", "fast": "On attend toujours. Le temps est accéléré.", "cut2": "Même panne. 1,5 seconde au lieu de 3 à 5 minutes.", "slow0": "La connexion ralentit. Les deux appels se hachent.", "slow1": "À droite, le trafic est passé chez l’autre opérateur.", "slow2": "Un lien lent n’est pas un lien coupé : à gauche, rien ne réagit et l’appel reste mauvais.", "off": "de coupure", "manual": "puis quelqu’un change la route", "auto": "puis la bascule se fait toute seule", "none": "Reste lent", "noneWhy": "l’ancien réseau ne voit que les coupures", "sw": "Basculé", "swWhy": "vers l’autre opérateur, tout seul", "long": "3 à 5 min", "zero": "0 s", "dec": ",", "fin": "1,5 s", "say": ["Bonjour à tous.", "Le camion part à 14 h.", "On confirme la commande ?", "Parfait, c’est validé."], "sayB": "… donc, on confirme la commande ?", "sayA": "Allô ? Il y a encore quelqu’un ?"}</script>
 </main>
 
 <footer class="s-end"><div class="s-gl" aria-hidden="true"><div class="s-w"><i></i><i></i><i></i></div></div><div class="s-w"><h2 class="s-h">Parlons de votre réseau</h2>
@@ -94,8 +114,8 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="../assets/js/search-index.js?v=202701011442" defer></script>
-<script src="../assets/js/main.js?v=202701011442" defer></script>
-<script src="../assets/js/topology.js?v=202701011442" defer></script><script src="../assets/js/home.js?v=202701011442" defer></script>
+<script src="../assets/js/search-index.js?v=202701011502" defer></script>
+<script src="../assets/js/main.js?v=202701011502" defer></script>
+<script src="../assets/js/demo.js?v=202701011502" defer></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 Usage:  python3 build.py [output_dir]      (default: ../out)
 Edit content in home.py, projects_data.py, labs_data.py, then rebuild."""
 import os, re, sys, datetime
+from demo import demo_page
 from parcours_data import postes
 from common import L, layout, doc_page, SITE, EMAIL, LINKEDIN, esc
 from accueil import accueil
@@ -203,7 +204,7 @@ def search_index():
         for anchor, ti, de in [("services", t("Services", "Services"), t("Audit, firewall review, SD-WAN and cloud assessments", "Audit, revue pare-feu, évaluations SD-WAN et cloud")),
                                ("expertise", t("Expertise", "Expertise"), t("Routing, security, SD-WAN, hybrid cloud, monitoring", "Routage, sécurité, SD-WAN, cloud hybride, supervision")),
                                ("work", t("Featured work", "Réalisations"), t("Case studies overview", "Vue d’ensemble des études de cas")),
-                               ("demo", t("Live SD-WAN demo", "Démo SD-WAN interactive"), t("Interactive failover simulation", "Simulation de bascule interactive")),
+                               ("demo", t("Cut the connection (SD-WAN demo)", "Coupez la connexion (démo SD-WAN)"), t("The same video call on two networks: see which one survives", "Le même appel vidéo sur deux réseaux : voyez lequel survit")),
                                ("about", t("About me", "À propos"), t("Profile, languages, location", "Profil, langues, localisation")),
                                ("experience", t("Experience", "Expérience"), "3K Solutions, Condor Electronics, SGHP, " + t("independent", "indépendant")),
                                ("resources", t("Resource center", "Centre de ressources"), t("All guides, case studies and tools", "Tous les guides, études de cas et outils")),
@@ -230,7 +231,8 @@ def search_index():
 if __name__ == "__main__":
     for lang in ("en", "fr"):
         write(("fr/" if lang == "fr" else "") + "index.html", accueil(lang))
-        for pg in ("about", "resources", "demo", "contact", "services"):
+        write(("fr/" if lang == "fr" else "") + "demo.html", demo_page(lang))
+        for pg in ("about", "resources", "contact", "services"):
             write(("fr/" if lang == "fr" else "") + pg + ".html", home(lang, pg))
         cv_page(lang)
         write(("fr/" if lang == "fr" else "") + "tools.html", tools_page(lang))

@@ -263,30 +263,6 @@ def home(lang, page="index"):
   </div>
 </section>"""
 
-    # ───────── 5. live demo band ─────────
-    demo = f"""
-<section class="demo-band" id="demo">
-  <div class="wrap demo-grid">
-    <div class="demo-copy reveal">
-      <span class="kicker">{t('Live demo', 'Démo interactive')}</span>
-      <h2>{t('See SD-WAN failover in action', 'Voyez une bascule SD-WAN en direct')}</h2>
-      <p>{t('Three branches with two ISPs each, an HQ hub and IPsec/BGP tunnels to Azure and AWS. Cut a link and watch traffic move to the backup path while the SLA graph reacts.',
-            'Trois agences avec deux FAI chacune, un hub au siège et des tunnels IPsec/BGP vers Azure et AWS. Coupez un lien : le trafic bascule sur le chemin de secours et le graphe SLA réagit.')}</p>
-      <div class="cta"><button class="btn primary lg" type="button" id="demoLaunch" aria-controls="topoFig" aria-expanded="false">{t('Launch the live demo', 'Lancer la démo')} <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><a class="link-arrow light" href="projects/sdwan.html">{t('How it was built', 'Comment c’est construit')} {ico('arrow', 15)}</a></div>
-    </div>
-    <button class="demo-teaser reveal" type="button" id="demoTeaser" aria-controls="topoFig"><span class="dt-art">{ILL['sdwan']}</span><span class="dt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="dt-txt">{t('Click to start the simulation', 'Cliquez pour lancer la simulation')}</span></button>
-    <figure class="topo" id="topoFig" hidden aria-label="{t('Interactive SD-WAN and hybrid cloud topology simulation', 'Simulation interactive SD-WAN et cloud hybride')}">
-      <div class="topo-head"><span class="t">{t('SD-WAN overlay · hub-and-spoke + hybrid cloud', 'Overlay SD-WAN · étoile + cloud hybride')}</span><span class="live"><span class="led"></span><span id="liveTxt">…</span></span><button class="fs-btn" id="fsBtn" type="button" aria-label="{t('Full screen', 'Plein écran')}" title="{t('Full screen', 'Plein écran')}"><svg class="i-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>{t('Full screen', 'Plein écran')}</span></button></div>
-      <svg id="topo" viewBox="0 0 790 420" role="img" aria-label="{t('Three branch sites with two ISP links each to an HQ hub, which connects to Azure and AWS over IPsec with BGP', 'Trois agences avec deux liens FAI chacune vers un hub HQ, relié à Azure et AWS en IPsec avec BGP')}"><g id="links"></g><g id="pkts"></g><g id="nodes"></g></svg>
-      <div class="legend"><span><i style="--c:#1558e8"></i>{t('Active path', 'Chemin actif')}</span><span><i class="d" style="--c:#94a3b8"></i>{t('Standby', 'Secours')}</span><span><i class="d" style="--c:#7c3aed"></i>IPsec + BGP</span><span><i class="d" style="--c:#ef4444"></i>{t('Down', 'Coupé')}</span><span><i style="--c:#f59e0b"></i>{t('Out of SLA', 'Hors SLA')}</span></div>
-      <div class="sla"><div class="sla-head"><span>{t('SLA probe latency', 'Latence des sondes SLA')} · <select id="slaSite" aria-label="{t('Site', 'Agence')}"><option value="A">SITE-A</option><option value="B">SITE-B</option><option value="C">SITE-C</option></select></span><span class="vals"><span style="color:var(--green)">ISP-1 <b id="slaV1">—</b></span><span style="color:var(--violet)">ISP-2 <b id="slaV2">—</b></span><span style="color:var(--red)">{t('threshold 100 ms', 'seuil 100 ms')}</span></span></div><svg id="slaSvg" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      <div class="topo-state" id="topoState" aria-live="polite"></div>
-      <div class="topo-ctl"><button class="warn" id="failIsp1">{t('Cut ISP-1 on all sites', 'Couper ISP-1 partout')}</button><button class="warn soft" id="degIsp1">{t('Degrade ISP-1 (latency + loss)', 'Dégrader ISP-1 (latence + pertes)')}</button><button id="restore">{t('Restore', 'Rétablir')}</button><span class="hint">{t('Timestamps are simulation time. The ≈1.5 s figure is a separate EVE-NG measurement.', 'Les horodatages sont en temps simulé. Le chiffre ≈1,5 s est une mesure EVE-NG distincte.')}</span></div>
-      <div class="log" id="log" aria-live="polite"></div>
-    </figure>
-  </div>
-</section>"""
-
     # ───────── 6. about + journey ─────────
     YEARS = {"3k": "2023", "noc": t('From 2023', 'Dès 2023'), "pm": t('Until 2025', 'Jusqu’en 2025'), "sghp": "2026", "98k": t('2026 – now', '2026 – auj.')}
     jobs = [(YEARS[p["key"]], p["title"], p["org"] + " · " + p["place"], p["context"] + "</p><ul>" + "".join(f"<li>{x}</li>" for x in p["tasks"]) + "</ul><p>" + ", ".join(p["tools"]), p["key"] == "98k") for p in postes(t)]
@@ -743,7 +719,6 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
         return re.sub(r'<div class="band-head reveal">.*?</p>\n    </div>', '', sec, count=1, flags=re.S)
 
     js_home = f'<script src="{root}assets/js/home.js?v={VER}" defer></script>'
-    js_topo = f'<script src="{root}assets/js/topology.js?v={VER}" defer></script>'
     if page == "about":
         about_p = about.replace('<section class="band" id="about">', '<section class="band" id="about" style="padding-top:56px">')
         creds_p = creds
@@ -759,15 +734,6 @@ Vl50       50   110 P <span class="g">Active</span>   10.10.50.3
                     t('Everything I publish, in one place. Lab guides cover topology, configs, verification and break/fix exercises.', 'Tout ce que je publie, au même endroit. Les guides de lab couvrent topologie, configurations, vérifications et exercices de panne.')) + res_p
         return layout(lang, "resources.html", t("Resources · Tarek MEDJOUB", "Ressources · Tarek MEDJOUB"),
                       t("Case studies, EVE-NG lab guides and free network tools.", "Études de cas, guides de lab EVE-NG et outils réseau gratuits."), body, extra_js=js_home)
-    if page == "demo":
-        d = demo.replace(' hidden aria-label=', ' aria-label=')
-        d = re.sub(r'<span class="kicker">[^<]*</span>\s*<h2>.*?</h2>', '', d, count=1, flags=re.S)
-        d = re.sub(r'<button class="demo-teaser.*?</button>', '', d, count=1, flags=re.S)
-        d = re.sub(r'<button class="btn primary lg" type="button" id="demoLaunch".*?</button>', '', d, count=1, flags=re.S)
-        body = head(t('Live demo', 'Démo interactive'), t('SD-WAN failover in action', 'Bascule SD-WAN en direct'),
-                    t('A simulated network you can break: cut a link and watch traffic move to the backup path.', 'Un réseau simulé que vous pouvez casser : coupez un lien et regardez le trafic basculer.')) + d
-        return layout(lang, "demo.html", t("Live SD-WAN demo · Tarek MEDJOUB", "Démo SD-WAN · Tarek MEDJOUB"),
-                      t("Interactive SD-WAN and hybrid cloud failover simulation.", "Simulation interactive de bascule SD-WAN et cloud hybride."), body, extra_js=js_topo + js_home)
     if page == "contact":
         body = head("Contact", t('Have an assignment or a project in mind?', 'Une mission ou un projet en tête ?'),
                     t('Freelance network, security and cloud assignments across France.', 'Missions freelance en réseau, sécurité et cloud, partout en France.')) + re.sub(r'<span class="kicker">Contact</span>\s*<h2>.*?</h2>\s*<p class="lead">.*?</p>', '', contact, count=1, flags=re.S).replace('<section class="band" id="contact">', '<section class="band" id="contact" style="padding-top:56px">')
