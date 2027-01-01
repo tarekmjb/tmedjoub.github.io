@@ -1,5 +1,6 @@
 """Homepage (FR + EN): one light page in plain words. Styles: assets/css/accueil.css, script: assets/js/accueil.js.
 Edit the texts here with t('English', 'Français'), then run build.py."""
+from accueil_parcours import parcours
 from accueil_projets import projets
 from cadre import entete, pied
 from common import VER, L, EMAIL, LINKEDIN, SITE, FAVICON, esc
@@ -78,7 +79,7 @@ def accueil(lang):
 {projets(t)}
 
 <section id="experience"><div class="w"><h2 class="tt">{t('My experience', 'Mon parcours')}</h2>
-<div class="pa"><div><time>{t('Oct 2023 to Sep 2025', 'Oct. 2023 à sept. 2025')}</time><h3>{t('Team leader', 'Chef d’équipe')}</h3><p>{t('Condor Electronics. Six people, four technicians and two engineers, on a multisite industrial network.', 'Condor Electronics. Six personnes, quatre techniciens et deux ingénieurs, sur un réseau industriel de plusieurs sites.')}</p></div><div><time>{t('Mar to Sep 2026', 'Mars à sept. 2026')}</time><h3>{t('Assistant project manager', 'Assistant chef de projet')}</h3><p>{t('SGHP, internship. Supporting a migration to the cloud.', 'SGHP, en stage. Accompagnement d’une migration vers le cloud.')}</p></div><div><time>{t('Since Aug 2026', 'Depuis août 2026')}</time><h3>{t('Independent', 'Indépendant')}</h3><p>{t('98K Solutions. Audits, security and site connectivity, on assignment in France.', '98K Solutions. Audits, sécurité et connexion de sites, en mission en France.')}</p></div></div>
+{parcours(t)}
 <div class="dp"><div><b>{t('Degrees', 'Diplômes')}</b><p>{t('MBA in Management and Project Management. Master’s in Networks and Telecommunications.', 'MBA Management et Gestion de projet. Master Réseaux et Télécommunications.')}</p></div><div><b>Certifications</b><p>{t('Aviatrix Multicloud, Huawei HCIA Cloud and Routing. CCNP and Fortinet in progress.', 'Aviatrix Multicloud, Huawei HCIA Cloud et Routing. CCNP et Fortinet en préparation.')}</p></div><a class="pill" href="{cv}" download>{t('Download my CV', 'Télécharger mon CV')}</a></div>
 </div></section>
 

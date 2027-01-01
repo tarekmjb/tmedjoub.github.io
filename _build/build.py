@@ -2,6 +2,7 @@
 Usage:  python3 build.py [output_dir]      (default: ../out)
 Edit content in home.py, projects_data.py, labs_data.py, then rebuild."""
 import os, re, sys, datetime
+from parcours_data import postes
 from common import L, layout, doc_page, SITE, EMAIL, LINKEDIN, esc
 from accueil import accueil
 from home import home
@@ -114,16 +115,7 @@ def cv_page(lang):
     <section class="cvs"><h2>{t('Profile', 'Profil')}</h2><p>{t('Network and security engineer with three years of hands-on work on multisite networks. At Condor Electronics I led a team of six and moved our intersite links to Fortinet SD-WAN, which made the sites far more resilient. My day-to-day is Cisco routing and switching (OSPF, BGP, VLANs) and FortiGate security, and I now also connect on-prem networks to Azure and AWS over IPsec and BGP. I hold a Master’s in Networks &amp; Telecommunications and an MBA in Project Management, so I can run the project as well as the configs.',
         'Ingénieur réseaux et sécurité avec trois ans d’expérience terrain sur des réseaux multisites. Chez Condor Electronics, j’ai encadré une équipe de six personnes et migré les liaisons intersites vers le SD-WAN Fortinet, ce qui a nettement renforcé la résilience des sites. Au quotidien, je travaille sur le routage et la commutation Cisco (OSPF, BGP, VLAN) et la sécurité FortiGate, et je connecte aujourd’hui des réseaux on-premise à Azure et AWS via IPsec et BGP. Titulaire d’un Master Réseaux &amp; Télécommunications et d’un MBA en management de projet, je sais piloter un projet autant que configurer les équipements.')}</p></section>
     <section class="cvs"><h2>{t('Experience', 'Expérience')}</h2><div>
-      {job(t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · France', 'Indépendant · France'), t('Aug 2026 – present', 'août 2026 – aujourd’hui'),
-           [t('Audit of network and security configurations.', 'Audit des configurations réseau et sécurité.'), t('Review of firewall policies and VPN architectures.', 'Revue des politiques de pare-feu et des architectures VPN.'), t('Assessment of SD-WAN and cloud connectivity, with documentation.', 'Évaluation du SD-WAN et de la connectivité cloud, avec documentation.')])}
-      {job(t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France · internship', 'SGHP · France · stage'), t('Mar – Sep 2026', 'mars – sept. 2026'),
-           [t('Supported a migration from on-premises infrastructure to the cloud.', 'Accompagnement d’une migration d’infrastructure locale vers le cloud.')])}
-      {job(t('Team Leader &amp; Network Security Project Lead', 'Chef d’équipe &amp; chef de projet sécurité réseau'), t('Condor Electronics · Algeria', 'Condor Electronics · Algérie'), t('Oct 2023 – Sep 2025', 'oct. 2023 – sept. 2025'),
-           [t('Led four technicians and two engineers on a multisite industrial network.', 'Encadrement de quatre techniciens et deux ingénieurs sur un réseau industriel multisite.'),
-            t('Migrated intersite connectivity to Fortinet SD-WAN with Ubiquiti backup links.', 'Migration de l’interconnexion des sites vers le SD-WAN Fortinet avec liens de secours Ubiquiti.'),
-            t('Audited VLAN, ACL and OSPF configurations; handled Zabbix/PRTG alerts and GLPI tickets.', 'Audit des configurations VLAN, ACL et OSPF ; traitement des alertes Zabbix/PRTG et des tickets GLPI.')])}
-      {job(t('Network Engineer Intern', 'Stagiaire ingénieur réseau'), t('3K Solutions · Algeria', '3K Solutions · Algérie'), t('Feb – Jun 2023', 'févr. – juin 2023'),
-           [t('Configured Cisco equipment (IP addressing, VLANs, static routing) and tested connectivity.', 'Configuration d’équipements Cisco (adressage IP, VLAN, routage statique) et tests de connectivité.')])}
+      {''.join(job(p['title'], p['org'] + ' · ' + p['place'], p['date'], p['tasks'] + [t('Tools: ', 'Environnement : ') + ', '.join(p['tools'])]) for p in reversed(postes(t)))}
     </div></section>
     <section class="cvs"><h2>{t('Skills', 'Compétences')}</h2>
       <dl class="cv-skills">

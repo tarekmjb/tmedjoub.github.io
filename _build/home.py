@@ -3,6 +3,7 @@ featured work, live demo band, journey, resource center, credentials, CTA, conta
 import re
 from common import VER, L, layout, EMAIL, LINKEDIN, SITE
 from labs_data import LABS
+from parcours_data import postes
 from projects_data import PROJECTS
 from chrome import ico, cico, EXPERTISE
 
@@ -287,17 +288,8 @@ def home(lang, page="index"):
 </section>"""
 
     # ───────── 6. about + journey ─────────
-    jobs = [
-        ("2023", t('Network Engineer Intern', 'Stagiaire ingénieur réseau'), "3K Solutions · " + t('Algeria', 'Algérie'),
-         t('Cisco configuration: IP addressing, VLANs, static routing, connectivity testing.', 'Configuration Cisco : adressage IP, VLAN, routage statique, tests de connectivité.'), False),
-        ("2023–2025", t('Team Leader &amp; Network Security Project Lead', 'Chef d’équipe &amp; chef de projet sécurité réseau'), "Condor Electronics · " + t('Algeria', 'Algérie'),
-         t('Led 4 technicians and 2 engineers on a multisite industrial network; migrated intersite links to Fortinet SD-WAN with Ubiquiti backup; audited VLAN, ACL and OSPF; handled Zabbix/PRTG alerts and GLPI tickets.',
-           'Encadrement de 4 techniciens et 2 ingénieurs sur un réseau industriel multisite ; migration vers le SD-WAN Fortinet avec secours Ubiquiti ; audit VLAN, ACL et OSPF ; alertes Zabbix/PRTG et tickets GLPI.'), False),
-        ("2026", t('Assistant Network &amp; Security Project Manager', 'Assistant chef de projet réseaux &amp; sécurité'), t('SGHP · France · internship', 'SGHP · France · stage'),
-         t('Supported a migration from on-premises infrastructure to the cloud.', 'Accompagnement d’une migration d’infrastructure locale vers le cloud.'), False),
-        (t('2026 – now', '2026 – auj.'), t('Network &amp; Security Engineer', 'Ingénieur réseaux &amp; sécurité'), t('Independent · France', 'Indépendant · France'),
-         t('Audits of network and security configurations, firewall and VPN reviews, SD-WAN and cloud connectivity assessments, with documentation.', 'Audits de configurations réseau et sécurité, revues pare-feu et VPN, évaluations SD-WAN et cloud, avec documentation.'), True),
-    ]
+    YEARS = {"3k": "2023", "noc": t('From 2023', 'Dès 2023'), "pm": t('Until 2025', 'Jusqu’en 2025'), "sghp": "2026", "98k": t('2026 – now', '2026 – auj.')}
+    jobs = [(YEARS[p["key"]], p["title"], p["org"] + " · " + p["place"], p["context"] + "</p><ul>" + "".join(f"<li>{x}</li>" for x in p["tasks"]) + "</ul><p>" + ", ".join(p["tools"]), p["key"] == "98k") for p in postes(t)]
     journey = "".join(f"""
       <li class="jr{' now' if now else ''} reveal"><span class="jr-year">{y}</span><details class="jr-card" open><summary><span class="jr-sum"><h3>{ti}</h3><span class="jr-org">{org}</span></span>{'<span class="pill-now">' + t('current', 'actuel') + '</span>' if now else ''}<svg class="more-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>{de}</p></details></li>""" for y, ti, org, de, now in jobs)
     about = f"""

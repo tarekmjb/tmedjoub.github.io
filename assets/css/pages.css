@@ -72,3 +72,4 @@ html{scroll-padding-top:96px}
 .kpi,.clink>*,.clinks,.grid2>*{min-width:0}.clink{overflow-wrap:anywhere}.ftl{overflow-x:clip}
 @media(max-width:360px){.kpis,.cv-skills{grid-template-columns:minmax(0,1fr)!important}.clink{flex-wrap:wrap}.cvpage{overflow-wrap:anywhere}}
 @media print{:root,[data-theme]{--amber:#0a3fd4}.cvpage{box-shadow:none;border-radius:0}}
+.jr-card ul{list-style:disc;margin:0;padding:0 18px 10px 36px;font-size:14.5px;color:var(--muted)}.jr-card ul li{margin-bottom:4px}

@@ -2,9 +2,18 @@
 Usage:  python cv_pdf.py [output_dir]      (default: ../assets)
 Edit the texts below, then run it again. build.py does not touch the PDFs."""
 import html, os, pathlib, subprocess, sys, tempfile
+from parcours_data import postes
 
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent / ".." / "assets").resolve()
 CONTACT = "Paris, France | 07 46 50 36 73 | tarek.medjoub@outlook.fr | linkedin.com/in/tarek-medjoub | tarekmjb.github.io/tmedjoub.github.io"
+
+
+
+def jobs(i):
+    """Experience from parcours_data, newest first; i = 0 English, 1 French."""
+    t = lambda *x: x[i]
+    return [(p["title"], f"{p['org']} | {p['place']} | {p['years']}", p["tasks"] + [t("Tools: ", "Environnement : ") + ", ".join(p["tools"])]) for p in reversed(postes(t))]
+
 
 EN = dict(
     lang="en", file="CV_Tarek_MEDJOUB_EN.pdf", title="Tarek Medjoub - Resume",
@@ -21,24 +30,7 @@ EN = dict(
         ("Automation & Tools", "Ansible, EVE-NG, Wireshark, Windows Server, Linux"),
         ("Vendors", "Cisco, Fortinet, Huawei, Ubiquiti"),
     ],
-    jobs=[
-        ("Network & Security Engineer (Independent Consultant)", "Self-employed | France | 2026 – Present", [
-            "Audit switching, routing and firewall configurations against best practices and deliver prioritised findings.",
-            "Review FortiGate rule bases, zones, DMZ and IPS profiles to tighten security policy and reduce exposure.",
-            "Assess IPsec and SSL VPN architectures, SD-WAN SLA rules and dual-ISP failover designs.",
-            "Review site-to-cloud VPN connectivity to Azure and AWS, including BGP route propagation, filtering and monitoring.",
-            "Validate proposed designs in EVE-NG and deliver clear technical documentation at the end of each engagement."]),
-        ("Assistant Network & Security Project Manager", "SGHP | France | Internship | 2026", [
-            "Supported the migration of on-premises infrastructure to the cloud."]),
-        ("Team Leader & Network Security Project Lead", "Condor Electronics | Algeria | 2023 – 2025", [
-            "Led a team of 4 technicians and 2 engineers supporting a multisite industrial network.",
-            "Migrated intersite links to Fortinet SD-WAN with a Ubiquiti backup path, improving resilience between sites.",
-            "Audited VLAN, ACL and OSPF configurations and corrected issues across sites.",
-            "Handled network monitoring alerts in Zabbix and PRTG and managed incidents through GLPI tickets."]),
-        ("Network Engineer Intern", "3K Solutions | Algeria | 2023", [
-            "Configured Cisco devices: IP addressing, VLANs and static routing.",
-            "Performed connectivity testing and troubleshooting."]),
-    ],
+    jobs=jobs(0),
     projects=[
         ("SD-WAN Enterprise Migration (Fortinet, SD-WAN, IPsec, BGP, OSPF)", [
             "Designed a migration of a 4-site enterprise from MPLS and static routes to a hub-and-spoke Fortinet SD-WAN with 2 ISPs per site, IPsec IKEv2 / AES-256 and BGP/OSPF.",
@@ -76,24 +68,7 @@ FR = dict(
         ("Automatisation & outils", "Ansible, EVE-NG, Wireshark, Windows Server, Linux"),
         ("Constructeurs", "Cisco, Fortinet, Huawei, Ubiquiti"),
     ],
-    jobs=[
-        ("Ingénieur Réseaux & Sécurité (consultant indépendant)", "Indépendant | France | 2026 – aujourd'hui", [
-            "Audit des configurations de commutation, de routage et de pare-feu selon les bonnes pratiques, avec recommandations priorisées.",
-            "Revue des politiques FortiGate (zones, DMZ, profils IPS) pour renforcer la sécurité et réduire la surface d'exposition.",
-            "Évaluation des architectures VPN IPsec et SSL, des règles SLA SD-WAN et des designs de bascule double FAI.",
-            "Revue de la connectivité VPN site-cloud vers Azure et AWS : propagation BGP, filtrage et supervision.",
-            "Validation des designs dans EVE-NG et remise d'une documentation technique claire à chaque mission."]),
-        ("Assistant Chef de Projet Réseaux & Sécurité", "SGHP | France | Stage | 2026", [
-            "Participation à la migration d'une infrastructure on-premise vers le cloud."]),
-        ("Chef d'équipe & Responsable de projet Sécurité Réseau", "Condor Electronics | Algérie | 2023 – 2025", [
-            "Encadrement d'une équipe de 4 techniciens et 2 ingénieurs sur un réseau industriel multisite.",
-            "Migration des liaisons intersites vers le SD-WAN Fortinet avec lien de secours Ubiquiti, pour une meilleure résilience entre sites.",
-            "Audit et correction des configurations VLAN, ACL et OSPF sur l'ensemble des sites.",
-            "Traitement des alertes de supervision Zabbix et PRTG et gestion des incidents via GLPI."]),
-        ("Stagiaire Ingénieur Réseaux", "3K Solutions | Algérie | 2023", [
-            "Configuration d'équipements Cisco : adressage IP, VLAN et routage statique.",
-            "Tests de connectivité et dépannage."]),
-    ],
+    jobs=jobs(1),
     projects=[
         ("Migration SD-WAN d'entreprise (Fortinet, SD-WAN, IPsec, BGP, OSPF)", [
             "Conception de la migration d'une entreprise de 4 sites, de MPLS et routes statiques vers un SD-WAN Fortinet hub-and-spoke : 2 FAI par site, IPsec IKEv2 / AES-256 et BGP/OSPF.",
